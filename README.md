@@ -1,2 +1,2 @@
-# sarvinstudio
-# sarvinstudio
+# پرنا زر (Parna Zar)
+> مثل زر بدرخش
