@@ -129,6 +129,7 @@ export async function POST(request: NextRequest) {
     try {
       const adminPb = await getAdminPb();
       const records = await adminPb.collection("settings").getList(1, 1, {
+        sort: "-id",
         requestKey: null,
       });
       if (records.items.length) {

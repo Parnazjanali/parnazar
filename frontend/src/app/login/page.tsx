@@ -16,6 +16,8 @@ import {
   Smartphone,
   CheckCircle2,
   RefreshCw,
+  ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -29,7 +31,7 @@ const SarvIcon = () => (
     viewBox="0 0 24 26"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    className="text-[#8B142D] dark:text-[#DFB76C]"
+    className="text-[#6E1226] dark:text-[#DFB76C]"
   >
     <path
       d="M12 1L3 9C3 14 7 19 12 24C17 19 21 14 21 9L12 1Z"
@@ -62,9 +64,13 @@ function normalizeDigitsClient(val: string): string {
     .replace(/[٠-٩]/g, (d) => String(arabic.indexOf(d)));
 }
 
-function isPhoneLike(val: string): boolean {
-  const cleaned = normalizeDigitsClient(val).replace(/[\s\-]/g, "");
-  return /^(\+98|0098|98|0)?9\d{9}$/.test(cleaned);
+function normalizeIranPhoneClient(val: string): string {
+  const digits = normalizeDigitsClient(val).replace(/[\s\-()]/g, "");
+  if (digits.startsWith("+98")) return `0${digits.slice(3)}`;
+  if (digits.startsWith("0098")) return `0${digits.slice(4)}`;
+  if (digits.startsWith("98") && digits.length === 12) return `0${digits.slice(2)}`;
+  if (digits.startsWith("9") && digits.length === 10) return `0${digits}`;
+  return digits;
 }
 
 function LoginFormContent() {
@@ -122,7 +128,7 @@ function LoginFormContent() {
 
     toast.success("خوش آمدید! با موفقیت وارد حساب کاربری خود شدید.");
 
-    const redirectUrl = searchParams.get("redirect");
+    const redirectUrl = searchParams.get("redirect") || searchParams.get("next");
     if (redirectUrl && redirectUrl.startsWith("/") && !redirectUrl.startsWith("//")) {
       router.replace(redirectUrl);
     } else if (isAdmin) {
@@ -137,16 +143,20 @@ function LoginFormContent() {
     setServerError("");
     setServerSuccess("");
 
+function isPhoneLike(val: string): boolean {
+  const cleaned = normalizeIranPhoneClient(val);
+  return /^09\d{9}$/.test(cleaned);
+}
     if (nextMode === "sms_login") {
       if (!smsPhone && isPhoneLike(identifier)) {
-        setSmsPhone(normalizeDigitsClient(identifier).trim());
+        setSmsPhone(normalizeIranPhoneClient(identifier));
       }
       setSmsStep("phone");
       setSmsCode("");
     } else if (nextMode === "forgot_password") {
       const candidate = smsPhone || identifier;
       if (!forgotPhone && isPhoneLike(candidate)) {
-        setForgotPhone(normalizeDigitsClient(candidate).trim());
+        setForgotPhone(normalizeIranPhoneClient(candidate));
       }
       setForgotStep("phone");
       setForgotCode("");
@@ -206,7 +216,7 @@ function LoginFormContent() {
   ): Promise<boolean> => {
     setServerError("");
     setServerSuccess("");
-    const cleanPhone = normalizeDigitsClient(targetPhone).trim();
+    const cleanPhone = normalizeIranPhoneClient(targetPhone);
 
     if (!/^09\d{9}$/.test(cleanPhone)) {
       setServerError("لطفاً شماره موبایل معتبر ۱۱ رقمی با شروع ۰۹ وارد کنید.");
@@ -362,16 +372,24 @@ function LoginFormContent() {
 
   return (
     <div
-      className="min-h-screen flex items-center justify-center pt-36 sm:pt-40 pb-16 px-4 bg-[#FAF8F5] dark:bg-[#120306] font-sans transition-colors duration-300"
+      className="min-h-screen flex items-center justify-center pt-28 sm:pt-32 pb-16 px-4 bg-[#FAF8F5] dark:bg-[#120306] font-sans transition-colors duration-300 relative overflow-hidden"
       dir="rtl"
     >
-      <div className="max-w-md w-full p-7 sm:p-10 rounded-[2.5rem] border-2 border-[#3B0B14] dark:border-[#DFB76C]/40 bg-white dark:bg-[#1C080E] shadow-[0_20px_50px_rgba(59,11,20,0.08)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.55)] relative overflow-hidden">
+      {/* پس‌زمینه تزئینی لوکس */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -top-24 right-1/4 h-72 w-72 rounded-full bg-[#DFB76C]/15 dark:bg-[#DFB76C]/8 blur-3xl" />
+        <div className="absolute bottom-0 left-1/4 h-72 w-72 rounded-full bg-[#6E1226]/10 dark:bg-[#6E1226]/20 blur-3xl" />
+      </div>
+
+      <div className="max-w-md w-full p-7 sm:p-9 rounded-[2rem] sm:rounded-[2.5rem] border border-[#3B0B14]/15 dark:border-[#DFB76C]/30 bg-white/95 dark:bg-[#1C080E]/95 backdrop-blur-md shadow-[0_20px_50px_rgba(59,11,20,0.08)] dark:shadow-[0_25px_60px_rgba(0,0,0,0.55)] relative overflow-hidden z-10">
+        {/* نوار طلایی بالای کارت */}
+        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[#DFB76C] to-transparent" />
         {/* المان تزئینی پس‌زمینه کارت */}
-        <div className="absolute -top-12 -left-12 w-36 h-36 bg-[#8B142D]/5 dark:bg-[#DFB76C]/10 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute -top-12 -left-12 w-36 h-36 bg-[#6E1226]/5 dark:bg-[#DFB76C]/10 rounded-full blur-2xl pointer-events-none" />
 
         {/* Logo & Header */}
         <div className="flex flex-col items-center mb-6 relative z-10">
-          <div className="w-16 h-16 rounded-2xl bg-[#FDF8F9] dark:bg-[#140508] border border-[#3B0B14]/20 dark:border-[#DFB76C]/35 flex items-center justify-center mb-4 shadow-xs">
+          <div className="w-16 h-16 rounded-2xl bg-[#FAF5EE] dark:bg-[#140508] border border-[#3B0B14]/15 dark:border-[#DFB76C]/35 flex items-center justify-center mb-3.5 shadow-xs">
             <SarvIcon />
           </div>
           <h1 className="text-2xl font-extrabold text-center text-[#3B0B14] dark:text-white font-heading">
@@ -381,14 +399,15 @@ function LoginFormContent() {
               ? "ورود سریع با کد پیامکی"
               : "بازیابی و تغییر رمز عبور"}
           </h1>
-          <p className="text-xs mt-1.5 text-[#8B142D] dark:text-[#DFB76C] font-bold">
-            مثل زر بدرخش ✨
+          <p className="text-xs mt-1.5 text-[#6E1226] dark:text-[#DFB76C] font-bold flex items-center gap-1">
+            <Sparkles size={13} />
+            <span>مثل زر بدرخش</span>
           </p>
         </div>
 
         {/* تب سوییچر روش ورود (رمز عبور / کد پیامکی) */}
         {mode !== "forgot_password" && (
-          <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[#FDF8F9] dark:bg-[#140508] border border-[#3B0B14]/15 dark:border-white/10 mb-6 relative z-10">
+          <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[#FAF5EE] dark:bg-[#140508] border border-[#3B0B14]/15 dark:border-white/10 mb-6 relative z-10">
             <button
               type="button"
               onClick={() => switchMode("password")}
@@ -442,7 +461,7 @@ function LoginFormContent() {
                 type="text"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                className="w-full p-3.5 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FDF8F9] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#8B142D] dark:focus:border-[#DFB76C] outline-none transition text-left text-sm font-medium"
+                className="w-full p-3.5 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FAF5EE] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#6E1226] dark:focus:border-[#DFB76C] outline-none transition text-left text-sm font-medium"
                 placeholder="09123456789 یا email@example.com"
                 dir="ltr"
                 required
@@ -457,7 +476,7 @@ function LoginFormContent() {
                 <button
                   type="button"
                   onClick={() => switchMode("forgot_password")}
-                  className="text-[11px] font-bold text-[#8B142D] dark:text-[#DFB76C] hover:underline cursor-pointer"
+                  className="text-[11px] font-bold text-[#6E1226] dark:text-[#DFB76C] hover:underline cursor-pointer"
                 >
                   فراموشی رمز عبور؟
                 </button>
@@ -467,7 +486,7 @@ function LoginFormContent() {
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full p-3.5 pl-11 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FDF8F9] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#8B142D] dark:focus:border-[#DFB76C] outline-none transition text-left text-sm font-medium"
+                  className="w-full p-3.5 pl-11 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FAF5EE] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#6E1226] dark:focus:border-[#DFB76C] outline-none transition text-left text-sm font-medium"
                   placeholder="••••••••"
                   dir="ltr"
                   required
@@ -486,7 +505,7 @@ function LoginFormContent() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full text-white dark:text-[#140508] font-black py-4 flex justify-center items-center gap-2 rounded-2xl transition-all shadow-md bg-[#3B0B14] dark:bg-[#DFB76C] hover:bg-[#8B142D] dark:hover:bg-[#E6CA7A] disabled:opacity-70 text-sm cursor-pointer mt-2"
+              className="w-full text-white dark:text-[#140508] font-black py-4 flex justify-center items-center gap-2 rounded-2xl transition-all shadow-md bg-[#3B0B14] dark:bg-[#DFB76C] hover:bg-[#6E1226] dark:hover:bg-[#E6CA7A] disabled:opacity-70 text-sm cursor-pointer mt-2"
             >
               {isLoading && <Loader2 size={18} className="animate-spin" />}
               <span>{isLoading ? "در حال ورود..." : "ورود به حساب کاربری"}</span>
@@ -514,14 +533,14 @@ function LoginFormContent() {
                       onChange={(e) =>
                         setSmsPhone(normalizeDigitsClient(e.target.value).replace(/[^\d]/g, ""))
                       }
-                      className="w-full p-3.5 pl-11 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FDF8F9] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#8B142D] dark:focus:border-[#DFB76C] outline-none transition text-left text-sm font-mono font-bold tracking-wider"
+                      className="w-full p-3.5 pl-11 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FAF5EE] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#6E1226] dark:focus:border-[#DFB76C] outline-none transition text-left text-sm font-mono font-bold tracking-wider"
                       placeholder="09123456789"
                       dir="ltr"
                       required
                     />
                     <Smartphone
                       size={18}
-                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8B142D] dark:text-[#DFB76C]"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6E1226] dark:text-[#DFB76C]"
                     />
                   </div>
                   <p className="text-[11px] text-[#6E3A44] dark:text-zinc-400 mt-2">
@@ -532,7 +551,7 @@ function LoginFormContent() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full text-white dark:text-[#140508] font-black py-4 flex justify-center items-center gap-2 rounded-2xl transition-all shadow-md bg-[#3B0B14] dark:bg-[#DFB76C] hover:bg-[#8B142D] dark:hover:bg-[#E6CA7A] disabled:opacity-70 text-sm cursor-pointer"
+                  className="w-full text-white dark:text-[#140508] font-black py-4 flex justify-center items-center gap-2 rounded-2xl transition-all shadow-md bg-[#3B0B14] dark:bg-[#DFB76C] hover:bg-[#6E1226] dark:hover:bg-[#E6CA7A] disabled:opacity-70 text-sm cursor-pointer"
                 >
                   {isLoading && <Loader2 size={18} className="animate-spin" />}
                   <span>ارسال کد تایید پیامکی</span>
@@ -541,7 +560,7 @@ function LoginFormContent() {
               </form>
             ) : (
               <form onSubmit={handleVerifyLoginSms} className="space-y-4">
-                <div className="bg-[#FDF8F9] dark:bg-[#140508] p-3.5 rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 flex items-center justify-between">
+                <div className="bg-[#FAF5EE] dark:bg-[#140508] p-3.5 rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 flex items-center justify-between">
                   <div>
                     <span className="text-[11px] text-[#6E3A44] dark:text-zinc-400 block">
                       کد تایید پیامک شده به:
@@ -557,7 +576,7 @@ function LoginFormContent() {
                       setServerError("");
                       setServerSuccess("");
                     }}
-                    className="text-[11px] font-bold text-[#8B142D] dark:text-[#DFB76C] hover:underline cursor-pointer"
+                    className="text-[11px] font-bold text-[#6E1226] dark:text-[#DFB76C] hover:underline cursor-pointer"
                   >
                     ویرایش شماره
                   </button>
@@ -577,7 +596,7 @@ function LoginFormContent() {
                       setSmsCode(normalizeDigitsClient(e.target.value).replace(/[^\d]/g, ""))
                     }
                     placeholder="-----"
-                    className="w-full p-4 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FDF8F9] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#8B142D] dark:focus:border-[#DFB76C] outline-none transition text-center text-xl tracking-[0.75em] font-mono font-black"
+                    className="w-full p-4 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FAF5EE] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#6E1226] dark:focus:border-[#DFB76C] outline-none transition text-center text-xl tracking-[0.75em] font-mono font-black"
                     dir="ltr"
                     autoFocus
                     required
@@ -594,7 +613,7 @@ function LoginFormContent() {
                       type="button"
                       disabled={isLoading}
                       onClick={() => void requestSmsCode(smsPhone, "login")}
-                      className="inline-flex items-center gap-1 font-bold text-[#8B142D] dark:text-[#DFB76C] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 font-bold text-[#6E1226] dark:text-[#DFB76C] hover:underline cursor-pointer"
                     >
                       <RefreshCw size={12} />
                       <span>ارسال مجدد کد پیامکی</span>
@@ -605,7 +624,7 @@ function LoginFormContent() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full text-white dark:text-[#140508] font-black py-4 flex justify-center items-center gap-2 rounded-2xl transition-all shadow-md bg-[#3B0B14] dark:bg-[#DFB76C] hover:bg-[#8B142D] dark:hover:bg-[#E6CA7A] disabled:opacity-70 text-sm cursor-pointer"
+                  className="w-full text-white dark:text-[#140508] font-black py-4 flex justify-center items-center gap-2 rounded-2xl transition-all shadow-md bg-[#3B0B14] dark:bg-[#DFB76C] hover:bg-[#6E1226] dark:hover:bg-[#E6CA7A] disabled:opacity-70 text-sm cursor-pointer"
                 >
                   {isLoading && <Loader2 size={18} className="animate-spin" />}
                   <span>{isLoading ? "در حال بررسی..." : "تایید کد و ورود"}</span>
@@ -623,7 +642,7 @@ function LoginFormContent() {
             <button
               type="button"
               onClick={() => switchMode("password")}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8B142D] dark:text-[#DFB76C] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6E1226] dark:text-[#DFB76C] hover:underline cursor-pointer"
             >
               <ArrowRight size={14} />
               <span>بازگشت به صفحه ورود</span>
@@ -643,7 +662,7 @@ function LoginFormContent() {
                     onChange={(e) =>
                       setForgotPhone(normalizeDigitsClient(e.target.value).replace(/[^\d]/g, ""))
                     }
-                    className="w-full p-3.5 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FDF8F9] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#8B142D] dark:focus:border-[#DFB76C] outline-none transition text-left text-sm font-mono font-bold tracking-wider"
+                    className="w-full p-3.5 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FAF5EE] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#6E1226] dark:focus:border-[#DFB76C] outline-none transition text-left text-sm font-mono font-bold tracking-wider"
                     placeholder="09123456789"
                     dir="ltr"
                     required
@@ -656,7 +675,7 @@ function LoginFormContent() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full text-white dark:text-[#140508] font-black py-4 flex justify-center items-center gap-2 rounded-2xl transition-all shadow-md bg-[#3B0B14] dark:bg-[#DFB76C] hover:bg-[#8B142D] dark:hover:bg-[#E6CA7A] disabled:opacity-70 text-sm cursor-pointer"
+                  className="w-full text-white dark:text-[#140508] font-black py-4 flex justify-center items-center gap-2 rounded-2xl transition-all shadow-md bg-[#3B0B14] dark:bg-[#DFB76C] hover:bg-[#6E1226] dark:hover:bg-[#E6CA7A] disabled:opacity-70 text-sm cursor-pointer"
                 >
                   {isLoading && <Loader2 size={18} className="animate-spin" />}
                   <span>ارسال کد بازیابی رمز عبور</span>
@@ -664,7 +683,7 @@ function LoginFormContent() {
               </form>
             ) : (
               <form onSubmit={handleResetPassword} className="space-y-4">
-                <div className="bg-[#FDF8F9] dark:bg-[#140508] p-3.5 rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 flex items-center justify-between">
+                <div className="bg-[#FAF5EE] dark:bg-[#140508] p-3.5 rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 flex items-center justify-between">
                   <span className="text-xs font-mono font-bold text-[#3B0B14] dark:text-white" dir="ltr">
                     {forgotPhone}
                   </span>
@@ -674,7 +693,7 @@ function LoginFormContent() {
                       setForgotStep("phone");
                       setServerError("");
                     }}
-                    className="text-[11px] font-bold text-[#8B142D] dark:text-[#DFB76C] hover:underline cursor-pointer"
+                    className="text-[11px] font-bold text-[#6E1226] dark:text-[#DFB76C] hover:underline cursor-pointer"
                   >
                     تغییر شماره
                   </button>
@@ -694,7 +713,7 @@ function LoginFormContent() {
                       setForgotCode(normalizeDigitsClient(e.target.value).replace(/[^\d]/g, ""))
                     }
                     placeholder="-----"
-                    className="w-full p-3.5 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FDF8F9] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#8B142D] dark:focus:border-[#DFB76C] outline-none transition text-center text-lg tracking-[0.75em] font-mono font-black"
+                    className="w-full p-3.5 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FAF5EE] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#6E1226] dark:focus:border-[#DFB76C] outline-none transition text-center text-lg tracking-[0.75em] font-mono font-black"
                     dir="ltr"
                     required
                   />
@@ -709,7 +728,7 @@ function LoginFormContent() {
                       type={showNewPassword ? "text" : "password"}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      className="w-full p-3.5 pl-11 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FDF8F9] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#8B142D] dark:focus:border-[#DFB76C] outline-none transition text-left text-sm font-medium"
+                      className="w-full p-3.5 pl-11 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FAF5EE] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#6E1226] dark:focus:border-[#DFB76C] outline-none transition text-left text-sm font-medium"
                       placeholder="حداقل ۸ کاراکتر"
                       dir="ltr"
                       required
@@ -734,7 +753,7 @@ function LoginFormContent() {
                       type={showNewPasswordConfirm ? "text" : "password"}
                       value={newPasswordConfirm}
                       onChange={(e) => setNewPasswordConfirm(e.target.value)}
-                      className="w-full p-3.5 pl-11 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FDF8F9] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#8B142D] dark:focus:border-[#DFB76C] outline-none transition text-left text-sm font-medium"
+                      className="w-full p-3.5 pl-11 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FAF5EE] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#6E1226] dark:focus:border-[#DFB76C] outline-none transition text-left text-sm font-medium"
                       placeholder="تکرار رمز عبور"
                       dir="ltr"
                       required
@@ -760,7 +779,7 @@ function LoginFormContent() {
                       type="button"
                       disabled={isLoading}
                       onClick={() => void requestSmsCode(forgotPhone, "reset_password")}
-                      className="inline-flex items-center gap-1 font-bold text-[#8B142D] dark:text-[#DFB76C] hover:underline cursor-pointer"
+                      className="inline-flex items-center gap-1 font-bold text-[#6E1226] dark:text-[#DFB76C] hover:underline cursor-pointer"
                     >
                       <RefreshCw size={12} />
                       <span>ارسال مجدد کد بازیابی</span>
@@ -771,7 +790,7 @@ function LoginFormContent() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full text-white dark:text-[#140508] font-black py-4 flex justify-center items-center gap-2 rounded-2xl transition-all shadow-md bg-[#3B0B14] dark:bg-[#DFB76C] hover:bg-[#8B142D] dark:hover:bg-[#E6CA7A] disabled:opacity-70 text-sm cursor-pointer"
+                  className="w-full text-white dark:text-[#140508] font-black py-4 flex justify-center items-center gap-2 rounded-2xl transition-all shadow-md bg-[#3B0B14] dark:bg-[#DFB76C] hover:bg-[#6E1226] dark:hover:bg-[#E6CA7A] disabled:opacity-70 text-sm cursor-pointer"
                 >
                   {isLoading && <Loader2 size={18} className="animate-spin" />}
                   <span>ثبت رمز عبور جدید و ورود</span>
@@ -784,12 +803,22 @@ function LoginFormContent() {
         <p className="text-center text-xs mt-6 text-[#6E3A44] dark:text-zinc-400 relative z-10 font-medium">
           هنوز به جمع ما نپیوسته‌اید؟{" "}
           <Link
-            href="/register"
-            className="font-bold text-[#8B142D] dark:text-[#DFB76C] hover:text-[#3B0B14] dark:hover:text-white transition-colors underline underline-offset-4"
+            href={
+              searchParams.get("redirect")?.startsWith("/") &&
+              !searchParams.get("redirect")?.startsWith("//")
+                ? `/register?redirect=${encodeURIComponent(searchParams.get("redirect") || "")}`
+                : "/register"
+            }
+            className="font-bold text-[#6E1226] dark:text-[#DFB76C] hover:text-[#3B0B14] dark:hover:text-white transition-colors underline underline-offset-4"
           >
             ثبت‌نام در پرنا زر
           </Link>
         </p>
+
+        <div className="mt-5 pt-4 border-t border-[#3B0B14]/10 dark:border-white/10 flex items-center justify-center gap-1.5 text-[11px] text-[#6E3A44]/80 dark:text-zinc-400 relative z-10">
+          <ShieldCheck size={14} className="text-emerald-600 dark:text-emerald-400" />
+          <span>ورود امن با رمز عبور یا کد تایید یک‌بارمصرف پیامکی</span>
+        </div>
       </div>
     </div>
   );

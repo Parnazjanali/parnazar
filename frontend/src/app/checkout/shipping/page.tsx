@@ -517,6 +517,8 @@ export default function ShippingPage() {
     if (!validateForm()) return;
 
     try {
+      let effectiveAddressId = selectedAddressId;
+
       if (isNewAddressMode && pb.authStore.model) {
         const userId = pb.authStore.model.id;
         const newAddressData = {
@@ -533,10 +535,17 @@ export default function ShippingPage() {
         };
 
         const created = await pb.collection("addresses").create<Address>(newAddressData);
+        effectiveAddressId = created.id;
         setSelectedAddressId(created.id);
       }
 
-      localStorage.setItem(SHIPPING_INFO_KEY, JSON.stringify(formData));
+      localStorage.setItem(
+        SHIPPING_INFO_KEY,
+        JSON.stringify({
+          ...formData,
+          id: effectiveAddressId || undefined,
+        })
+      );
       router.push("/checkout/payment");
     } catch (err) {
       console.error("خطا در ثبت آدرس سفارش:", err);
@@ -546,9 +555,9 @@ export default function ShippingPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen flex items-center justify-center pt-36 bg-[#FDF8F9]">
+      <main className="min-h-screen flex items-center justify-center pt-36 bg-[#FAF5EE]">
         <div className="flex flex-col items-center gap-3">
-          <Loader2 size={32} className="animate-spin text-[#8B142D]" />
+          <Loader2 size={32} className="animate-spin text-[#6E1226]" />
           <p className="text-sm font-bold text-[#6E3A44]">در حال بارگذاری اطلاعات ارسال...</p>
         </div>
       </main>
@@ -556,7 +565,7 @@ export default function ShippingPage() {
   }
 
   return (
-    <main dir="rtl" className="min-h-screen pb-20 pt-32 lg:pt-40 bg-[#FDF8F9] text-[#3B0B14] font-sans">
+    <main dir="rtl" className="min-h-screen pb-20 pt-32 lg:pt-40 bg-[#FAF5EE] text-[#3B0B14] font-sans">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         
         {/* مراحل خرید (Roadmap) */}
@@ -566,7 +575,7 @@ export default function ShippingPage() {
               <h1 className="text-base font-black sm:text-lg text-[#3B0B14]">تکمیل فرآیند خرید</h1>
               <p className="mt-1 text-xs sm:text-sm text-[#6E3A44]">مرحله دوم: نشانی و اطلاعات تحویل سفارش.</p>
             </div>
-            <span className="rounded-full bg-[#3B0B14]/5 px-3.5 py-1 text-xs font-bold text-[#8B142D]">
+            <span className="rounded-full bg-[#3B0B14]/5 px-3.5 py-1 text-xs font-bold text-[#6E1226]">
               مرحله ۲ از ۴
             </span>
           </div>
@@ -592,7 +601,7 @@ export default function ShippingPage() {
                     </div>
                     <span
                       className={`mt-2 max-w-20 text-[10px] font-bold leading-4 sm:max-w-none sm:text-xs ${
-                        isActive ? "text-[#8B142D]" : "text-[#6E3A44]"
+                        isActive ? "text-[#6E1226]" : "text-[#6E3A44]"
                       }`}
                     >
                       {step.title}
@@ -607,7 +616,7 @@ export default function ShippingPage() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
           <section className="rounded-3xl border border-[#3B0B14]/15 bg-white p-5 shadow-xs sm:p-7 lg:col-span-2">
             <div className="mb-7 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#3B0B14]/5 text-[#8B142D]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#3B0B14]/5 text-[#6E1226]">
                 <MapPin size={21} />
               </div>
               <div>
@@ -624,7 +633,7 @@ export default function ShippingPage() {
                   <button
                     type="button"
                     onClick={handleEnableNewAddress}
-                    className="inline-flex items-center gap-1 rounded-2xl border border-[#3B0B14]/15 px-4 py-2 text-xs font-bold transition hover:bg-[#FDF8F9] bg-[#3B0B14]/5 text-[#3B0B14] cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-2xl border border-[#3B0B14]/15 px-4 py-2 text-xs font-bold transition hover:bg-[#FAF5EE] bg-[#3B0B14]/5 text-[#3B0B14] cursor-pointer"
                   >
                     <PlusCircle size={15} />
                     افزودن آدرس جدید
@@ -659,7 +668,7 @@ export default function ShippingPage() {
                           )}
                         </div>
                         {address.isDefault && (
-                          <span className="shrink-0 rounded-full bg-[#8B142D]/10 px-3 py-1 text-xs font-bold text-[#8B142D]">
+                          <span className="shrink-0 rounded-full bg-[#6E1226]/10 px-3 py-1 text-xs font-bold text-[#6E1226]">
                             پیش‌فرض
                           </span>
                         )}
@@ -673,7 +682,7 @@ export default function ShippingPage() {
             {/* فرم مشخصات یا ورود آدرس جدید */}
             <form onSubmit={handleSubmit} className="space-y-5 pt-2">
               {isNewAddressMode && (
-                <div className="mb-4 rounded-2xl bg-[#8B142D]/10 border border-[#8B142D]/20 p-3 text-xs font-bold text-[#8B142D]">
+                <div className="mb-4 rounded-2xl bg-[#6E1226]/10 border border-[#6E1226]/20 p-3 text-xs font-bold text-[#6E1226]">
                   در حال ثبت اطلاعات آدرس جدید برای این سفارش هستید:
                 </div>
               )}
@@ -689,7 +698,7 @@ export default function ShippingPage() {
                     value={formData.fullName}
                     onChange={(e) => handleInputChange("fullName", e.target.value)}
                     placeholder="مثلاً رضا محمدی"
-                    className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] px-4 py-3.5 text-xs text-[#3B0B14] outline-none transition focus:border-[#3B0B14]"
+                    className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] px-4 py-3.5 text-xs text-[#3B0B14] outline-none transition focus:border-[#3B0B14]"
                   />
                 </label>
 
@@ -706,7 +715,7 @@ export default function ShippingPage() {
                     value={formData.phone}
                     onChange={(e) => handleInputChange("phone", e.target.value.replace(/\D/g, "").slice(0, 11))}
                     placeholder="09123456789"
-                    className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] px-4 py-3.5 text-right text-xs text-[#3B0B14] outline-none transition focus:border-[#3B0B14] font-mono"
+                    className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] px-4 py-3.5 text-right text-xs text-[#3B0B14] outline-none transition focus:border-[#3B0B14] font-mono"
                   />
                 </label>
               </div>
@@ -720,7 +729,7 @@ export default function ShippingPage() {
                     required
                     value={formData.province}
                     onChange={(e) => handleInputChange("province", e.target.value)}
-                    className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] px-4 py-3.5 text-xs text-[#3B0B14] outline-none transition focus:border-[#3B0B14] cursor-pointer"
+                    className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] px-4 py-3.5 text-xs text-[#3B0B14] outline-none transition focus:border-[#3B0B14] cursor-pointer"
                   >
                     <option value="">-- انتخاب استان --</option>
                     {Object.keys(IRAN_PROVINCES_AND_CITIES).map((province) => (
@@ -740,7 +749,7 @@ export default function ShippingPage() {
                     disabled={!formData.province}
                     value={formData.city}
                     onChange={(e) => handleInputChange("city", e.target.value)}
-                    className="w-full cursor-pointer rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] px-4 py-3.5 text-xs text-[#3B0B14] outline-none transition focus:border-[#3B0B14] disabled:cursor-not-allowed disabled:bg-gray-100"
+                    className="w-full cursor-pointer rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] px-4 py-3.5 text-xs text-[#3B0B14] outline-none transition focus:border-[#3B0B14] disabled:cursor-not-allowed disabled:bg-gray-100"
                   >
                     <option value="">
                       {formData.province ? "-- انتخاب شهر --" : "-- ابتدا استان را انتخاب کنید --"}
@@ -766,7 +775,7 @@ export default function ShippingPage() {
                   value={formData.postalCode}
                   onChange={(e) => handleInputChange("postalCode", e.target.value.replace(/\D/g, "").slice(0, 10))}
                   placeholder="1234567890"
-                  className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] px-4 py-3.5 text-right text-xs text-[#3B0B14] outline-none transition focus:border-[#3B0B14] font-mono"
+                  className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] px-4 py-3.5 text-right text-xs text-[#3B0B14] outline-none transition focus:border-[#3B0B14] font-mono"
                 />
               </label>
 
@@ -780,7 +789,7 @@ export default function ShippingPage() {
                   value={formData.address}
                   onChange={(e) => handleInputChange("address", e.target.value)}
                   placeholder="خیابان اصلی، کوچه، پلاک، واحد..."
-                  className="w-full resize-none rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] px-4 py-3 text-xs leading-7 text-[#3B0B14] outline-none transition focus:border-[#3B0B14]"
+                  className="w-full resize-none rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] px-4 py-3 text-xs leading-7 text-[#3B0B14] outline-none transition focus:border-[#3B0B14]"
                 />
               </label>
 
@@ -793,7 +802,7 @@ export default function ShippingPage() {
               <div className="flex flex-col gap-3 border-t border-[#3B0B14]/15 pt-5 sm:flex-row sm:items-center sm:justify-between">
                 <Link
                   href="/cart"
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[#3B0B14]/15 bg-white px-5 py-3 text-xs font-bold text-[#3B0B14] transition hover:bg-[#FDF8F9]"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[#3B0B14]/15 bg-white px-5 py-3 text-xs font-bold text-[#3B0B14] transition hover:bg-[#FAF5EE]"
                 >
                   <ArrowRight size={16} />
                   بازگشت به سبد خرید
@@ -801,7 +810,7 @@ export default function ShippingPage() {
 
                 <button
                   type="submit"
-                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#3B0B14] px-6 py-3.5 text-xs font-black text-white transition hover:bg-[#8B142D] shadow-sm"
+                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#3B0B14] px-6 py-3.5 text-xs font-black text-white transition hover:bg-[#6E1226] shadow-sm"
                 >
                   ادامه به مرحله پرداخت
                   <ChevronLeft size={16} />
@@ -813,7 +822,7 @@ export default function ShippingPage() {
           <aside className="space-y-4">
             <section className="rounded-3xl border border-[#3B0B14]/15 bg-white p-5 shadow-xs">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#3B0B14]/5 text-[#8B142D]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#3B0B14]/5 text-[#6E1226]">
                   <Truck size={19} />
                 </div>
                 <div>
@@ -827,7 +836,7 @@ export default function ShippingPage() {
 
             <section className="rounded-3xl border border-[#3B0B14]/15 bg-white p-5 shadow-xs">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#3B0B14]/5 text-[#8B142D]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#3B0B14]/5 text-[#6E1226]">
                   <UserRound size={19} />
                 </div>
                 <div>

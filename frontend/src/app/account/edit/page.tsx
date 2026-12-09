@@ -146,11 +146,18 @@ export default function EditAccountPage() {
     }
 
     setAvatarFile(file);
-    setAvatarPreview(URL.createObjectURL(file));
+    setAvatarPreview((prev) => {
+      if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
+      return URL.createObjectURL(file);
+    });
   };
 
   const removeSelectedAvatar = () => {
     setAvatarFile(null);
+    setAvatarPreview((prev) => {
+      if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
+      return "";
+    });
 
     if (user?.avatar && user.collectionId) {
       setAvatarPreview(
@@ -256,7 +263,7 @@ export default function EditAccountPage() {
     return (
       <main
         dir="rtl"
-        className="min-h-screen flex items-center justify-center pt-36 bg-[#FDF8F9]"
+        className="min-h-screen flex items-center justify-center pt-36 bg-[#FAF5EE]"
       >
         <div className="flex flex-col items-center gap-4">
           <Loader2 size={34} className="animate-spin text-[#3B0B14]" />
@@ -275,7 +282,7 @@ export default function EditAccountPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen pb-24 pt-36 lg:pt-42 px-4 sm:px-6 lg:px-8 font-sans bg-[#FDF8F9] text-[#3B0B14]"
+      className="min-h-screen pb-24 pt-36 lg:pt-42 px-4 sm:px-6 lg:px-8 font-sans bg-[#FAF5EE] text-[#3B0B14]"
     >
       <div className="mx-auto w-full max-w-4xl">
         
@@ -283,7 +290,7 @@ export default function EditAccountPage() {
         <div className="mb-7">
           <Link
             href="/account"
-            className="mb-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#8B142D] transition hover:opacity-75"
+            className="mb-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#6E1226] transition hover:opacity-75"
           >
             <ArrowRight size={16} />
             بازگشت به حساب کاربری
@@ -305,7 +312,7 @@ export default function EditAccountPage() {
             <section className="h-fit rounded-3xl border border-[#DFB76C]/30 bg-white p-6 shadow-xs">
               <div className="flex flex-col items-center">
                 <div className="relative">
-                  <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-full bg-[#FDF8F9] border border-[#DFB76C]/30 shadow-inner">
+                  <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-full bg-[#FAF5EE] border border-[#DFB76C]/30 shadow-inner">
                     {avatarPreview ? (
                       <img
                         src={avatarPreview}
@@ -319,7 +326,7 @@ export default function EditAccountPage() {
 
                   <label
                     htmlFor="avatar"
-                    className="absolute bottom-0 left-0 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#8B142D] text-white shadow-md transition-transform hover:scale-105"
+                    className="absolute bottom-0 left-0 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#6E1226] text-white shadow-md transition-transform hover:scale-105"
                   >
                     <Camera size={18} />
                     <input
@@ -341,7 +348,7 @@ export default function EditAccountPage() {
                 </p>
 
                 {avatarFile && (
-                  <div className="mt-4 flex w-full items-center justify-between rounded-2xl bg-[#FDF8F9] border border-[#DFB76C]/30 px-3.5 py-2">
+                  <div className="mt-4 flex w-full items-center justify-between rounded-2xl bg-[#FAF5EE] border border-[#DFB76C]/30 px-3.5 py-2">
                     <div className="flex min-w-0 items-center gap-2">
                       <Check size={16} className="text-emerald-600" />
                       <span className="truncate text-xs text-[#3B0B14] font-semibold">
@@ -379,14 +386,14 @@ export default function EditAccountPage() {
                     نام و نام خانوادگی <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <User size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8B142D]" />
+                    <User size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#6E1226]" />
                     <input
                       id="name"
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="مثلاً پرناز جلالی"
-                      className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] py-3 pl-4 pr-12 text-sm text-[#3B0B14] outline-none transition focus:border-[#8B142D] font-medium"
+                      className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] py-3 pl-4 pr-12 text-sm text-[#3B0B14] outline-none transition focus:border-[#6E1226] font-medium"
                     />
                   </div>
                 </div>
@@ -404,7 +411,7 @@ export default function EditAccountPage() {
                       value={user.email || ""}
                       readOnly
                       disabled
-                      className="w-full cursor-not-allowed rounded-2xl border border-[#3B0B14]/10 bg-[#FDF8F9]/50 py-3 pl-4 pr-12 text-sm text-[#6E3A44] outline-none font-medium"
+                      className="w-full cursor-not-allowed rounded-2xl border border-[#3B0B14]/10 bg-[#FAF5EE]/50 py-3 pl-4 pr-12 text-sm text-[#6E3A44] outline-none font-medium"
                     />
                   </div>
                   <p className="mt-1 text-[11px] text-[#6E3A44]/70">
@@ -423,7 +430,7 @@ export default function EditAccountPage() {
                     </span>
                   </div>
                   <div className="relative">
-                    <Phone size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8B142D]" />
+                    <Phone size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#6E1226]" />
                     <input
                       id="phone"
                       type="tel"
@@ -433,7 +440,7 @@ export default function EditAccountPage() {
                       onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 11))}
                       placeholder="09120000000"
                       dir="ltr"
-                      className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] py-3 pl-4 pr-12 text-right text-sm text-[#3B0B14] outline-none transition focus:border-[#8B142D] font-medium font-mono"
+                      className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] py-3 pl-4 pr-12 text-right text-sm text-[#3B0B14] outline-none transition focus:border-[#6E1226] font-medium font-mono"
                     />
                   </div>
                   <p className="mt-1 text-[11px] text-[#6E3A44]/70">
@@ -458,7 +465,7 @@ export default function EditAccountPage() {
                     {isNationalIdLocked ? (
                       <Lock size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-emerald-700" />
                     ) : (
-                      <CreditCard size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8B142D]" />
+                      <CreditCard size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#6E1226]" />
                     )}
                     <input
                       id="nationalId"
@@ -474,7 +481,7 @@ export default function EditAccountPage() {
                       className={`w-full rounded-2xl border py-3 pl-4 pr-12 text-right text-sm outline-none transition font-medium font-mono ${
                         isNationalIdLocked
                           ? "cursor-not-allowed border-emerald-200 bg-emerald-50/40 text-emerald-900"
-                          : "border-[#3B0B14]/15 bg-[#FDF8F9] text-[#3B0B14] focus:border-[#8B142D]"
+                          : "border-[#3B0B14]/15 bg-[#FAF5EE] text-[#3B0B14] focus:border-[#6E1226]"
                       }`}
                     />
                   </div>
@@ -494,7 +501,7 @@ export default function EditAccountPage() {
               <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row pt-4 border-t border-[#3B0B14]/10">
                 <Link
                   href="/account"
-                  className="flex-1 flex items-center justify-center rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] px-5 py-3 text-xs font-bold text-[#3B0B14] transition hover:bg-[#3B0B14]/5"
+                  className="flex-1 flex items-center justify-center rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] px-5 py-3 text-xs font-bold text-[#3B0B14] transition hover:bg-[#3B0B14]/5"
                 >
                   انصراف
                 </Link>
@@ -502,7 +509,7 @@ export default function EditAccountPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 flex items-center justify-center gap-2 rounded-2xl bg-[#3B0B14] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#8B142D] disabled:cursor-not-allowed disabled:opacity-60 shadow-xs cursor-pointer"
+                  className="flex-1 flex items-center justify-center gap-2 rounded-2xl bg-[#3B0B14] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#6E1226] disabled:cursor-not-allowed disabled:opacity-60 shadow-xs cursor-pointer"
                 >
                   {saving ? (
                     <>

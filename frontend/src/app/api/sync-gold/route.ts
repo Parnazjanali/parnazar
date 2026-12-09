@@ -7,7 +7,10 @@ import { syncGoldRatesWithPb } from "@/lib/gold-sync";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-async function isAuthorizedSyncCaller(request: Request): Promise<boolean> {
+async function isAuthorizedSyncCaller(request: Request): Promise<{
+  authorized: boolean;
+  operatorName: string;
+}> {
   const cronSecret = (process.env.CRON_SECRET || "").trim();
   if (cronSecret) {
     const headerSecret = (request.headers.get("x-cron-secret") || "").trim();
@@ -21,19 +24,26 @@ async function isAuthorizedSyncCaller(request: Request): Promise<boolean> {
       const a = Buffer.from(candidate);
       const b = Buffer.from(cronSecret);
       if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
-        return true;
+        return { authorized: true, operatorName: "سرویس زمان‌بندی خودکار" };
       }
     }
   }
 
   const auth = await verifyRequestAuth(request);
-  return Boolean(auth && auth.isAdmin);
+  if (auth && auth.isAdmin) {
+    return {
+      authorized: true,
+      operatorName: String(auth.record.name || auth.record.email || "مدیر سیستم"),
+    };
+  }
+
+  return { authorized: false, operatorName: "" };
 }
 
 export async function GET(request: Request) {
-  const source = "brsapi";
+  const authCheck = await isAuthorizedSyncCaller(request);
 
-  if (!(await isAuthorizedSyncCaller(request))) {
+  if (!authCheck.authorized) {
     return NextResponse.json(
       {
         success: false,
@@ -43,15 +53,30 @@ export async function GET(request: Request) {
     );
   }
 
+  const url = new URL(request.url);
+  const requestedSourceId = url.searchParams.get("sourceId")?.trim() || undefined;
+
+  if (requestedSourceId && !/^[a-zA-Z0-9_-]{5,30}$/.test(requestedSourceId)) {
+    return NextResponse.json(
+      { success: false, error: "شناسه منبع نرخ طلا معتبر نیست." },
+      { status: 400 }
+    );
+  }
+
   try {
     const adminPb = await getAdminPb();
-    const results = await syncGoldRatesWithPb(adminPb);
+    const syncOutcome = await syncGoldRatesWithPb(adminPb, {
+      sourceId: requestedSourceId,
+      operatorName: authCheck.operatorName,
+    });
 
     return NextResponse.json({
       success: true,
-      source,
-      count: results.length,
-      results,
+      source: syncOutcome.sourceSlug,
+      sourceName: syncOutcome.sourceName,
+      providerType: syncOutcome.providerType,
+      count: syncOutcome.results.length,
+      results: syncOutcome.results,
       fetchedAt: new Date().toISOString(),
     });
   } catch (error: unknown) {
@@ -64,7 +89,7 @@ export async function GET(request: Request) {
     return NextResponse.json(
       {
         success: false,
-        source,
+        source: "active",
         error: errorMessage,
         fetchedAt: new Date().toISOString(),
       },

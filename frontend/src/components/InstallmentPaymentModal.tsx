@@ -79,7 +79,7 @@ export default function InstallmentPaymentModal({
         {/* هدر مدال */}
         <div className="flex items-center justify-between border-b border-[#3B0B14]/10 pb-3">
           <div className="flex items-center gap-2">
-            <Sparkles size={20} className="text-[#8B142D]" />
+            <Sparkles size={20} className="text-[#6E1226]" />
             <h3 className="text-base font-black">
               تسویه قسط {installmentNumber} از ۳ (سفارش #{orderNumber})
             </h3>
@@ -93,7 +93,7 @@ export default function InstallmentPaymentModal({
         </div>
 
         {/* فاکتور شفاف نرخ روز طلا */}
-        <div className="space-y-3 text-xs leading-6 bg-[#FDF8F9] p-4 rounded-2xl border border-[#3B0B14]/10">
+        <div className="space-y-3 text-xs leading-6 bg-[#FAF5EE] p-4 rounded-2xl border border-[#3B0B14]/10">
           <div className="flex justify-between border-b border-[#3B0B14]/5 pb-2">
             <span className="text-[#6E3A44]">وزن سهمی این قسط:</span>
             <strong className="font-bold">{Number(shareWeight).toFixed(2)} گرم</strong>
@@ -104,7 +104,7 @@ export default function InstallmentPaymentModal({
           </div>
           <div className="flex justify-between pt-1">
             <span className="font-bold text-[#3B0B14]">مبلغ نهایی قابل پرداخت:</span>
-            <strong className="text-sm font-black text-[#8B142D]">
+            <strong className="text-sm font-black text-[#6E1226]">
               {formatProductPrice(calculatedAmount)}
             </strong>
           </div>
@@ -118,7 +118,7 @@ export default function InstallmentPaymentModal({
         <button
           onClick={handlePayInstallment}
           disabled={loading}
-          className="w-full h-12 rounded-2xl bg-[#3B0B14] text-white text-xs font-black shadow-md hover:bg-[#8B142D] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+          className="w-full h-12 rounded-2xl bg-[#3B0B14] text-white text-xs font-black shadow-md hover:bg-[#6E1226] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
         >
           {loading ? (
             <>

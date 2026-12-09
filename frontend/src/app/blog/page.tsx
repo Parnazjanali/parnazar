@@ -153,7 +153,7 @@ export default async function BlogPage() {
         
         {/* هدر باشکوه بخش وبلاگ */}
         <header className="text-center max-w-3xl mx-auto mb-14 sm:mb-18">
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#DFB76C]/15 dark:bg-[#DFB76C]/10 px-4 py-1.5 text-xs font-black text-[#8B142D] dark:text-[#DFB76C] mb-4 border border-[#DFB76C]/35">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#DFB76C]/15 dark:bg-[#DFB76C]/10 px-4 py-1.5 text-xs font-black text-[#6E1226] dark:text-[#DFB76C] mb-4 border border-[#DFB76C]/35">
             <Sparkles size={14} className="text-[#DFB76C]" />
             <span>مجله و دانستنی‌های پرنا زر</span>
           </div>

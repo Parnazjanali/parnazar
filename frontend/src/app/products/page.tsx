@@ -13,13 +13,13 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "ویترین طلای ۱۸ عیار | گالری طلا پرنا زر",
-  description: "مشاهده و خرید آنلاین تمامی دست‌ساخته‌های طلای ۱۸ عیار پرنا زر، شامل انگشتر، گردنبند، دستبند، النگو و گوشواره با امکان خرید در ۳ قسط ماهانه به قیمت روز طلا بدون سود و کارمزد.",
+  description: "مشاهده و خرید آنلاین تمامی دست‌ساخته‌های طلای ۱۸ عیار و نقره ۹۲۵ پرنا زر، شامل انگشتر، گردنبند، دستبند، النگو و گوشواره با اجرت شفاف کارگاهی و فاکتور رسمی معتبر.",
   alternates: {
     canonical: "/products",
   },
   openGraph: {
     title: "ویترین طلای ۱۸ عیار | گالری طلا پرنا زر",
-    description: "خرید آنلاین انواع دست‌ساخته‌های طلا با طرح ویژه ۳ قسط به نرخ روز بدون سود و کارمزد.",
+    description: "خرید آنلاین انواع دست‌ساخته‌های طلای ۱۸ عیار و نقره ۹۲۵ با اجرت شفاف و فاکتور رسمی معتبر.",
     url: "https://parnazar.ir/products",
     images: [{ url: "/banner.webp", width: 1200, height: 630, alt: "ویترین گالری طلا پرنا زر" }],
   },
@@ -27,10 +27,11 @@ export const metadata: Metadata = {
 
 export default async function ProductsPage() {
   try {
-    const [records, categories] = await Promise.all([
-      pb.collection("products").getFullList<PocketBaseProductRecord>({
+    const [recordsPage, categories] = await Promise.all([
+      pb.collection("products").getList<PocketBaseProductRecord>(1, 200, {
         sort: "-created",
         expand: "category",
+        filter: "isactive != false",
         requestKey: null,
       }),
       pb
@@ -42,7 +43,7 @@ export default async function ProductsPage() {
         .catch(() => []),
     ]);
 
-    const products = records.map(mapPocketBaseProduct);
+    const products = recordsPage.items.map(mapPocketBaseProduct);
 
     return (
       <Suspense fallback={<div className="min-h-screen pt-44 text-center">در حال بارگذاری آثار...</div>}>

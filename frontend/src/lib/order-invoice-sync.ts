@@ -126,9 +126,11 @@ export async function syncOrderToInvoiceAndSettlement(
     "";
 
   const customerAddress = [
-    order.shippingProvince,
+    order.shippingProvince || order.expand?.address?.province,
     order.expand?.address?.city,
-    order.expand?.address?.fullAddress || order.expand?.address?.street,
+    order.expand?.address?.address ||
+      order.expand?.address?.fullAddress ||
+      order.expand?.address?.street,
   ]
     .filter(Boolean)
     .join(" - ");
@@ -138,7 +140,7 @@ export async function syncOrderToInvoiceAndSettlement(
   if (Array.isArray(order.items) && order.items.length > 0) {
     invoiceItems = order.items.map((it: any) => ({
       id: it.id || it.productId || "",
-      title: it.name || it.title || "قطعه طلا",
+      title: it.productTitle || it.name || it.title || "قطعه طلا",
       weight: Number(it.weight) || 0,
       karat: Number(it.karat) || 18,
       rawGoldValue: Number(it.rawGoldValue) || 0,

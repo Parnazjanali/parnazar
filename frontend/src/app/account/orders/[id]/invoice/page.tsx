@@ -17,6 +17,18 @@ import {
 import { toast } from "sonner";
 import { pb } from "@/lib/pocketbase";
 
+type OrderItem = {
+  id?: string;
+  productTitle?: string;
+  title?: string;
+  name?: string;
+  weight?: number;
+  quantity?: number;
+  unitFullPrice?: number;
+  unitPayablePrice?: number;
+  isInstallment?: boolean;
+};
+
 type Order = {
   id: string;
   user: string;
@@ -31,6 +43,16 @@ type Order = {
   shippingMethod: string;
   shippingCost: string;
   address: string;
+  items?: OrderItem[] | string;
+  expand?: {
+    address?: {
+      province?: string;
+      city?: string;
+      address?: string;
+      fullAddress?: string;
+      street?: string;
+    };
+  };
   created: string;
   updated: string;
 };
@@ -73,12 +95,16 @@ export default function OrderInvoicePage({
       try {
         setLoading(true);
         if (!pb.authStore.isValid) {
-          router.replace("/login");
+          await new Promise((r) => setTimeout(r, 120));
+        }
+        if (!pb.authStore.isValid) {
+          router.replace(`/login?redirect=/account/orders/${id}/invoice`);
           return;
         }
 
         // اضافه کردن requestKey: null برای جلوگیری از خطای Auto-Cancellation
         const record = await pb.collection("orders").getOne<Order>(id, {
+          expand: "address",
           requestKey: null,
         });
 
@@ -108,7 +134,7 @@ export default function OrderInvoicePage({
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FDF8F9]" dir="rtl">
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF5EE]" dir="rtl">
         <div className="flex flex-col items-center gap-3">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#3B0B14]/20 border-t-[#3B0B14]" />
           <p className="text-sm font-bold text-[#3B0B14]">در حال آماده‌سازی فاکتور...</p>
@@ -119,7 +145,7 @@ export default function OrderInvoicePage({
 
   if (!order) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FDF8F9] p-4" dir="rtl">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF5EE] p-4" dir="rtl">
         <h2 className="text-lg font-bold text-[#3B0B14] mb-2">فاکتور مورد نظر یافت نشد</h2>
         <button
           onClick={() => router.push("/account/orders")}
@@ -131,10 +157,31 @@ export default function OrderInvoicePage({
     );
   }
 
+  const isInvoiceAllowed =
+    order.paymentStatus === "paid" &&
+    ["processing", "delivered", "completed"].includes(String(order.status || "").toLowerCase());
+
+  if (!isInvoiceAllowed) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF5EE] p-4 text-center" dir="rtl">
+        <h2 className="text-lg font-black text-[#3B0B14] mb-2">فاکتور رسمی هنوز صادر نشده است</h2>
+        <p className="text-xs text-[#6E3A44] max-w-md mb-5 leading-6">
+          فاکتور رسمی تنها پس از پرداخت موفق و تایید نهایی سفارش توسط مدیریت قابل مشاهده و چاپ است.
+        </p>
+        <button
+          onClick={() => router.push("/account/orders")}
+          className="px-5 py-2.5 rounded-xl bg-[#3B0B14] text-white text-xs font-bold cursor-pointer"
+        >
+          بازگشت به سفارش‌های من
+        </button>
+      </div>
+    );
+  }
+
   return (
     <main
       dir="rtl"
-      className="min-h-screen pb-24 pt-36 lg:pt-42 px-4 sm:px-6 lg:px-8 font-sans bg-[#FDF8F9] text-[#3B0B14]"
+      className="min-h-screen pb-24 pt-36 lg:pt-42 px-4 sm:px-6 lg:px-8 font-sans bg-[#FAF5EE] text-[#3B0B14]"
     >
       <div className="w-full max-w-3xl mx-auto space-y-6">
         
@@ -143,7 +190,7 @@ export default function OrderInvoicePage({
           <button
             type="button"
             onClick={() => router.push("/account/orders")}
-            className="inline-flex items-center gap-1.5 border-none bg-transparent text-xs font-bold text-[#8B142D] cursor-pointer p-0 transition hover:opacity-75"
+            className="inline-flex items-center gap-1.5 border-none bg-transparent text-xs font-bold text-[#6E1226] cursor-pointer p-0 transition hover:opacity-75"
           >
             <ArrowRight size={16} />
             بازگشت به سفارش‌ها
@@ -152,7 +199,7 @@ export default function OrderInvoicePage({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#3B0B14] text-white hover:bg-[#8B142D] text-xs font-bold transition shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#3B0B14] text-white hover:bg-[#6E1226] text-xs font-bold transition shadow-xs cursor-pointer"
           >
             <Printer size={16} />
             چاپ فاکتور
@@ -168,7 +215,7 @@ export default function OrderInvoicePage({
               <h1 className="text-xl sm:text-2xl font-black text-[#3B0B14] m-0 font-heading">
                 پرنا زر
               </h1>
-              <p className="text-xs text-[#6E3A44] mt-1 m-0">فاکتور رسمی خرید طلا</p>
+              <p className="text-xs text-[#6E3A44] mt-1 m-0">فاکتور رسمی خرید گالری پرنا زر</p>
             </div>
 
             <div className="text-left sm:text-right">
@@ -180,15 +227,33 @@ export default function OrderInvoicePage({
           </div>
 
           {/* اطلاعات زمانی و مالی کلی */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 bg-[#FDF8F9] p-4 rounded-2xl border border-[#3B0B14]/10 text-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 bg-[#FAF5EE] p-4 rounded-2xl border border-[#3B0B14]/10 text-xs">
             <div>
               <span className="block text-[#6E3A44] mb-1">تاریخ ثبت سفارش:</span>
               <span className="font-bold text-[#3B0B14]">{formatDate(order.created)}</span>
             </div>
             <div>
               <span className="block text-[#6E3A44] mb-1">وضعیت پرداخت:</span>
-              <span className="font-bold text-emerald-700">
-                {order.paymentStatus === "paid" ? "پرداخت شده" : "نامشخص"}
+              <span
+                className={`font-bold ${
+                  order.paymentStatus === "paid"
+                    ? "text-emerald-700"
+                    : order.paymentStatus === "partial"
+                    ? "text-amber-700"
+                    : order.paymentStatus === "cancelled"
+                    ? "text-rose-700"
+                    : "text-zinc-600"
+                }`}
+              >
+                {order.paymentStatus === "paid"
+                  ? "پرداخت شده"
+                  : order.paymentStatus === "partial"
+                  ? "پرداخت اقساطی"
+                  : order.paymentStatus === "unpaid"
+                  ? "در انتظار پرداخت"
+                  : order.paymentStatus === "cancelled"
+                  ? "لغو شده"
+                  : "در حال بررسی"}
               </span>
             </div>
             <div>
@@ -205,18 +270,101 @@ export default function OrderInvoicePage({
             <div className="grid sm:grid-cols-2 gap-3 text-xs text-[#6E3A44]">
               <div><strong className="text-[#3B0B14]">نام:</strong> {order.shippingFullName || "—"}</div>
               <div><strong className="text-[#3B0B14]">تلفن:</strong> <span dir="ltr">{order.shippingPhone || "—"}</span></div>
-              <div><strong className="text-[#3B0B14]">استان و شهر:</strong> {order.shippingProvince || "—"}</div>
+              <div>
+                <strong className="text-[#3B0B14]">استان و شهر:</strong>{" "}
+                {[order.shippingProvince, order.expand?.address?.city].filter(Boolean).join(" - ") || "—"}
+              </div>
               <div><strong className="text-[#3B0B14]">کد پستی:</strong> <span dir="ltr">{order.shippingPostalCode || "—"}</span></div>
               <div className="sm:col-span-2">
-                <strong className="text-[#3B0B14]">آدرس کامل:</strong> {order.address || "—"}
+                <strong className="text-[#3B0B14]">آدرس کامل:</strong>{" "}
+                {order.expand?.address?.address ||
+                  order.expand?.address?.fullAddress ||
+                  order.expand?.address?.street ||
+                  (order.address && order.address.length > 15 ? order.address : "—")}
               </div>
             </div>
           </div>
 
+          {/* جدول اقلام سفارش */}
+          {(() => {
+            const parsedItems: OrderItem[] = Array.isArray(order.items)
+              ? order.items
+              : typeof order.items === "string"
+              ? (() => {
+                  try {
+                    const p = JSON.parse(order.items);
+                    return Array.isArray(p) ? p : [];
+                  } catch {
+                    return [];
+                  }
+                })()
+              : [];
+
+            if (parsedItems.length === 0) return null;
+
+            const isInvoiceAllowed =
+    order.paymentStatus === "paid" &&
+    ["processing", "delivered", "completed"].includes(String(order.status || "").toLowerCase());
+
+  if (!isInvoiceAllowed) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF5EE] p-4 text-center" dir="rtl">
+        <h2 className="text-lg font-black text-[#3B0B14] mb-2">فاکتور رسمی هنوز صادر نشده است</h2>
+        <p className="text-xs text-[#6E3A44] max-w-md mb-5 leading-6">
+          فاکتور رسمی تنها پس از پرداخت موفق و تایید نهایی سفارش توسط مدیریت قابل مشاهده و چاپ است.
+        </p>
+        <button
+          onClick={() => router.push("/account/orders")}
+          className="px-5 py-2.5 rounded-xl bg-[#3B0B14] text-white text-xs font-bold cursor-pointer"
+        >
+          بازگشت به سفارش‌های من
+        </button>
+      </div>
+    );
+  }
+
+  return (
+              <div className="space-y-3">
+                <h3 className="text-sm font-extrabold text-[#3B0B14] border-b border-[#3B0B14]/10 pb-2">
+                  اقلام سفارش
+                </h3>
+                <div className="overflow-x-auto border border-[#3B0B14]/15 rounded-2xl">
+                  <table className="w-full text-right text-xs">
+                    <thead className="bg-[#FAF5EE] text-[#3B0B14] border-b border-[#3B0B14]/15">
+                      <tr>
+                        <th className="p-3 font-bold">شرح کالا</th>
+                        <th className="p-3 font-bold">وزن</th>
+                        <th className="p-3 font-bold">تعداد</th>
+                        <th className="p-3 font-bold">مبلغ کل کالا</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#3B0B14]/10 text-[#6E3A44]">
+                      {parsedItems.map((it, idx) => (
+                        <tr key={idx}>
+                          <td className="p-3 font-bold text-[#3B0B14]">
+                            {it.productTitle || it.title || it.name || "محصول پرنا زر"}
+                            {it.isInstallment ? " (اقساطی)" : ""}
+                          </td>
+                          <td className="p-3 font-mono">
+                            {Number(it.weight) > 0 ? `${Number(it.weight).toFixed(2)} گرم` : "—"}
+                          </td>
+                          <td className="p-3 font-mono">{Math.max(1, Number(it.quantity) || 1)}</td>
+                          <td className="p-3 font-mono font-bold text-[#3B0B14]">
+                            {formatPrice((Number(it.unitFullPrice ?? it.unitPayablePrice) || 0) * Math.max(1, Number(it.quantity) || 1))}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            );
+          })()}
+
           {/* جمع کل فاکتور */}
           <div className="pt-6 border-t border-[#3B0B14]/15 flex items-center justify-between">
             <span className="text-sm font-bold text-[#6E3A44]">مبلغ قابل پرداخت:</span>
-            <span className="text-lg sm:text-xl font-black text-[#8B142D]">
+            <span className="text-lg sm:text-xl font-black text-[#6E1226]">
               {formatPrice(order.totalAmount)}
             </span>
           </div>

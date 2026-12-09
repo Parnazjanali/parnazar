@@ -45,6 +45,8 @@ export default function GoldTicker() {
         );
       } else if (e.action === "create") {
         setRates((prev) => [...prev, e.record as any]);
+      } else if (e.action === "delete") {
+        setRates((prev) => prev.filter((item) => item.id !== e.record.id));
       }
     });
 
@@ -71,7 +73,7 @@ export default function GoldTicker() {
   }
 
   return (
-    <div className="w-full bg-[#3B0B14] text-white text-xs border-b border-[#8B142D]/30 overflow-hidden direction-rtl font-sans">
+    <div className="w-full bg-[#3B0B14] text-white text-xs border-b border-[#6E1226]/30 overflow-hidden direction-rtl font-sans">
       {/* بخش متحرک قیمت‌ها */}
       <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between gap-4 overflow-x-auto no-scrollbar">
         <div className="flex items-center gap-2 whitespace-nowrap">
@@ -87,7 +89,7 @@ export default function GoldTicker() {
             return (
               <div
                 key={rate.id}
-                className="flex items-center gap-2 border-r border-[#FDF8F9]/10 pr-8 first:border-0 first:pr-0 whitespace-nowrap"
+                className="flex items-center gap-2 border-r border-[#FAF5EE]/10 pr-8 first:border-0 first:pr-0 whitespace-nowrap"
               >
                 <span className="font-bold text-white">{rate.name}:</span>
                 
@@ -100,7 +102,7 @@ export default function GoldTicker() {
                 </div>
 
                 {/* قیمت فروش با ۲ درصد سود */}
-                <div className="flex flex-col items-start leading-none bg-[#8B142D]/20 px-1.5 py-0.5 rounded border border-[#8B142D]/30">
+                <div className="flex flex-col items-start leading-none bg-[#6E1226]/20 px-1.5 py-0.5 rounded border border-[#6E1226]/30">
                   <span className="text-[9px] text-[#DFB76C] font-bold">فروش (+۲٪)</span>
                   <span className="font-mono text-amber-200 font-semibold">
                     {formatPrice(sellingPrice)} {rate.unit}

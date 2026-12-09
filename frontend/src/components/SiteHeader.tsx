@@ -438,7 +438,7 @@ export default function SiteHeader({ user: initialUser = null }: SiteHeaderProps
               <Link href="/cart" className="relative flex items-center justify-center rounded-full p-2.5 bg-[#DFB76C] text-[#240308] border border-[#DFB76C] shadow-md hover:scale-105 transition-transform">
                 <ShoppingBag size={18} />
                 {totalItems > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full text-[10px] font-black bg-[#8B142D] text-white border-2 border-[#240308]">
+                  <span className="absolute -top-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full text-[10px] font-black bg-[#6E1226] text-white border-2 border-[#240308]">
                     {totalItems}
                   </span>
                 )}
@@ -537,7 +537,7 @@ export default function SiteHeader({ user: initialUser = null }: SiteHeaderProps
                     <div>
                       <span className="text-[10px] font-extrabold text-[#DFB76C] uppercase">ویژه پرنا زر</span>
                       <h4 className="text-sm font-black text-white mt-1 font-heading">طراحی‌های دست‌ساز زنانه</h4>
-                      <p className="text-xs text-zinc-300 mt-2 leading-relaxed">زیورآلات طلای ۱۸ عیار با امکان خرید اقساطی در ۳ قسط با قیمت روز</p>
+                      <p className="text-xs text-zinc-300 mt-2 leading-relaxed">زیورآلات طلای ۱۸ عیار دست‌ساز با اجرت شفاف و فاکتور رسمی</p>
                     </div>
                     <Link href="/products?gender=women" className="text-xs font-bold text-[#DFB76C] hover:underline mt-4 inline-block" onClick={() => setActiveMenu(null)}>مشاهده همه آثار زنانه ←</Link>
                   </div>
@@ -718,7 +718,7 @@ export default function SiteHeader({ user: initialUser = null }: SiteHeaderProps
                 type="button"
                 onClick={handleLogout}
                 disabled={isLoggingOut}
-                className="flex-1 py-2.5 px-4 rounded-xl text-xs font-extrabold text-white bg-[#8B142D] hover:bg-[#6B0F22] transition-colors shadow-sm"
+                className="flex-1 py-2.5 px-4 rounded-xl text-xs font-extrabold text-white bg-[#6E1226] hover:bg-[#6B0F22] transition-colors shadow-sm"
               >
                 {isLoggingOut ? "در حال خروج..." : "بله، خارج شو"}
               </button>

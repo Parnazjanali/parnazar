@@ -155,8 +155,8 @@ export default function EditInvoicePage({
           setSelectedCustomerId(invoiceRecord.user || "");
           setCustomerName(invoiceRecord.customerName || invoiceRecord.expand?.user?.name || "");
           setCustomerPhone(invoiceRecord.customerPhone || invoiceRecord.expand?.user?.phone || "");
-          setCustomerNationalId(invoiceRecord.customerNationalId || invoiceRecord.expand?.user?.national_id || "");
-          setCustomerAddress(invoiceRecord.customerAddress || invoiceRecord.expand?.user?.address || "");
+          setCustomerNationalId(invoiceRecord.customerNationalId || invoiceRecord.expand?.user?.nationalId || invoiceRecord.expand?.user?.national_id || "");
+          setCustomerAddress(invoiceRecord.customerAddress || "");
           setGoldPricePerGram(Number(invoiceRecord.goldRate) || 0);
           setDiscountAmount(Number(invoiceRecord.discount) || 0);
           setPaymentStatus(invoiceRecord.paymentStatus || "paid");

@@ -65,6 +65,8 @@ export default function PaymentPage() {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [cartTotal, setCartTotal] = useState(0);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [pendingOrder, setPendingOrder] = useState<{ id: string; orderNumber: string } | null>(null);
+  const [gatewayError, setGatewayError] = useState("");
   const [discountCode, setDiscountCode] = useState("");
   const [discountApplied, setDiscountApplied] = useState(false);
   const [discountPercent, setDiscountPercent] = useState(0);
@@ -94,17 +96,9 @@ export default function PaymentPage() {
       if (foundInfo) {
         setShippingInfo(foundInfo);
       } else {
-        const user = pb.authStore.record;
-        if (user) {
-          setShippingInfo({
-            fullName: user.name || "کاربر گرامی",
-            phone: user.phone || "09120000000",
-            province: "تهران",
-            city: "تهران",
-            postalCode: "1234567890",
-            address: user.address || "ثبت نشده در پروفایل",
-          });
-        }
+        toast.info("لطفاً ابتدا نشانی ارسال سفارش را تکمیل کنید.");
+        router.replace("/checkout/shipping");
+        return;
       }
 
       // ۲. نگاشت دقیق و صحیح قیمت‌ها از CartContext
@@ -226,6 +220,7 @@ export default function PaymentPage() {
     }
 
     setIsProcessing(true);
+    setGatewayError("");
 
     try {
       const authHeaders: Record<string, string> = {
@@ -235,56 +230,76 @@ export default function PaymentPage() {
         authHeaders.Authorization = `Bearer ${pb.authStore.token}`;
       }
 
-      const serverItemsPayload = cartContextItems.map((cartItem: any) => {
-        const isInst = Boolean(
-          cartItem?.product?.isInstallment || cartItem?.isInstallment
-        );
-        return {
-          productId: String(cartItem?.product?.id || ""),
-          selectedVariantId: cartItem?.product?.selectedVariantId || null,
-          quantity: Math.max(1, Number(cartItem?.quantity) || 1),
-          isInstallment: isInst,
-          installmentCount: isInst ? 3 : undefined,
+      let activeOrder = pendingOrder;
+
+      if (!activeOrder) {
+        const serverItemsPayload = cartContextItems.map((cartItem: any) => {
+          const isInst = Boolean(
+            cartItem?.product?.isInstallment || cartItem?.isInstallment
+          );
+          return {
+            productId: String(cartItem?.product?.id || ""),
+            selectedVariantId: cartItem?.product?.selectedVariantId || null,
+            quantity: Math.max(1, Number(cartItem?.quantity) || 1),
+            isInstallment: isInst,
+            installmentCount: isInst ? 3 : undefined,
+          };
+        });
+
+        // ۱. ثبت سفارش و محاسبه قطعی مبالغ در سمت سرور
+        const createRes = await fetch("/api/orders/create", {
+          method: "POST",
+          headers: authHeaders,
+          body: JSON.stringify({
+            items: serverItemsPayload,
+            shippingInfo,
+            discountCode: discountApplied ? discountCode.trim() : "",
+          }),
+        });
+
+        const createData = await createRes.json().catch(() => ({}));
+        if (!createRes.ok || !createData?.success || !createData?.order?.id) {
+          throw new Error(createData?.message || "خطا در ثبت سفارش سمت سرور.");
+        }
+
+        activeOrder = {
+          id: String(createData.order.id),
+          orderNumber: String(createData.order.orderNumber || createData.order.id),
         };
-      });
-
-      // ۱. ثبت سفارش و محاسبه قطعی مبالغ در سمت سرور
-      const createRes = await fetch("/api/orders/create", {
-        method: "POST",
-        headers: authHeaders,
-        body: JSON.stringify({
-          items: serverItemsPayload,
-          shippingInfo,
-          discountCode: discountApplied ? discountCode.trim() : "",
-        }),
-      });
-
-      const createData = await createRes.json();
-      if (!createRes.ok || !createData?.success || !createData?.order?.id) {
-        throw new Error(createData?.message || "خطا در ثبت سفارش سمت سرور.");
+        setPendingOrder(activeOrder);
       }
-
-      const createdOrder = createData.order;
 
       if (paymentMethod === "zarinpal") {
         const response = await fetch("/api/payment/zarinpal", {
           method: "POST",
           headers: authHeaders,
           body: JSON.stringify({
-            orderId: createdOrder.id,
+            orderId: activeOrder.id,
           }),
         });
 
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
 
         if (response.ok && data?.data?.code === 100 && data?.paymentUrl) {
           window.location.href = data.paymentUrl;
           return;
-        } else {
-          throw new Error(
-            data?.errors?.message || "خطا در اتصال به درگاه پرداخت زرین‌پال"
-          );
         }
+
+        // اگر سفارش منقضی شده بود، برای تلاش بعدی سفارش جدید بساز
+        if (response.status === 409 || response.status === 410) {
+          setPendingOrder(null);
+        }
+
+        const gwMsg =
+          data?.errors?.message ||
+          "اتصال به درگاه پرداخت برقرار نشد. سفارش شما با مهلت ۱۵ دقیقه در وضعیت «در انتظار پرداخت» ثبت شد؛ در حال انتقال به سفارش‌های من...";
+        setGatewayError(gwMsg);
+        toast.error(gwMsg, { duration: 5000 });
+        setIsProcessing(false);
+        setTimeout(() => {
+          router.push("/account/orders");
+        }, 1600);
+        return;
       } else {
         toast.info("سفارش شما با وضعیت در انتظار پرداخت ثبت شد.");
         setIsProcessing(false);
@@ -293,9 +308,10 @@ export default function PaymentPage() {
     } catch (error: unknown) {
       console.error("Payment initiation error details:", error);
       const serverMsg =
-        error instanceof Error ? error.message : "مشکل ناشناخته";
+        error instanceof Error ? error.message : "خطا در ارتباط با سرور.";
 
-      toast.error(`خطا در ثبت سفارش: ${serverMsg}`);
+      setGatewayError(serverMsg);
+      toast.error(serverMsg);
       setIsProcessing(false);
     }
   };
@@ -303,7 +319,7 @@ export default function PaymentPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen pb-24 pt-36 lg:pt-42 font-sans bg-[#FDF8F9] text-[#3B0B14]"
+      className="min-h-screen pb-24 pt-36 lg:pt-42 font-sans bg-[#FAF5EE] text-[#3B0B14]"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         
@@ -322,7 +338,7 @@ export default function PaymentPage() {
               </p>
             </div>
 
-            <span className="rounded-full px-3 py-1 text-xs font-bold border bg-[#FDF8F9] text-[#3B0B14] border-[#3B0B14]/20">
+            <span className="rounded-full px-3 py-1 text-xs font-bold border bg-[#FAF5EE] text-[#3B0B14] border-[#3B0B14]/20">
               مرحله ۳ از ۴
             </span>
           </div>
@@ -363,7 +379,7 @@ export default function PaymentPage() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
           <section className="rounded-3xl border border-[#3B0B14]/15 bg-white p-5 sm:p-7 lg:col-span-2 shadow-xs space-y-6">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FDF8F9] border border-[#3B0B14]/15 text-[#3B0B14]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FAF5EE] border border-[#3B0B14]/15 text-[#3B0B14]">
                 <CreditCard size={21} />
               </div>
               <div>
@@ -379,7 +395,7 @@ export default function PaymentPage() {
             <div className="space-y-4">
               <label
                 onClick={() => setPaymentMethod("zarinpal")}
-                className="relative flex cursor-pointer items-center justify-between rounded-2xl border border-[#3B0B14] bg-[#FDF8F9] ring-1 ring-[#3B0B14] p-4 sm:p-5 transition-all"
+                className="relative flex cursor-pointer items-center justify-between rounded-2xl border border-[#3B0B14] bg-[#FAF5EE] ring-1 ring-[#3B0B14] p-4 sm:p-5 transition-all"
               >
                 <div className="flex items-center gap-4">
                   <div className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#3B0B14] bg-[#3B0B14] transition-all">
@@ -399,7 +415,7 @@ export default function PaymentPage() {
                     </span>
                   </div>
                 </div>
-                <Award className="h-6 w-6 text-[#8B142D] shrink-0" />
+                <Award className="h-6 w-6 text-[#6E1226] shrink-0" />
               </label>
             </div>
 
@@ -410,14 +426,14 @@ export default function PaymentPage() {
                   ⚠️ هشدار سقف تراکنش بانکی شاپرک (۱۰۰ میلیون تومان)
                 </p>
                 <p className="text-xs leading-6 text-amber-900">
-                  مبلغ فعلی قابل پرداخت ({new Intl.NumberFormat("fa-IR").format(finalAmount)} تومان) از سقف مجاز هر تراکنش اینترنتی شاپرک (۱۰۰٬۰۰۰٬۰۰۰ تومان) بیشتر است و ممکن است درگاه بانکی آن را رد کند. پیشنهاد می‌شود از <strong>طرح خرید در ۳ قسط</strong> در صفحه محصول استفاده کنید تا مبلغ هر قسط کمتر شود، یا با پشتیبانی گالری جهت هماهنگی پرداخت هماهنگ نمایید.
+                  مبلغ فعلی قابل پرداخت ({new Intl.NumberFormat("fa-IR").format(finalAmount)} تومان) از سقف مجاز هر تراکنش اینترنتی شاپرک (۱۰۰٬۰۰۰٬۰۰۰ تومان) بیشتر است و ممکن است درگاه بانکی آن را رد کند. لطفاً با پشتیبانی گالری جهت هماهنگی پرداخت تماس بگیرید.
                 </p>
               </div>
             )}
 
-            <div className="rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] p-4 sm:p-5 space-y-3">
+            <div className="rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] p-4 sm:p-5 space-y-3">
               <div className="flex items-center gap-2 text-sm font-bold text-[#3B0B14]">
-                <Tag size={16} className="text-[#8B142D]" />
+                <Tag size={16} className="text-[#6E1226]" />
                 <span>کد تخفیف یا کارت هدیه دارید؟</span>
               </div>
               <div className="flex gap-2">
@@ -427,13 +443,13 @@ export default function PaymentPage() {
                   onChange={(e) => setDiscountCode(e.target.value)}
                   placeholder="مثلاً SARV10"
                   disabled={discountApplied}
-                  className="flex-1 rounded-xl border border-[#3B0B14]/15 bg-white px-3.5 py-2.5 text-xs sm:text-sm outline-none focus:border-[#8B142D] font-medium"
+                  className="flex-1 rounded-xl border border-[#3B0B14]/15 bg-white px-3.5 py-2.5 text-xs sm:text-sm outline-none focus:border-[#6E1226] font-medium"
                 />
                 <button
                   type="button"
                   onClick={handleApplyDiscount}
                   disabled={discountApplied}
-                  className="rounded-xl bg-[#3B0B14] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#8B142D] cursor-pointer disabled:opacity-50"
+                  className="rounded-xl bg-[#3B0B14] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#6E1226] cursor-pointer disabled:opacity-50"
                 >
                   {discountApplied ? "اعمال شد" : "اعمال کد"}
                 </button>
@@ -445,11 +461,25 @@ export default function PaymentPage() {
               )}
             </div>
 
+            {gatewayError && (
+              <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs leading-6 text-rose-800 space-y-2">
+                <div className="font-black">اتصال به درگاه پرداخت برقرار نشد</div>
+                <p>{gatewayError}</p>
+                {pendingOrder && (
+                  <p className="font-bold text-[#3B0B14]">
+                    سفارش شما با شماره{" "}
+                    <span className="font-mono">{pendingOrder.orderNumber}</span> در وضعیت
+                    «در انتظار پرداخت» ثبت شده و اقلام سبد خریدتان همچنان محفوظ است.
+                  </p>
+                )}
+              </div>
+            )}
+
             {/* دکمه‌های ناوبری پایین صفحه */}
             <div className="flex flex-col-reverse gap-3 border-t border-[#3B0B14]/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
               <Link
                 href="/checkout/shipping"
-                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] px-5 py-3 text-xs font-bold text-[#3B0B14] transition hover:bg-[#3B0B14]/5"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] px-5 py-3 text-xs font-bold text-[#3B0B14] transition hover:bg-[#3B0B14]/5"
               >
                 <ArrowRight size={16} />
                 بازگشت به نشانی ارسال
@@ -459,7 +489,7 @@ export default function PaymentPage() {
                 type="button"
                 onClick={handlePayment}
                 disabled={isProcessing}
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#3B0B14] px-7 py-3 text-xs font-bold text-white transition hover:bg-[#8B142D] disabled:opacity-50 cursor-pointer shadow-md"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#3B0B14] px-7 py-3 text-xs font-bold text-white transition hover:bg-[#6E1226] disabled:opacity-50 cursor-pointer shadow-md"
               >
                 {isProcessing ? (
                   <>
@@ -492,7 +522,7 @@ export default function PaymentPage() {
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                               item.metal === "silver"
                                 ? "bg-slate-100 text-slate-700"
-                                : "bg-[#FDF8F9] text-[#8B142D]"
+                                : "bg-[#FAF5EE] text-[#6E1226]"
                             }`}
                           >
                             {item.metal === "silver"
@@ -532,15 +562,15 @@ export default function PaymentPage() {
 
             <section className="rounded-3xl border border-[#3B0B14]/15 p-5 shadow-xs bg-white">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FDF8F9] border border-[#3B0B14]/15 text-[#8B142D]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FAF5EE] border border-[#3B0B14]/15 text-[#6E1226]">
                   <ShieldCheck size={19} />
                 </div>
                 <div>
                   <h2 className="font-extrabold text-sm text-[#3B0B14]">
-                    ضمانت اصالت و بازگشت
+                    ضمانت اصالت، بازگشت و شفافیت قانونی
                   </h2>
                   <p className="mt-2 text-xs leading-6 text-[#6E3A44]">
-                    تمام محصولات با فاکتور رسمی معتبر پرنا زر و ضمانت بازگشت ارسال می‌گردند.
+                    در خریدهای اقساطی یا سفارش ساخت، مبالغ پیش‌پرداخت به‌عنوان «علی‌الحساب هزینه ساخت و مواد اولیه» ثبت شده و فاکتور رسمی واحد تنها پس از تسویه نهایی و آماده‌سازی جهت ارسال آنی صادر می‌گردد.
                   </p>
                 </div>
               </div>

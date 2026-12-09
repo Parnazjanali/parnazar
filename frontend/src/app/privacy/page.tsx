@@ -9,14 +9,14 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main dir="rtl" className="min-h-screen bg-[#FDF8F9] pt-36 lg:pt-44 pb-20 px-4 sm:px-6 text-[#3B0B14] font-sans">
+    <main dir="rtl" className="min-h-screen bg-[#FAF5EE] pt-36 lg:pt-44 pb-20 px-4 sm:px-6 text-[#3B0B14] font-sans">
       <div className="mx-auto max-w-4xl space-y-10">
         
         {/* هدر صفحه */}
         <div className="text-center space-y-3">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3B0B14]/5 px-4 py-1.5 text-xs font-bold text-[#8B142D]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3B0B14]/5 px-4 py-1.5 text-xs font-bold text-[#6E1226]">
             <span>امنیت اطلاعات</span>
-            <Leaf size={14} className="text-[#8B142D]" />
+            <Leaf size={14} className="text-[#6E1226]" />
           </span>
           <h1 className="text-2xl sm:text-4xl font-black text-[#3B0B14]">
             سیاست حریم خصوصی کاربران
@@ -32,7 +32,7 @@ export default function PrivacyPage() {
           {/* بند ۱: جمع‌آوری اطلاعات */}
           <div className="rounded-3xl border border-[#3B0B14]/15 bg-white p-6 sm:p-8 shadow-xs space-y-3">
             <div className="flex items-center gap-3 text-[#3B0B14] font-black text-base sm:text-lg">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FDF8F9] text-[#8B142D] border border-[#3B0B14]/10">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FAF5EE] text-[#6E1226] border border-[#3B0B14]/10">
                 <Database size={20} />
               </div>
               <h2>۱. چه اطلاعاتی از شما جمع‌آوری می‌کنیم؟</h2>
@@ -45,7 +45,7 @@ export default function PrivacyPage() {
           {/* بند ۲: نحوه استفاده از اطلاعات */}
           <div className="rounded-3xl border border-[#3B0B14]/15 bg-white p-6 sm:p-8 shadow-xs space-y-3">
             <div className="flex items-center gap-3 text-[#3B0B14] font-black text-base sm:text-lg">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FDF8F9] text-[#8B142D] border border-[#3B0B14]/10">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FAF5EE] text-[#6E1226] border border-[#3B0B14]/10">
                 <UserCheck size={20} />
               </div>
               <h2>۲. از اطلاعات شما چگونه استفاده می‌شود؟</h2>
@@ -58,7 +58,7 @@ export default function PrivacyPage() {
           {/* بند ۳: امنیت اطلاعات و نگهداری */}
           <div className="rounded-3xl border border-[#3B0B14]/15 bg-white p-6 sm:p-8 shadow-xs space-y-3">
             <div className="flex items-center gap-3 text-[#3B0B14] font-black text-base sm:text-lg">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FDF8F9] text-[#8B142D] border border-[#3B0B14]/10">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FAF5EE] text-[#6E1226] border border-[#3B0B14]/10">
                 <Lock size={20} />
               </div>
               <h2>۳. امنیت و حفاظت از داده‌ها</h2>
@@ -71,7 +71,7 @@ export default function PrivacyPage() {
           {/* بند ۴: کوکی‌ها و ارتباط با ما */}
           <div className="rounded-3xl border border-[#3B0B14]/15 bg-white p-6 sm:p-8 shadow-xs space-y-3">
             <div className="flex items-center gap-3 text-[#3B0B14] font-black text-base sm:text-lg">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FDF8F9] text-[#8B142D] border border-[#3B0B14]/10">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FAF5EE] text-[#6E1226] border border-[#3B0B14]/10">
                 <ShieldCheck size={20} />
               </div>
               <h2>۴. کوکی‌ها و حقوق کاربران</h2>

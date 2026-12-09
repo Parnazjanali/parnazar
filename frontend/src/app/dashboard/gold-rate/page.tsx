@@ -33,6 +33,7 @@ import {
 
 import pb from "@/lib/pocketbase";
 import DashboardStatCard from "@/components/dashboard/DashboardStatCard";
+import GoldApiSourcesPanel, { type GoldApiSourcePublic } from "@/components/dashboard/GoldApiSourcesPanel";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -71,6 +72,7 @@ interface GoldRate {
 interface SyncResponse {
   success?: boolean;
   source?: string;
+  sourceName?: string;
   count?: number;
   fetchedAt?: string;
   error?: string;
@@ -96,11 +98,6 @@ const GOLD_SYMBOLS = [
   "IR_GOLD_MELTED",
   "IR_SILVER_925",
   "XAUUSD",
-  "IR_COIN_EMAMI",
-  "IR_COIN_BAHAR",
-  "IR_COIN_HALF",
-  "IR_COIN_QUARTER",
-  "IR_COIN_1G",
 ];
 
 const AUTO_UPDATE_INTERVAL = 60;
@@ -176,6 +173,7 @@ export default function GoldRatePage() {
   const [syncMessage, setSyncMessage] = useState("");
   const [lastSync, setLastSync] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
+  const [activeSourceName, setActiveSourceName] = useState<string>("مرجع مرکزی");
 
   /* Auto update controls */
   const [autoUpdate, setAutoUpdate] = useState(true);
@@ -392,10 +390,15 @@ export default function GoldRatePage() {
 
         const syncTime = data.fetchedAt || new Date().toISOString();
         setLastSync(syncTime);
+        if (data.sourceName) {
+          setActiveSourceName(data.sourceName);
+        }
 
         if (!automatic) {
           setSyncMessage(
-            `${data.count || 0} شاخص طلا و مسکوکات با موفقیت همگام‌سازی شد.`
+            `${data.count || 0} شاخص طلا و نقره از «${
+              data.sourceName || data.source || "API فعال"
+            }» با موفقیت همگام‌سازی شد.`
           );
         }
 
@@ -431,6 +434,29 @@ export default function GoldRatePage() {
       window.clearInterval(syncInterval);
     };
   }, [autoUpdate, syncGold]);
+
+  const handleApiSourceChanged = useCallback((active: GoldApiSourcePublic | null) => {
+    if (active?.name) {
+      setActiveSourceName(active.name);
+    }
+  }, []);
+
+  const handleRatesSyncedFromPanel = useCallback(
+    async (info?: { sourceName?: string; count?: number }) => {
+      if (info?.sourceName) {
+        setActiveSourceName(info.sourceName);
+      }
+      setLastSync(new Date().toISOString());
+      setSyncMessage(
+        `${info?.count ? `${info.count} ` : ""}نرخ‌های طلا از منبع «${
+          info?.sourceName || "انتخاب‌شده"
+        }» با موفقیت تایید و همگام‌سازی شدند.`
+      );
+      await loadRates();
+      setSecondsUntilUpdate(AUTO_UPDATE_INTERVAL);
+    },
+    [loadRates]
+  );
 
   const rateMap = useMemo(() => {
     const map = new Map<string, GoldRate>();
@@ -471,7 +497,7 @@ export default function GoldRatePage() {
             <Loader2 size={24} className="animate-spin text-[#8B142D] dark:text-[#DFB76C]" />
           </div>
           <span className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
-            در حال بارگذاری مظنه بازار طلا و مسکوکات...
+            در حال بارگذاری مظنه بازار طلا، نقره و انس...
           </span>
         </div>
       </div>
@@ -545,10 +571,10 @@ export default function GoldRatePage() {
           </div>
 
           <h1 className="mt-2 text-2xl font-black text-[#3B0B14] sm:text-3xl dark:text-zinc-100">
-            مظنه لحظه‌ای طلا و مسکوکات
+            مظنه لحظه‌ای طلا و نقره
           </h1>
           <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-            دریافت زنده قیمت‌های تابلوی طلا، آب‌شده، سکه و انس جهانی با سیستم اعلان صوتی و هشدار نوسان
+            دریافت زنده قیمت‌های طلای ۱۸ و ۲۴ عیار، آب‌شده، نقره و انس جهانی با سیستم اعلان صوتی و هشدار نوسان
           </p>
         </div>
 
@@ -689,6 +715,13 @@ export default function GoldRatePage() {
           </button>
         </div>
       )}
+
+      {/* Gold API Sources Selector, Custom Reader & Confirmation Panel */}
+      <GoldApiSourcesPanel
+        currentGold18kPrice={gold18k?.price || 0}
+        onSourceChanged={handleApiSourceChanged}
+        onRatesSynced={handleRatesSyncedFromPanel}
+      />
 
       {/* 4 Key Stat Cards */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -949,10 +982,10 @@ export default function GoldRatePage() {
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-lg font-black text-[#3B0B14] dark:text-zinc-100">
-              نرخ‌های زنده بازار طلا و مسکوکات
+              نرخ‌های زنده بازار طلا، نقره و انس جهانی
             </h2>
             <p className="text-xs text-[#6E3A44] dark:text-zinc-400">
-              واکشی شده از سرور مرکزی BRS • آخرین زمان:{" "}
+              واکشی شده از {activeSourceName} • آخرین زمان:{" "}
               {lastSync
                 ? new Date(lastSync).toLocaleTimeString("fa-IR")
                 : rates[0]?.market_time || "—"}

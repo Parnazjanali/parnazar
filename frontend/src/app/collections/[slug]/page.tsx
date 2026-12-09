@@ -127,21 +127,23 @@ export default async function CollectionDetailPage({ params }: Props) {
   let productRecords: PocketBaseProductRecord[] = [];
 
   try {
-    const [cols, prods] = await Promise.all([
+    const safeSlug = decodedSlug.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+    const [cols, prodsPage] = await Promise.all([
       pb.collection("exclusive_collections").getFullList<ExclusiveCollection>({
         sort: "sort_order",
         requestKey: null,
       }).catch(() => []),
-      pb.collection("products").getFullList<PocketBaseProductRecord>({
+      pb.collection("products").getList<PocketBaseProductRecord>(1, 100, {
         sort: "-created",
         expand: "category",
+        filter: `isactive != false && (collection_slug = "${safeSlug}" || title ~ "${safeSlug}" || description ~ "${safeSlug}")`,
         requestKey: null,
-      }).catch(() => []),
+      }).catch(() => ({ items: [] as PocketBaseProductRecord[] })),
     ]);
 
     allCollections = cols;
     collection = cols.find((c) => c.slug === decodedSlug || c.id === decodedSlug) || null;
-    productRecords = prods;
+    productRecords = prodsPage.items;
   } catch (error) {
     console.error("Error fetching collection detail:", error);
   }

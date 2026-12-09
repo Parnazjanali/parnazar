@@ -103,9 +103,21 @@ export default function DueInstallmentModal() {
             const isDismissed = sessionStorage.getItem(dismissKey);
 
             if (!isDismissed) {
-              const amount = isSilver
-                ? Math.round(shareWeight * liveSilverRate)
-                : Math.round(shareWeight * liveGoldRate);
+              const qty = Math.max(1, Math.round(Number(installmentItem.quantity) || 1));
+              const liveRate = isSilver ? liveSilverRate : liveGoldRate;
+              const snapRate = Number(installmentItem.goldPricePerGram || 0);
+              const snapPayable = Number(installmentItem.unitPayablePrice || 0);
+              const snapFull = Number(installmentItem.unitFullPrice || 0);
+
+              let unitAmount = 0;
+              if (snapPayable > 0 && snapRate > 0 && liveRate > 0) {
+                unitAmount = Math.round(snapPayable * (liveRate / snapRate));
+              } else if (snapFull > 0) {
+                unitAmount = Math.ceil(snapFull / 3);
+              } else {
+                unitAmount = Math.round(shareWeight * liveRate);
+              }
+              const amount = unitAmount * qty;
 
               setDueOrder({
                 orderId: order.id,
@@ -237,7 +249,7 @@ export default function DueInstallmentModal() {
 
         {/* سربرگ هویت پرنا زر و هشدار */}
         <div className="flex items-start gap-3.5 pr-1">
-          <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#8B142D] to-[#580F1F] text-white shadow-md">
+          <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#6E1226] to-[#580F1F] text-white shadow-md">
             <BellRing size={22} className="animate-pulse" />
             <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#DFB76C] opacity-75"></span>
@@ -250,7 +262,7 @@ export default function DueInstallmentModal() {
               <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#DFB76C]/25 text-[#9E782F] border border-[#DFB76C]/40">
                 {dueOrder.isSilver ? "طرح ۳ قسطه نقره پرنا زر" : "طرح اقساط طلایی پرنا زر"}
               </span>
-              <span className="text-[10px] font-bold text-[#8B142D] bg-[#8B142D]/10 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-bold text-[#6E1226] bg-[#6E1226]/10 px-2 py-0.5 rounded-full">
                 سر هر برج
               </span>
             </div>
@@ -261,7 +273,7 @@ export default function DueInstallmentModal() {
         </div>
 
         {/* کارت مشخصات قسط و فاکتور روز */}
-        <div className="rounded-2xl bg-[#FDF8F9] p-4 border border-[#3B0B14]/10 space-y-2.5 text-xs">
+        <div className="rounded-2xl bg-[#FAF5EE] p-4 border border-[#3B0B14]/10 space-y-2.5 text-xs">
           <div className="flex justify-between items-center border-b border-[#3B0B14]/10 pb-2">
             <span className="text-[#6E3A44] font-medium">سفارش مربوطه:</span>
             <span className="font-bold text-[#3B0B14]">#{dueOrder.orderNumber}</span>
@@ -283,7 +295,7 @@ export default function DueInstallmentModal() {
 
           <div className="flex justify-between items-center border-b border-[#3B0B14]/10 pb-2">
             <span className="text-[#6E3A44] font-medium">موعد سررسید ماهانه:</span>
-            <span className="font-bold text-[#8B142D] flex items-center gap-1">
+            <span className="font-bold text-[#6E1226] flex items-center gap-1">
               <Calendar size={13} />
               {dueOrder.dueDateShamsi}
               {dueOrder.isOverdue && " (گذشته)"}
@@ -294,7 +306,7 @@ export default function DueInstallmentModal() {
             <span className="font-black text-[#3B0B14]">
               {dueOrder.isSilver ? "مبلغ قسط به نرخ روز نقره:" : "مبلغ قسط به نرخ زنده روز طلا:"}
             </span>
-            <strong className="font-mono font-black text-base text-[#8B142D]">
+            <strong className="font-mono font-black text-base text-[#6E1226]">
               {formatPrice(dueOrder.calculatedAmount)}
             </strong>
           </div>
@@ -310,7 +322,7 @@ export default function DueInstallmentModal() {
             type="button"
             onClick={handlePayNow}
             disabled={isPaying}
-            className="w-full h-12 rounded-2xl bg-[#8B142D] hover:bg-[#721f32] text-white text-xs font-black shadow-md transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            className="w-full h-12 rounded-2xl bg-[#6E1226] hover:bg-[#721f32] text-white text-xs font-black shadow-md transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
           >
             {isPaying ? (
               <>
@@ -320,7 +332,7 @@ export default function DueInstallmentModal() {
             ) : (
               <>
                 <CreditCard size={16} />
-                <span>پرداخت آنلاین قسط {dueOrder.nextInstallmentNum} با قیمت روز طلا</span>
+                <span>پرداخت آنلاین قسط {dueOrder.nextInstallmentNum} با قیمت روز {dueOrder.isSilver ? "نقره" : "طلا"}</span>
               </>
             )}
           </button>

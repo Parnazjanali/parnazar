@@ -1,3 +1,4 @@
+import { cache } from "react";
 import pb from "@/lib/pocketbase";
 import { roundPrice } from "@/lib/format";
 
@@ -215,9 +216,9 @@ async function getProductVariants(
   }
 }
 
-export async function getProductById(
+export const getProductById = cache(async (
   id: string,
-): Promise<ProductType | null> {
+): Promise<ProductType | null> => {
   try {
     const record = await pb
       .collection("products")
@@ -340,7 +341,7 @@ export async function getProductById(
 
     return null;
   }
-}
+});
 
 export function getProductTitle(
   product: ProductType | null | undefined,

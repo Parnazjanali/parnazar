@@ -137,7 +137,7 @@ export default function MobileBottomNav() {
 
                 {/* نشانگر تعداد محصولات سبد خرید */}
                 {item.badge > 0 && (
-                  <span className="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full text-[10px] font-bold bg-[#8B142D] text-white border border-[#DFB76C] shadow-sm">
+                  <span className="absolute -top-1.5 -right-2.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full text-[10px] font-bold bg-[#6E1226] text-white border border-[#DFB76C] shadow-sm">
                     {toPersianDigits(item.badge)}
                   </span>
                 )}

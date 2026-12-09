@@ -423,7 +423,7 @@ export default function EditProductPage() {
   };
 
   const getPocketBaseImageUrl = (filename: string) => {
-    return `${pb.baseUrl}/api/files/products/${productId}/${filename}`;
+    return `${pb.baseUrl}/api/files/products/${productId}/${encodeURIComponent(filename)}`;
   };
 
   // Live Price Calculation Preview
@@ -538,9 +538,11 @@ export default function EditProductPage() {
       }
 
       for (const variant of variants) {
+        const vWeight = Number(variant.weight) || 0;
+        if (vWeight <= 0) continue;
         const variantPayload = {
           product: productId,
-          weight: Number(variant.weight) || 0,
+          weight: vWeight,
           stock: Number(variant.stock) || 0,
           sku: variant.sku.trim() || mainSku,
           is_default: Boolean(variant.is_default),

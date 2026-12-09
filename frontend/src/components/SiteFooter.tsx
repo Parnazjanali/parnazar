@@ -6,7 +6,7 @@ export default function SiteFooter() {
     <footer className="bg-gradient-to-b from-[#24040A] via-[#1A0307] to-[#120205] text-[#FAF7F2] border-t border-[#DFB76C]/25 font-sans relative overflow-hidden">
       {/* هاله‌های نوری ظریف زرین و یاقوتی جهت هارمونی لوکس */}
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#DFB76C]/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-[#8B142D]/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-[#6E1226]/15 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative z-10 max-w-[1400px] mx-auto px-6 sm:px-8 pt-16 sm:pt-20 pb-10">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12 mb-14 sm:mb-16">
@@ -48,7 +48,7 @@ export default function SiteFooter() {
               <h4 className="mb-4 font-black text-sm text-[#DFB76C] font-heading">خدمات مشتریان</h4>
               <ul className="space-y-3 text-xs sm:text-[13.5px] text-zinc-300 font-medium">
                 <li><Link href="/guide" className="hover:text-[#DFB76C] transition-colors">راهنمای سایز طلا</Link></li>
-                <li><Link href="/faq" className="hover:text-[#DFB76C] transition-colors">شرایط طرح ۳ قسط</Link></li>
+                <li><Link href="/faq" className="hover:text-[#DFB76C] transition-colors">سوالات متداول</Link></li>
                 <li><Link href="/tracking" className="hover:text-[#DFB76C] transition-colors">رهگیری سفارشات</Link></li>
                 <li><Link href="/returns" className="hover:text-[#DFB76C] transition-colors">ضمانت اصالت و تعویض</Link></li>
               </ul>

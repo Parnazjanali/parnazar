@@ -48,6 +48,7 @@ export type CartItem = {
 
 type CartContextValue = {
   items: CartItem[];
+  isHydrated: boolean;
   addItem: (item: CartItem) => void;
   removeItem: (itemId: string) => void;
   updateQuantity: (itemId: string, quantity: number) => void;
@@ -283,6 +284,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     <CartContext.Provider
       value={{
         items,
+        isHydrated: hasLoadedCart,
         addItem,
         removeItem,
         updateQuantity,

@@ -55,6 +55,7 @@ interface UserRecord {
   name?: string;
   email?: string;
   phone?: string;
+  nationalId?: string;
   national_id?: string;
   address?: string;
 }
@@ -136,8 +137,8 @@ export default function InvoiceDetailsPage() {
       setEditForm({
         customerName: record.customerName || record.expand?.user?.name || "",
         customerPhone: record.customerPhone || record.expand?.user?.phone || "",
-        customerNationalId: record.customerNationalId || record.expand?.user?.national_id || "",
-        customerAddress: record.customerAddress || record.expand?.user?.address || "",
+        customerNationalId: record.customerNationalId || record.expand?.user?.nationalId || record.expand?.user?.national_id || "",
+        customerAddress: record.customerAddress || "",
         paymentStatus: record.paymentStatus || "paid",
         paidAmount: Number(record.paidAmount) || 0,
         discount: Number(record.discount) || 0,
@@ -213,8 +214,8 @@ export default function InvoiceDetailsPage() {
   const customerUser = invoice.expand?.user;
   const customerName = invoice.customerName || customerUser?.name || customerUser?.email || "خریدار محترم";
   const customerPhone = invoice.customerPhone || customerUser?.phone || "—";
-  const customerNationalId = invoice.customerNationalId || customerUser?.national_id || "—";
-  const customerAddress = invoice.customerAddress || customerUser?.address || "—";
+  const customerNationalId = invoice.customerNationalId || customerUser?.nationalId || customerUser?.national_id || "—";
+  const customerAddress = invoice.customerAddress || "—";
 
   // تاریخ و ساعت صدور
   const issueDate = new Intl.DateTimeFormat("fa-IR", {

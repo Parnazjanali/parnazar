@@ -33,7 +33,8 @@ import {
 } from "lucide-react";
 
 import pb from "@/lib/pocketbase";
-import { getGoldGramPrice } from "@/lib/product-detail";
+import { getMetalGramPrices } from "@/lib/product-detail";
+import { isSilverProduct } from "@/lib/products";
 import {
   calculateDynamicGoldPrice,
   formatPrice,
@@ -177,6 +178,7 @@ export default function ProductDetailsPage() {
 
   const [product, setProduct] = useState<ProductRecord | null>(null);
   const [goldRate, setGoldRate] = useState<number>(25658600);
+  const [silverRate, setSilverRate] = useState<number>(350000);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedVariantId, setSelectedVariantId] = useState<string>("");
@@ -200,16 +202,19 @@ export default function ProductDetailsPage() {
       setLoading(true);
       setError("");
 
-      const [rate, record] = await Promise.all([
-        getGoldGramPrice(),
+      const [rates, record] = await Promise.all([
+        getMetalGramPrices(),
         pb.collection("products").getOne<ProductRecord>(productId, {
           expand: "category",
           requestKey: null,
         }),
       ]);
 
-      if (rate && rate > 0) {
-        setGoldRate(rate);
+      if (rates?.goldRate > 0) {
+        setGoldRate(rates.goldRate);
+      }
+      if (rates?.silverRate > 0) {
+        setSilverRate(rates.silverRate);
       }
 
       setProduct(record);
@@ -331,9 +336,15 @@ export default function ProductDetailsPage() {
   const tax = product && product.tax_percent !== undefined && product.tax_percent !== null ? toNumber(product.tax_percent) : 9;
   const leadTimeDays = product ? toNumber(product.lead_time_days) : 3;
 
-  // Real-time gold price calculation
+  // Real-time metal price calculation (supports gold, silver, and fixed price)
   const priceCalculation = useMemo(() => {
-    if (displayWeight <= 0 || !goldRate || goldRate <= 0) return null;
+    if (!product) return null;
+    const isSilver = isSilverProduct(product);
+    const fixedPrice =
+      typeof product.fixed_price === "number" && product.fixed_price > 0
+        ? product.fixed_price
+        : null;
+    if (!fixedPrice && (displayWeight <= 0 || !goldRate || goldRate <= 0)) return null;
     return calculateDynamicGoldPrice(
       {
         weight: displayWeight,
@@ -341,10 +352,13 @@ export default function ProductDetailsPage() {
         wage_percent: wage,
         profit_percent: profit,
         tax_percent: tax,
+        fixed_price: fixedPrice,
+        metal: isSilver ? "silver" : "gold",
       },
-      goldRate
+      goldRate,
+      silverRate
     );
-  }, [displayWeight, displayKarat, wage, profit, tax, goldRate]);
+  }, [product, displayWeight, displayKarat, wage, profit, tax, goldRate, silverRate]);
 
   // Images list
   const allImages = useMemo(() => {

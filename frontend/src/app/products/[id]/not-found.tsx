@@ -5,10 +5,10 @@ export default function ProductNotFound() {
   return (
     <main
       dir="rtl"
-      className="flex min-h-[70vh] items-center justify-center bg-[#FDF8F9] px-4 py-16"
+      className="flex min-h-[70vh] items-center justify-center bg-[#FAF5EE] px-4 py-16"
     >
       <div className="w-full max-w-md rounded-3xl border border-[#3B0B14]/15 bg-white p-8 text-center shadow-xs">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#3B0B14]/5 text-[#8B142D]">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#3B0B14]/5 text-[#6E1226]">
           <Gem size={28} />
         </div>
 
@@ -22,7 +22,7 @@ export default function ProductNotFound() {
 
         <Link
           href="/products"
-          className="inline-flex w-full items-center justify-center rounded-2xl bg-[#3B0B14] px-5 py-3.5 text-xs font-black text-white shadow-sm transition hover:bg-[#8B142D]"
+          className="inline-flex w-full items-center justify-center rounded-2xl bg-[#3B0B14] px-5 py-3.5 text-xs font-black text-white shadow-sm transition hover:bg-[#6E1226]"
         >
           مشاهده همه آثار پرنا زر
         </Link>

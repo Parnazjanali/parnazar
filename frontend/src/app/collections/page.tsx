@@ -43,6 +43,8 @@ export default async function CollectionsPage() {
         requestKey: null,
       }),
       pb.collection("products").getFullList<{ id: string; collection_slug?: string }>({
+        fields: "id,collection_slug",
+        filter: 'isactive != false && collection_slug != ""',
         requestKey: null,
       }),
     ]);
@@ -156,7 +158,7 @@ export default async function CollectionsPage() {
         
         {/* Hero Section */}
         <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#8B142D]/10 dark:bg-[#DFB76C]/15 px-4 py-1.5 text-xs font-black text-[#8B142D] dark:text-[#DFB76C] mb-4 border border-[#8B142D]/20">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#6E1226]/10 dark:bg-[#DFB76C]/15 px-4 py-1.5 text-xs font-black text-[#6E1226] dark:text-[#DFB76C] mb-4 border border-[#6E1226]/20">
             <Sparkles size={14} />
             <span>مجموعه‌های انحصاری پرنا زر</span>
           </div>
@@ -172,7 +174,7 @@ export default async function CollectionsPage() {
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/products"
-              className="inline-flex items-center gap-2 rounded-2xl bg-white dark:bg-[#1C080E] px-5 py-2.5 text-xs font-bold text-[#3B0B14] dark:text-zinc-200 border border-[#3B0B14]/10 dark:border-white/10 hover:border-[#8B142D] transition shadow-xs"
+              className="inline-flex items-center gap-2 rounded-2xl bg-white dark:bg-[#1C080E] px-5 py-2.5 text-xs font-bold text-[#3B0B14] dark:text-zinc-200 border border-[#3B0B14]/10 dark:border-white/10 hover:border-[#6E1226] transition shadow-xs"
             >
               مشاهده تمامی آثار گالری ←
             </Link>
@@ -186,11 +188,11 @@ export default async function CollectionsPage() {
             return (
               <article
                 key={col.id}
-                className="group relative flex flex-col justify-between rounded-3xl border border-[#3B0B14]/10 dark:border-white/10 bg-white dark:bg-[#1C080E] p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#8B142D]/40 hover:shadow-xl dark:hover:border-[#DFB76C]/40"
+                className="group relative flex flex-col justify-between rounded-3xl border border-[#3B0B14]/10 dark:border-white/10 bg-white dark:bg-[#1C080E] p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#6E1226]/40 hover:shadow-xl dark:hover:border-[#DFB76C]/40"
               >
                 <div>
                   {/* Card Cover Visual */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#FDF8F9] dark:bg-[#140508] border border-[#3B0B14]/5 dark:border-white/5 mb-6">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#FAF5EE] dark:bg-[#140508] border border-[#3B0B14]/5 dark:border-white/5 mb-6">
                     <img
                       src={col.image || "/header.webp"}
                       alt={col.title}
@@ -206,7 +208,7 @@ export default async function CollectionsPage() {
                     </div>
 
                     <div className="absolute top-3.5 left-3.5">
-                      <span className="rounded-full bg-[#8B142D]/90 backdrop-blur-md px-2.5 py-1 text-[10px] font-black text-white">
+                      <span className="rounded-full bg-[#6E1226]/90 backdrop-blur-md px-2.5 py-1 text-[10px] font-black text-white">
                         اختصاصی
                       </span>
                     </div>
@@ -222,7 +224,7 @@ export default async function CollectionsPage() {
                   {/* Subtitle & Description */}
                   <div className="space-y-2 mb-6">
                     {col.subtitle && (
-                      <p className="text-xs font-black text-[#8B142D] dark:text-[#DFB76C]">
+                      <p className="text-xs font-black text-[#6E1226] dark:text-[#DFB76C]">
                         {col.subtitle}
                       </p>
                     )}
@@ -235,13 +237,13 @@ export default async function CollectionsPage() {
                 {/* Footer Action */}
                 <div className="border-t border-[#3B0B14]/10 dark:border-white/10 pt-4 flex items-center justify-between">
                   <span className="text-[11px] font-bold text-[#6E3A44] dark:text-zinc-400 flex items-center gap-1.5">
-                    <CreditCard size={14} className="text-[#8B142D] dark:text-[#DFB76C]" />
+                    <CreditCard size={14} className="text-[#6E1226] dark:text-[#DFB76C]" />
                     <span>۳ قسط با قیمت روز</span>
                   </span>
 
                   <Link
                     href={`/collections/${col.slug}`}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#3B0B14] dark:bg-[#DFB76C] px-4 py-2 text-xs font-black text-white dark:text-[#140508] transition-all hover:bg-[#8B142D] dark:hover:bg-[#EAD9A0] shadow-xs group-hover:scale-102"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#3B0B14] dark:bg-[#DFB76C] px-4 py-2 text-xs font-black text-white dark:text-[#140508] transition-all hover:bg-[#6E1226] dark:hover:bg-[#EAD9A0] shadow-xs group-hover:scale-102"
                   >
                     <span>جزییات و آثار</span>
                     <ChevronLeft size={14} />
@@ -253,10 +255,10 @@ export default async function CollectionsPage() {
         </div>
 
         {/* Value Proposition Highlights */}
-        <div className="mt-20 rounded-3xl border border-[#3B0B14]/10 dark:border-white/10 bg-[#FDF8F9] dark:bg-[#1C080E]/60 p-8 sm:p-10">
+        <div className="mt-20 rounded-3xl border border-[#3B0B14]/10 dark:border-white/10 bg-[#FAF5EE] dark:bg-[#1C080E]/60 p-8 sm:p-10">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-right">
             <div className="flex items-start gap-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#8B142D]/10 dark:bg-[#DFB76C]/20 text-[#8B142D] dark:text-[#DFB76C]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#6E1226]/10 dark:bg-[#DFB76C]/20 text-[#6E1226] dark:text-[#DFB76C]">
                 <Scale size={22} />
               </div>
               <div>
@@ -270,7 +272,7 @@ export default async function CollectionsPage() {
             </div>
 
             <div className="flex items-start gap-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#8B142D]/10 dark:bg-[#DFB76C]/20 text-[#8B142D] dark:text-[#DFB76C]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#6E1226]/10 dark:bg-[#DFB76C]/20 text-[#6E1226] dark:text-[#DFB76C]">
                 <CreditCard size={22} />
               </div>
               <div>
@@ -284,7 +286,7 @@ export default async function CollectionsPage() {
             </div>
 
             <div className="flex items-start gap-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#8B142D]/10 dark:bg-[#DFB76C]/20 text-[#8B142D] dark:text-[#DFB76C]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#6E1226]/10 dark:bg-[#DFB76C]/20 text-[#6E1226] dark:text-[#DFB76C]">
                 <Gem size={22} />
               </div>
               <div>
@@ -298,7 +300,7 @@ export default async function CollectionsPage() {
             </div>
 
             <div className="flex items-start gap-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#8B142D]/10 dark:bg-[#DFB76C]/20 text-[#8B142D] dark:text-[#DFB76C]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#6E1226]/10 dark:bg-[#DFB76C]/20 text-[#6E1226] dark:text-[#DFB76C]">
                 <ShieldCheck size={22} />
               </div>
               <div>

@@ -130,13 +130,13 @@ export async function GET(request: NextRequest) {
           .replace(/"/g, '\\"');
 
       filters.push(
-        [
+        `(${[
           `logCode ~ "${escapedSearch}"`,
           `title ~ "${escapedSearch}"`,
           `description ~ "${escapedSearch}"`,
           `operator ~ "${escapedSearch}"`,
           `ipAddress ~ "${escapedSearch}"`,
-        ].join(" || "),
+        ].join(" || ")})`,
       );
     }
 

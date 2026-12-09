@@ -47,7 +47,7 @@ export async function generateMetadata({
   const desc =
     product.short_detail ||
     product.description ||
-    `خرید آنلاین ${title} دست‌ساز ${isSilver ? "نقره" : "طلای"}${karatStr}${weightStr} با فاکتور رسمی معتبر و امکان پرداخت در ۳ قسط در گالری پرنا زر.`;
+    `خرید آنلاین ${title} دست‌ساز ${isSilver ? "نقره" : "طلای"}${karatStr}${weightStr} با فاکتور رسمی معتبر و اجرت شفاف کارگاهی در گالری پرنا زر.`;
 
   let imageUrl = "https://parnazar.ir/banner.webp";
   if (product.images && product.images.length > 0) {
@@ -210,7 +210,7 @@ export default async function ProductDetailPage({
       {/* گرادیانت لوکس ملایم در بالای صفحه برای اتصال هماهنگ هدر تیره به محتوای محصول */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-96 bg-gradient-to-b from-[#1E050A] via-[#3B0B14]/15 to-transparent dark:from-[#0D0204] dark:via-[#1A0307] dark:to-transparent" />
       <div className="pointer-events-none absolute top-20 right-1/4 h-80 w-80 rounded-full bg-[#DFB76C]/10 blur-[100px]" />
-      <div className="pointer-events-none absolute top-40 left-1/4 h-72 w-72 rounded-full bg-[#8B142D]/8 blur-[90px]" />
+      <div className="pointer-events-none absolute top-40 left-1/4 h-72 w-72 rounded-full bg-[#6E1226]/8 blur-[90px]" />
 
       <main className="relative mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 pb-24 pt-28 sm:pt-36 lg:pt-42">
         {/* اسکیما نشانه گذاری محصول و خرده نان (Breadcrumb) */}

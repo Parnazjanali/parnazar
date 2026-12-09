@@ -171,7 +171,7 @@ function CheckoutRoadmap() {
           </p>
         </div>
 
-        <span className="rounded-full bg-[#3B0B14]/5 px-3.5 py-1 text-xs font-bold text-[#8B142D]">
+        <span className="rounded-full bg-[#3B0B14]/5 px-3.5 py-1 text-xs font-bold text-[#6E1226]">
           مرحله {activeStep} از {checkoutSteps.length}
         </span>
       </div>
@@ -204,7 +204,7 @@ function CheckoutRoadmap() {
                 <span
                   className={[
                     "mt-2 max-w-20 text-[10px] leading-4 sm:max-w-none sm:text-xs font-bold",
-                    isActive ? "text-[#8B142D]" : "text-[#6E3A44]",
+                    isActive ? "text-[#6E1226]" : "text-[#6E3A44]",
                   ].join(" ")}
                 >
                   {step.title}
@@ -223,6 +223,7 @@ export default function CartPage() {
 
   const {
     items,
+    isHydrated,
     removeItem,
     updateQuantity,
     clearCart,
@@ -239,7 +240,7 @@ export default function CartPage() {
         duration: 3500,
       });
 
-      const loginUrl = `${LOGIN_PATH}?next=${encodeURIComponent(
+      const loginUrl = `${LOGIN_PATH}?redirect=${encodeURIComponent(
         SHIPPING_STEP_PATH,
       )}`;
 
@@ -251,13 +252,25 @@ export default function CartPage() {
     router.push(SHIPPING_STEP_PATH);
   };
 
+  if (!isHydrated) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 pb-20 pt-32 lg:pt-40 sm:px-6">
+        <CheckoutRoadmap />
+        <div className="flex flex-col items-center justify-center py-20 text-center">
+          <div className="h-9 w-9 animate-spin rounded-full border-2 border-[#3B0B14] border-t-transparent" />
+          <p className="mt-3 text-xs font-bold text-[#6E3A44]">در حال بارگذاری سبد خرید...</p>
+        </div>
+      </div>
+    );
+  }
+
   if (items.length === 0) {
     return (
       <div className="mx-auto max-w-6xl px-4 pb-20 pt-32 lg:pt-40 sm:px-6">
         <CheckoutRoadmap />
 
         <div className="flex flex-col items-center py-16 text-center sm:py-24">
-          <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-[#3B0B14]/5 text-[#8B142D]">
+          <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-[#3B0B14]/5 text-[#6E1226]">
             <ShoppingBag size={40} />
           </div>
 
@@ -271,11 +284,19 @@ export default function CartPage() {
 
           <Link
             href="/products"
-            className="mt-8 inline-flex items-center gap-2 rounded-2xl bg-[#3B0B14] px-6 py-3.5 text-xs font-black text-white shadow-sm transition hover:bg-[#8B142D]"
+            className="mt-8 inline-flex items-center gap-2 rounded-2xl bg-[#3B0B14] px-6 py-3.5 text-xs font-black text-white shadow-sm transition hover:bg-[#6E1226]"
           >
             <ShoppingBag size={16} />
             مشاهده محصولات
           </Link>
+
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+            <span className="w-full text-[11px] font-bold text-[#6E3A44] mb-1">دسته‌بندی‌های محبوب:</span>
+            <Link href="/products?category=ring" className="rounded-full border border-[#3B0B14]/15 bg-white px-4 py-1.5 text-xs font-bold text-[#3B0B14] hover:border-[#6E1226] hover:text-[#6E1226] transition">انگشتر طلا</Link>
+            <Link href="/products?category=necklace" className="rounded-full border border-[#3B0B14]/15 bg-white px-4 py-1.5 text-xs font-bold text-[#3B0B14] hover:border-[#6E1226] hover:text-[#6E1226] transition">گردنبند</Link>
+            <Link href="/products?category=bracelet" className="rounded-full border border-[#3B0B14]/15 bg-white px-4 py-1.5 text-xs font-bold text-[#3B0B14] hover:border-[#6E1226] hover:text-[#6E1226] transition">دستبند</Link>
+            <Link href="/products?metal=silver" className="rounded-full border border-[#3B0B14]/15 bg-white px-4 py-1.5 text-xs font-bold text-[#3B0B14] hover:border-[#6E1226] hover:text-[#6E1226] transition">نقره ۹۲۵</Link>
+          </div>
         </div>
       </div>
     );
@@ -330,7 +351,7 @@ export default function CartPage() {
               >
                 <Link
                   href={`/products/${product.id}`}
-                  className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-[#3B0B14]/10 bg-[#FDF8F9]"
+                  className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-[#3B0B14]/10 bg-[#FAF5EE]"
                   aria-label={`مشاهده ${productName}`}
                 >
                   {imageUrl ? (
@@ -353,7 +374,7 @@ export default function CartPage() {
                 <div className="flex flex-1 flex-col gap-2">
                   <Link
                     href={`/products/${product.id}`}
-                    className="font-black text-[#3B0B14] transition hover:text-[#8B142D]"
+                    className="font-black text-[#3B0B14] transition hover:text-[#6E1226]"
                   >
                     {productName}
                   </Link>
@@ -365,13 +386,13 @@ export default function CartPage() {
                     {ayar <= 0 && weight <= 0 && <span>جزئیات محصول ثبت نشده است</span>}
                   </p>
 
-                  <p className="text-sm font-black text-[#8B142D]">
+                  <p className="text-sm font-black text-[#6E1226]">
                     {formatPrice(price)}
                   </p>
                 </div>
 
                 <div className="flex items-center justify-between gap-4 sm:justify-end">
-                  <div className="flex items-center gap-1 rounded-2xl border border-[#3B0B14]/15 p-1 bg-[#FDF8F9]">
+                  <div className="flex items-center gap-1 rounded-2xl border border-[#3B0B14]/15 p-1 bg-[#FAF5EE]">
                     <button
                       type="button"
                       onClick={() => updateQuantity(item.id, quantity + 1)}
@@ -433,7 +454,7 @@ export default function CartPage() {
             <div className="border-t border-[#3B0B14]/10 pt-3">
               <div className="flex items-center justify-between gap-3">
                 <span className="font-bold text-[#3B0B14]">مبلغ قابل پرداخت</span>
-                <span className="text-base font-black text-[#8B142D]">
+                <span className="text-base font-black text-[#6E1226]">
                   {formatPrice(totalPrice)}
                 </span>
               </div>
@@ -443,7 +464,7 @@ export default function CartPage() {
           <button
             type="button"
             onClick={handleContinueCheckout}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#3B0B14] px-5 py-3.5 text-xs font-black text-white shadow-sm transition hover:bg-[#8B142D] cursor-pointer"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#3B0B14] px-5 py-3.5 text-xs font-black text-white shadow-sm transition hover:bg-[#6E1226] cursor-pointer"
           >
             ادامه فرآیند خرید
             <ChevronLeft size={16} />

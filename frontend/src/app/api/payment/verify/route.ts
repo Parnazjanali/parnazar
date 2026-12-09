@@ -76,6 +76,20 @@ export async function POST(request: Request) {
           },
           { requestKey: null }
         );
+      } else if (
+        Number(order.pendingInstallmentNumber || 0) > 0 ||
+        Number(order.pendingPaymentAmount || 0) > 0 ||
+        String(order.paymentAuthority || "").trim()
+      ) {
+        await adminPb.collection("orders").update(
+          orderId,
+          {
+            paymentAuthority: "",
+            pendingPaymentAmount: 0,
+            pendingInstallmentNumber: 0,
+          },
+          { requestKey: null }
+        );
       }
       return NextResponse.json(
         { success: false, message: "تراکنش توسط بانک یا کاربر لغو گردید." },
@@ -136,7 +150,7 @@ export async function POST(request: Request) {
           {
             success: false,
             message:
-              "مهلت ۲۰ دقیقه‌ای پرداخت این سفارش منقضی شده است. لطفاً سفارش را مجدداً با نرخ روز ثبت کنید.",
+              "مهلت ۱۵ دقیقه‌ای پرداخت این سفارش منقضی شده است. لطفاً سفارش را مجدداً با نرخ روز ثبت کنید.",
           },
           { status: 410 }
         );
@@ -225,6 +239,22 @@ export async function POST(request: Request) {
         { requestKey: null }
       );
 
+      if (pendingInst >= 3) {
+        try {
+          await syncOrderToInvoiceAndSettlement(
+            orderId,
+            {
+              paymentMethod: "online",
+              trackingCode: refId,
+              settledAmount: expectedAmount,
+            },
+            adminPb
+          );
+        } catch (syncErr) {
+          console.error("Installment invoice/settlement sync error:", syncErr);
+        }
+      }
+
       return NextResponse.json({
         success: true,
         refId,
@@ -265,18 +295,20 @@ export async function POST(request: Request) {
       throw updateErr;
     }
 
-    try {
-      await syncOrderToInvoiceAndSettlement(
-        orderId,
-        {
-          paymentMethod: "online",
-          trackingCode: refId,
-          settledAmount: expectedAmount,
-        },
-        adminPb
-      );
-    } catch (syncErr) {
-      console.error("Server auto invoice/settlement sync error:", syncErr);
+    if (!hasInstallmentItem) {
+      try {
+        await syncOrderToInvoiceAndSettlement(
+          orderId,
+          {
+            paymentMethod: "online",
+            trackingCode: refId,
+            settledAmount: expectedAmount,
+          },
+          adminPb
+        );
+      } catch (syncErr) {
+        console.error("Server auto invoice/settlement sync error:", syncErr);
+      }
     }
 
     return NextResponse.json({

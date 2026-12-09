@@ -107,6 +107,8 @@ export default function DashboardLogsPage() {
       let loadedItems: AuditLog[] = [];
 
       // روش ۱: استفاده مستقیم از PocketBase SDK (پشتیبانی کامل از توکن کاربر و سوپریوزر)
+      let directSucceeded = false;
+
       if (pb.authStore.isValid) {
         try {
           const filterParts: string[] = [];
@@ -116,7 +118,10 @@ export default function DashboardLogsPage() {
           }
 
           if (searchTerm.trim()) {
-            const safe = searchTerm.trim().replace(/"/g, '\\"');
+            const safe = searchTerm
+              .trim()
+              .replace(/\\/g, "\\\\")
+              .replace(/"/g, '\\"');
             filterParts.push(
               `(title ~ "${safe}" || description ~ "${safe}" || operator ~ "${safe}" || logCode ~ "${safe}")`
             );
@@ -129,13 +134,14 @@ export default function DashboardLogsPage() {
           });
 
           loadedItems = res.items as unknown as AuditLog[];
+          directSucceeded = true;
         } catch (pbErr) {
           console.warn("Direct PB fetch failed, falling back to API route:", pbErr);
         }
       }
 
-      // روش ۲: اگر با متد مستقیم دریافت نشد، از API Route درخواست کن
-      if (loadedItems.length === 0 && pb.authStore.token) {
+      // روش ۲: اگر متد مستقیم در دسترس نبود یا خطا داد، از API Route درخواست کن
+      if (!directSucceeded && pb.authStore.token) {
         const params = new URLSearchParams();
         params.set("page", "1");
         params.set("perPage", "100");
@@ -195,10 +201,19 @@ export default function DashboardLogsPage() {
 
           if (e.action === "create") {
             const newRecord = e.record as unknown as AuditLog;
-            setLogs((prev) => {
-              if (prev.some((item) => item.id === newRecord.id)) return prev;
-              return [newRecord, ...prev];
-            });
+            const matchesCategory =
+              categoryFilter === "all" || newRecord.category === categoryFilter;
+            const q = searchTerm.trim().toLowerCase();
+            const matchesSearch =
+              !q ||
+              [newRecord.title, newRecord.description, newRecord.operator, newRecord.logCode]
+                .some((f) => String(f || "").toLowerCase().includes(q));
+            if (matchesCategory && matchesSearch) {
+              setLogs((prev) => {
+                if (prev.some((item) => item.id === newRecord.id)) return prev;
+                return [newRecord, ...prev];
+              });
+            }
           } else if (e.action === "delete") {
             setLogs((prev) => prev.filter((item) => item.id !== e.record.id));
           } else if (e.action === "update") {

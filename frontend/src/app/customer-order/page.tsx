@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { 
   Sparkles, 
   UploadCloud, 
@@ -43,6 +43,15 @@ export default function CustomOrderPage() {
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const [previewUrls, setPreviewUrls] = useState<string[]>([]);
+
+  useEffect(() => {
+    const urls = files.map((file) => URL.createObjectURL(file));
+    setPreviewUrls(urls);
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [files]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
@@ -110,9 +119,9 @@ export default function CustomOrderPage() {
             پیام شما با موفقیت ارسال شد
           </h2>
 
-          <div className="relative z-10 bg-[#FDF8F9] dark:bg-[#140508] p-4 rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 mb-6">
+          <div className="relative z-10 bg-[#FAF5EE] dark:bg-[#140508] p-4 rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 mb-6">
             <p className="text-xs sm:text-sm text-[#6E3A44] dark:text-zinc-300 font-bold leading-relaxed flex items-center justify-center gap-2">
-              <PhoneCall size={16} className="text-[#8B142D] dark:text-[#DFB76C]" />
+              <PhoneCall size={16} className="text-[#6E1226] dark:text-[#DFB76C]" />
               به زودی جهت هماهنگی و مشاوره با شما تماس گرفته می‌شود.
             </p>
           </div>
@@ -120,7 +129,7 @@ export default function CustomOrderPage() {
           <div className="relative z-10 flex flex-col gap-3">
             <Link
               href="/"
-              className="w-full py-3.5 bg-[#3B0B14] dark:bg-[#DFB76C] text-white dark:text-[#140508] rounded-full text-xs font-black hover:bg-[#8B142D] dark:hover:bg-[#E6CA7A] transition-all flex items-center justify-center gap-2 shadow-md"
+              className="w-full py-3.5 bg-[#3B0B14] dark:bg-[#DFB76C] text-white dark:text-[#140508] rounded-full text-xs font-black hover:bg-[#6E1226] dark:hover:bg-[#E6CA7A] transition-all flex items-center justify-center gap-2 shadow-md"
             >
               بازگشت به ویترین و صفحه اصلی <ArrowLeft size={14} />
             </Link>
@@ -148,7 +157,7 @@ export default function CustomOrderPage() {
       <div className="max-w-3xl mx-auto">
 
         <div className="text-center mb-10">
-          <span className="inline-flex items-center gap-1.5 text-xs font-black text-[#8B142D] dark:text-[#DFB76C] uppercase tracking-wider mb-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-black text-[#6E1226] dark:text-[#DFB76C] uppercase tracking-wider mb-2">
             <Sparkles size={14} /> آتلیه زرگری و ساخت سفارشی
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#3B0B14] dark:text-white mb-3">
@@ -160,12 +169,12 @@ export default function CustomOrderPage() {
         </div>
 
         <div className="flex items-center justify-between mb-8 max-w-xs mx-auto px-4">
-          <div className={`flex items-center gap-2 text-xs font-bold transition-all ${step >= 1 ? "text-[#8B142D] dark:text-[#DFB76C]" : "opacity-40"}`}>
+          <div className={`flex items-center gap-2 text-xs font-bold transition-all ${step >= 1 ? "text-[#6E1226] dark:text-[#DFB76C]" : "opacity-40"}`}>
             <span className="w-6 h-6 rounded-full border border-current flex items-center justify-center text-[11px]">۱</span>
             <span>مشخصات اثر</span>
           </div>
           <div className="flex-1 h-px bg-current opacity-20 mx-3" />
-          <div className={`flex items-center gap-2 text-xs font-bold transition-all ${step >= 2 ? "text-[#8B142D] dark:text-[#DFB76C]" : "opacity-40"}`}>
+          <div className={`flex items-center gap-2 text-xs font-bold transition-all ${step >= 2 ? "text-[#6E1226] dark:text-[#DFB76C]" : "opacity-40"}`}>
             <span className="w-6 h-6 rounded-full border border-current flex items-center justify-center text-[11px]">۲</span>
             <span>طرح و اطلاعات تماس</span>
           </div>
@@ -190,7 +199,7 @@ export default function CustomOrderPage() {
                         className={`py-3 px-4 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
                           category === cat.id
                             ? "bg-[#3B0B14] dark:bg-[#DFB76C] text-white dark:text-[#140508] border-transparent shadow-xs"
-                            : "bg-[#FFFFFF] dark:bg-[#140508] text-[#6E3A44] dark:text-zinc-300 border-[#3B0B14]/10 dark:border-white/10 hover:border-[#8B142D]"
+                            : "bg-[#FFFFFF] dark:bg-[#140508] text-[#6E3A44] dark:text-zinc-300 border-[#3B0B14]/10 dark:border-white/10 hover:border-[#6E1226]"
                         }`}
                       >
                         {cat.label}
@@ -211,7 +220,7 @@ export default function CustomOrderPage() {
                         onClick={() => setGoldColor(col.id)}
                         className={`flex items-center gap-3 p-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                           goldColor === col.id
-                            ? "border-[#8B142D] dark:border-[#DFB76C] bg-[#FDF8F9] dark:bg-white/5"
+                            ? "border-[#6E1226] dark:border-[#DFB76C] bg-[#FAF5EE] dark:bg-white/5"
                             : "border-[#3B0B14]/10 dark:border-white/10"
                         }`}
                       >
@@ -225,10 +234,10 @@ export default function CustomOrderPage() {
                 <div className="pt-2">
                   <div className="flex items-center justify-between mb-2">
                     <label className="text-xs font-black text-[#3B0B14] dark:text-white flex items-center gap-1.5">
-                      <Scale size={14} className="text-[#8B142D] dark:text-[#DFB76C]" />
+                      <Scale size={14} className="text-[#6E1226] dark:text-[#DFB76C]" />
                       وزن تقریبی مدنظر (گرم):
                     </label>
-                    <span className="text-xs font-mono font-black text-[#8B142D] dark:text-[#DFB76C]">
+                    <span className="text-xs font-mono font-black text-[#6E1226] dark:text-[#DFB76C]">
                       {approxWeight} گرم
                     </span>
                   </div>
@@ -239,7 +248,7 @@ export default function CustomOrderPage() {
                     step="0.5"
                     value={approxWeight}
                     onChange={(e) => setApproxWeight(Number(e.target.value))}
-                    className="w-full accent-[#8B142D] dark:accent-[#DFB76C] cursor-pointer"
+                    className="w-full accent-[#6E1226] dark:accent-[#DFB76C] cursor-pointer"
                   />
                   <div className="flex justify-between text-[10px] text-zinc-400 mt-1">
                     <span>۱ گرم (بسیار سبک و ظریف)</span>
@@ -252,7 +261,7 @@ export default function CustomOrderPage() {
                   <button
                     type="button"
                     onClick={() => setStep(2)}
-                    className="px-6 py-3 bg-[#3B0B14] dark:bg-[#DFB76C] text-white dark:text-[#140508] text-xs font-bold rounded-full hover:bg-[#8B142D] transition-all flex items-center gap-2 cursor-pointer shadow-sm"
+                    className="px-6 py-3 bg-[#3B0B14] dark:bg-[#DFB76C] text-white dark:text-[#140508] text-xs font-bold rounded-full hover:bg-[#6E1226] transition-all flex items-center gap-2 cursor-pointer shadow-sm"
                   >
                     مرحله بعد: ثبت طرح و اطلاعات <ArrowLeft size={14} />
                   </button>
@@ -268,8 +277,8 @@ export default function CustomOrderPage() {
                   <label className="block text-xs font-black text-[#3B0B14] dark:text-white mb-2">
                     تصویر نمونه، عکس ژورنالی یا اتود طرح (اختیاری):
                   </label>
-                  <label className="border-2 border-dashed border-[#3B0B14]/20 dark:border-white/20 hover:border-[#8B142D] rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors bg-[#FFFFFF] dark:bg-[#140508]">
-                    <UploadCloud size={28} className="text-[#8B142D] dark:text-[#DFB76C] mb-2" />
+                  <label className="border-2 border-dashed border-[#3B0B14]/20 dark:border-white/20 hover:border-[#6E1226] rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors bg-[#FFFFFF] dark:bg-[#140508]">
+                    <UploadCloud size={28} className="text-[#6E1226] dark:text-[#DFB76C] mb-2" />
                     <span className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200">
                       برای انتخاب عکس کلیک کنید یا فایل را اینجا رها کنید
                     </span>
@@ -279,14 +288,15 @@ export default function CustomOrderPage() {
 
                   {files.length > 0 && (
                     <div className="mt-4 flex flex-wrap gap-3">
-                      {files.map((file, idx) => (
+                      {files.map((_, idx) => (
                         <div key={idx} className="relative w-16 h-16 rounded-xl overflow-hidden border border-[#3B0B14]/20 dark:border-white/20 group">
-                          <img
-                            src={URL.createObjectURL(file)}
-                            alt="preview"
-                            className="w-full h-full object-cover"
-                            onLoad={(e) => URL.revokeObjectURL((e.target as HTMLImageElement).src)}
-                          />
+                          {previewUrls[idx] && (
+                            <img
+                              src={previewUrls[idx]}
+                              alt="preview"
+                              className="w-full h-full object-cover"
+                            />
+                          )}
                           <button
                             type="button"
                             onClick={() => removeFile(idx)}
@@ -309,7 +319,7 @@ export default function CustomOrderPage() {
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="مثال: انگشتر با نگین یاقوت کبود اشکی، روی بدنه عبارت خاصی حکاکی شود..."
-                    className="w-full text-xs p-3.5 rounded-xl border border-[#3B0B14]/10 dark:border-white/10 bg-[#FFFFFF] dark:bg-[#140508] text-[#3B0B14] dark:text-white focus:outline-none focus:border-[#8B142D]"
+                    className="w-full text-xs p-3.5 rounded-xl border border-[#3B0B14]/10 dark:border-white/10 bg-[#FFFFFF] dark:bg-[#140508] text-[#3B0B14] dark:text-white focus:outline-none focus:border-[#6E1226]"
                   />
                 </div>
 
@@ -321,7 +331,7 @@ export default function CustomOrderPage() {
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder="مثال: مریم محمدی"
-                      className="w-full text-xs p-3 rounded-xl border border-[#3B0B14]/10 dark:border-white/10 bg-[#FFFFFF] dark:bg-[#140508] focus:outline-none focus:border-[#8B142D]"
+                      className="w-full text-xs p-3 rounded-xl border border-[#3B0B14]/10 dark:border-white/10 bg-[#FFFFFF] dark:bg-[#140508] focus:outline-none focus:border-[#6E1226]"
                     />
                   </div>
                   <div>
@@ -332,7 +342,7 @@ export default function CustomOrderPage() {
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
                       placeholder="0912..."
-                      className="w-full text-xs p-3 rounded-xl border border-[#3B0B14]/10 dark:border-white/10 bg-[#FFFFFF] dark:bg-[#140508] focus:outline-none focus:border-[#8B142D] text-right"
+                      className="w-full text-xs p-3 rounded-xl border border-[#3B0B14]/10 dark:border-white/10 bg-[#FFFFFF] dark:bg-[#140508] focus:outline-none focus:border-[#6E1226] text-right"
                     />
                   </div>
                 </div>
@@ -346,10 +356,14 @@ export default function CustomOrderPage() {
                     بازگشت به مرحله قبل
                   </button>
 
+                  <p className="text-[11px] leading-6 text-[#6E3A44] dark:text-zinc-300 bg-[#FAF5EE] dark:bg-[#140508] p-3.5 rounded-2xl border border-[#3B0B14]/10 dark:border-white/10">
+                    توجه قانونی: ثبت این درخواست صرفاً قرارداد خدمات ساخت اختصاصی است. مبلغ نهایی طلا بر اساس وزن دقیق پس از ساخت و نرخ روز لحظه تسویه محاسبه و لینک پرداخت ارسال می‌شود و فاکتور رسمی تنها در روز آماده‌سازی و ارسال آنی صادر خواهد شد.
+                  </p>
+
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="px-8 py-3.5 bg-[#8B142D] dark:bg-[#DFB76C] text-white dark:text-[#140508] text-xs font-black rounded-full hover:opacity-90 transition-all flex items-center gap-2 shadow-md disabled:opacity-50 cursor-pointer"
+                    className="px-8 py-3.5 bg-[#6E1226] dark:bg-[#DFB76C] text-white dark:text-[#140508] text-xs font-black rounded-full hover:opacity-90 transition-all flex items-center gap-2 shadow-md disabled:opacity-50 cursor-pointer"
                   >
                     {isSubmitting ? (
                       <span className="flex items-center gap-2">
@@ -371,7 +385,7 @@ export default function CustomOrderPage() {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-[11px] text-zinc-500 dark:text-zinc-400">
           <span className="flex items-center gap-1.5"><CheckCircle2 size={13} className="text-emerald-500" /> ارائه طرح سه‌بعدی پیش از ریخته‌گری</span>
           <span className="flex items-center gap-1.5"><CheckCircle2 size={13} className="text-emerald-500" /> فاکتور رسمی معتبر طلا</span>
-          <span className="flex items-center gap-1.5"><CheckCircle2 size={13} className="text-emerald-500" /> امکان پرداخت اقساطی هزینه ساخت</span>
+          <span className="flex items-center gap-1.5"><CheckCircle2 size={13} className="text-emerald-500" /> محاسبه شفاف وزن و اجرت ساخت</span>
         </div>
 
       </div>

@@ -355,6 +355,13 @@ export default function DashboardProducts() {
   const [goldRate, setGoldRate] = useState<number>(25658600);
   const [silverRate, setSilverRate] = useState<number>(350000);
   const [searchTerm, setSearchTerm] = useState("");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("search");
+    if (q) setSearchTerm(q);
+  }, []);
   const [metalFilter, setMetalFilter] = useState<"all" | "gold" | "silver">("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");

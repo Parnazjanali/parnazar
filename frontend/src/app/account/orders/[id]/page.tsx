@@ -140,6 +140,7 @@ export default function OrderDetailPage({
         }
 
         const record = await pb.collection("orders").getOne<Order>(id, {
+          expand: "address",
           requestKey: null,
         });
 
@@ -168,7 +169,7 @@ export default function OrderDetailPage({
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FDF8F9]" dir="rtl">
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF5EE]" dir="rtl">
         <div className="flex flex-col items-center gap-3">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#3B0B14]/20 border-t-[#3B0B14]" />
           <p className="text-sm font-bold text-[#3B0B14]">در حال بارگذاری جزئیات سفارش...</p>
@@ -179,7 +180,7 @@ export default function OrderDetailPage({
 
   if (!order) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FDF8F9] p-4" dir="rtl">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF5EE] p-4" dir="rtl">
         <h2 className="text-lg font-bold text-[#3B0B14] mb-2">سفارش مورد نظر یافت نشد</h2>
         <button
           onClick={() => router.push("/account/orders")}
@@ -196,7 +197,7 @@ export default function OrderDetailPage({
   return (
     <main
       dir="rtl"
-      className="min-h-screen pb-24 pt-36 lg:pt-42 px-4 sm:px-6 lg:px-8 font-sans bg-[#FDF8F9] text-[#3B0B14]"
+      className="min-h-screen pb-24 pt-36 lg:pt-42 px-4 sm:px-6 lg:px-8 font-sans bg-[#FAF5EE] text-[#3B0B14]"
     >
       <div className="w-full max-w-4xl mx-auto space-y-6">
         
@@ -206,7 +207,7 @@ export default function OrderDetailPage({
             <button
               type="button"
               onClick={() => router.push("/account/orders")}
-              className="inline-flex items-center gap-1.5 border-none bg-transparent text-xs font-bold text-[#8B142D] cursor-pointer p-0 mb-3 transition hover:opacity-75"
+              className="inline-flex items-center gap-1.5 border-none bg-transparent text-xs font-bold text-[#6E1226] cursor-pointer p-0 mb-3 transition hover:opacity-75"
             >
               <ArrowRight size={16} />
               بازگشت به سفارش‌های من
@@ -219,7 +220,7 @@ export default function OrderDetailPage({
           <button
             type="button"
             onClick={() => router.push(`/account/orders/${order.id}/invoice`)}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#3B0B14] text-white hover:bg-[#8B142D] text-xs font-bold transition shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#3B0B14] text-white hover:bg-[#6E1226] text-xs font-bold transition shadow-xs cursor-pointer"
           >
             <FileText size={16} />
             <span>مشاهده و چاپ فاکتور رسمی</span>
@@ -234,12 +235,30 @@ export default function OrderDetailPage({
           </div>
           <div className="p-4 rounded-2xl bg-white border border-[#3B0B14]/15 shadow-xs">
             <span className="text-xs text-[#6E3A44] block mb-1">مبلغ کل پرداخت‌شده:</span>
-            <strong className="text-xs sm:text-sm text-[#8B142D] font-black">{formatPrice(order.totalAmount)}</strong>
+            <strong className="text-xs sm:text-sm text-[#6E1226] font-black">{formatPrice(order.totalAmount)}</strong>
           </div>
           <div className="p-4 rounded-2xl bg-white border border-[#3B0B14]/15 shadow-xs">
             <span className="text-xs text-[#6E3A44] block mb-1">وضعیت پرداخت:</span>
-            <strong className="text-xs sm:text-sm text-emerald-700 font-bold">
-              {order.paymentStatus === "paid" ? "پرداخت شده موفق" : "نامشخص"}
+            <strong
+              className={`text-xs sm:text-sm font-bold ${
+                order.paymentStatus === "paid"
+                  ? "text-emerald-700"
+                  : order.paymentStatus === "partial"
+                  ? "text-amber-700"
+                  : order.paymentStatus === "cancelled"
+                  ? "text-rose-700"
+                  : "text-zinc-600"
+              }`}
+            >
+              {order.paymentStatus === "paid"
+                ? "پرداخت شده موفق"
+                : order.paymentStatus === "partial"
+                ? "پرداخت اقساطی"
+                : order.paymentStatus === "unpaid"
+                ? "در انتظار پرداخت"
+                : order.paymentStatus === "cancelled"
+                ? "لغو شده"
+                : "در حال بررسی"}
             </strong>
           </div>
         </div>
@@ -247,18 +266,18 @@ export default function OrderDetailPage({
         {/* جدول اقلام سفارش */}
         <div className="bg-white border border-[#3B0B14]/15 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
           <h2 className="text-base font-extrabold text-[#3B0B14] flex items-center gap-2 border-b border-[#3B0B14]/10 pb-3">
-            <Package size={20} className="text-[#8B142D]" />
+            <Package size={20} className="text-[#6E1226]" />
             <span>اقلام خریداری‌شده و جزئیات پرداخت</span>
           </h2>
 
           {itemsList.length > 0 ? (
             <div className="overflow-x-auto border border-[#3B0B14]/15 rounded-2xl">
               <table className="w-full text-right text-xs">
-                <thead className="bg-[#FDF8F9] border-b border-[#3B0B14]/15 text-[#3B0B14]">
+                <thead className="bg-[#FAF5EE] border-b border-[#3B0B14]/15 text-[#3B0B14]">
                   <tr>
                     <th className="p-3.5 font-bold">نام کار ساخت (محصول)</th>
                     <th className="p-3.5 font-bold">نوع خرید (نقدی / قسطی)</th>
-                    <th className="p-3.5 font-bold">نرخ هر گرم طلا</th>
+                    <th className="p-3.5 font-bold">نرخ پایه زمان ثبت</th>
                     <th className="p-3.5 font-bold">مبلغ پرداختی</th>
                   </tr>
                 </thead>
@@ -269,7 +288,7 @@ export default function OrderDetailPage({
                     const { totalWeight, shareWeight } = resolveOrderInstallmentWeights(item);
 
                     return (
-                      <tr key={idx} className="hover:bg-[#FDF8F9]/50 transition">
+                      <tr key={idx} className="hover:bg-[#FAF5EE]/50 transition">
                         <td className="p-3.5 font-bold text-[#3B0B14]">
                           <div>{item.productTitle || "گالری طلا پرنا زر"}</div>
                           {totalWeight > 0 ? (
@@ -291,7 +310,7 @@ export default function OrderDetailPage({
                               <button
                                 type="button"
                                 onClick={() => router.push(`/account/orders/${order.id}/installments`)}
-                                className="text-[10px] text-[#8B142D] font-bold hover:underline cursor-pointer"
+                                className="text-[10px] text-[#6E1226] font-bold hover:underline cursor-pointer"
                               >
                                 مشاهده جدول و پرداخت اقساط ←
                               </button>
@@ -308,7 +327,7 @@ export default function OrderDetailPage({
                           {item.goldPricePerGram ? formatPrice(item.goldPricePerGram) : "ثبت سیستمی"}
                         </td>
 
-                        <td className="p-3.5 font-black text-[#8B142D] font-mono">
+                        <td className="p-3.5 font-black text-[#6E1226] font-mono">
                           {formatPrice(itemAmount)}
                         </td>
                       </tr>
@@ -325,17 +344,29 @@ export default function OrderDetailPage({
         {/* مشخصات نشانی و ارسال */}
         <div className="bg-white border border-[#3B0B14]/15 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
           <h2 className="text-base font-extrabold text-[#3B0B14] flex items-center gap-2 border-b border-[#3B0B14]/10 pb-3">
-            <MapPin size={20} className="text-[#8B142D]" />
+            <MapPin size={20} className="text-[#6E1226]" />
             <span>اطلاعات ارسال و نشانی تحویل</span>
           </h2>
 
           <div className="grid sm:grid-cols-2 gap-4 text-xs text-[#6E3A44]">
             <div><strong className="text-[#3B0B14]">تحویل‌گیرنده:</strong> {order.shippingFullName || "—"}</div>
             <div><strong className="text-[#3B0B14]">شماره تماس:</strong> <span dir="ltr">{order.shippingPhone || "—"}</span></div>
-            <div><strong className="text-[#3B0B14]">استان و شهر:</strong> {order.shippingProvince || "—"}</div>
+            <div>
+              <strong className="text-[#3B0B14]">استان و شهر:</strong>{" "}
+              {[
+                order.shippingProvince,
+                (order as unknown as { expand?: { address?: { city?: string } } }).expand?.address?.city,
+              ]
+                .filter(Boolean)
+                .join(" - ") || "—"}
+            </div>
             <div><strong className="text-[#3B0B14]">کد پستی:</strong> <span dir="ltr">{order.shippingPostalCode || "—"}</span></div>
             <div className="sm:col-span-2">
-              <strong className="text-[#3B0B14]">آدرس پستی کامل:</strong> {order.address || "—"}
+              <strong className="text-[#3B0B14]">آدرس پستی کامل:</strong>{" "}
+              {(order as unknown as { expand?: { address?: { address?: string; fullAddress?: string; street?: string } } }).expand?.address?.address ||
+                (order as unknown as { expand?: { address?: { fullAddress?: string } } }).expand?.address?.fullAddress ||
+                (order as unknown as { expand?: { address?: { street?: string } } }).expand?.address?.street ||
+                (order.address && order.address.length > 15 ? order.address : "—")}
             </div>
           </div>
         </div>

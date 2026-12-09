@@ -82,6 +82,7 @@ interface AddressRecord {
   id: string;
   province?: string;
   city?: string;
+  address?: string;
   street?: string;
   fullAddress?: string;
   postalCode?: string;
@@ -393,7 +394,7 @@ export default function OrderDetailsPage() {
   const customerName = order.shippingFullName || order.expand?.user?.name || "خریدار مهمان";
   const customerPhone = order.shippingPhone || order.expand?.user?.phone || "-";
   const address = order.expand?.address;
-  const fullAddress = address?.fullAddress || address?.street || "";
+  const fullAddress = address?.address || address?.fullAddress || address?.street || "";
   const province = address?.province || order.shippingProvince || "";
   const city = address?.city || "";
   const postalCode = address?.postalCode || order.shippingPostalCode || "";
@@ -688,7 +689,7 @@ export default function OrderDetailsPage() {
                         </div>
                         <div>
                           <div className="text-xs font-black text-[#3B0B14] dark:text-zinc-100">
-                            {item.title || item.name || "زیورآلات طلا"}
+                            {item.productTitle || item.title || item.name || "زیورآلات طلا"}
                           </div>
                           <div className="mt-0.5 flex items-center gap-2 text-[10px] text-zinc-400 flex-wrap">
                             {item.weight && (

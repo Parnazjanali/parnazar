@@ -348,14 +348,17 @@ export default function NewInvoicePage() {
         installmentShareWeight: isInstallment ? calculations.shareWeight : undefined,
       }));
 
+      const effectiveDownPayment =
+        downPaymentAmount > 0 ? downPaymentAmount : calculations.firstInstallmentEqual;
+
       // تعیین وضعیت و مبلغ پرداخت‌شده
       const finalPaid =
         paymentStatus === "paid"
           ? calculations.finalTotal
           : paymentStatus === "unpaid"
           ? 0
-          : isInstallment && downPaymentAmount > 0
-          ? downPaymentAmount
+          : isInstallment
+          ? effectiveDownPayment
           : Number(paidAmount) || 0;
 
       // ساخت متن توضیحات اقساط در صورت نیاز
@@ -386,6 +389,7 @@ export default function NewInvoicePage() {
         taxAmount: calculations.totalTax,
         totalAmount: calculations.finalTotal,
         paidAmount: finalPaid,
+        paymentMethod,
         paymentStatus: isInstallment && finalPaid < calculations.finalTotal ? "partial" : paymentStatus,
         discount: Number(discountAmount) || 0,
         items: enrichedItems,

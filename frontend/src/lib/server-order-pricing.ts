@@ -314,22 +314,47 @@ export async function calculateServerOrderTotals(
   }
 
   const { goldRate, silverRate } = await fetchFreshMetalRatesOrFail(adminPb);
+
+  let roundingUnit = 1000;
+  try {
+    const settingsPage = await adminPb.collection("settings").getList(1, 1, {
+      sort: "-id",
+      requestKey: null,
+    });
+    const ru = Number(settingsPage.items[0]?.roundingUnit);
+    if (Number.isFinite(ru) && ru >= 1) {
+      roundingUnit = ru;
+    }
+  } catch {
+    // Use default 1000 Toman rounding unit
+  }
+
   const pricedItems: PricedOrderItem[] = [];
 
-  for (const input of rawItems) {
+  const validatedInputs = rawItems.map((input) => {
     const quantity = Math.floor(toFinite(input?.quantity));
     if (quantity < 1 || quantity > 50) {
       throw new Error("تعداد انتخاب‌شده برای محصول نامعتبر است.");
     }
+    return { input, quantity };
+  });
 
-    const { product, baseTitle, metal, effectiveWeight, selectedVariantId, priceInfo } =
-      await calculateServerProductPricing(adminPb, {
+  const resolvedProducts = await Promise.all(
+    validatedInputs.map(({ input }) =>
+      calculateServerProductPricing(adminPb, {
         productId: input?.productId,
         selectedVariantId: input?.selectedVariantId,
         goldRate,
         silverRate,
         requireActive: true,
-      });
+      })
+    )
+  );
+
+  for (let i = 0; i < validatedInputs.length; i++) {
+    const { input, quantity } = validatedInputs[i];
+    const { product, baseTitle, metal, effectiveWeight, selectedVariantId, priceInfo } =
+      resolvedProducts[i];
 
     // بررسی کفایت موجودی برای تعداد درخواستی
     if (!selectedVariantId && product.stock !== null && product.stock !== undefined && product.stock !== "") {
@@ -341,27 +366,21 @@ export async function calculateServerOrderTotals(
 
     const isInstallment = Boolean(input.isInstallment);
 
-    // قوانین سخت‌گیرانه اقساط: برای محصولات نقره فقط طرح اختصاصی ۳ قسطه مجاز است
-    if (isInstallment && input.installmentCount !== undefined) {
-      const requestedCount = Number(input.installmentCount);
-      if (metal === "silver" && requestedCount !== 3) {
-        throw new Error("برای محصولات نقره فقط طرح ۳ قسطه اختصاصی مجاز است.");
-      }
-      if (requestedCount !== 3) {
-        throw new Error("تعداد اقساط مجاز در سیستم فقط ۳ قسط ماهانه است.");
-      }
+    // خرید اقساطی ۳ قسطه به طور کامل غیرفعال شده است
+    if (isInstallment) {
+      throw new Error("خرید اقساطی در حال حاضر غیرفعال است.");
     }
 
-    const unitFullPrice = Math.round(roundPrice(priceInfo.total));
+    const unitFullPrice = Math.round(roundPrice(priceInfo.total, roundingUnit));
     const roundedTotalWeight = Math.round(effectiveWeight * 100) / 100;
     const roundedInstallmentWeight = Math.round((effectiveWeight / 3) * 100) / 100;
 
     // مبلغ قسط اول نقره بر اساس ۱/۳ قیمت کل نقره (یا قیمت روز نقره ۹۲۵)، و برای طلا ۱/۳ قیمت کل طلا
     const unitPayablePrice = isInstallment
-      ? Math.round(roundPrice(Math.ceil(unitFullPrice / 3)))
+      ? Math.round(roundPrice(Math.ceil(unitFullPrice / 3), roundingUnit))
       : unitFullPrice;
 
-    const itemTotal = Math.round(roundPrice(unitPayablePrice * quantity));
+    const itemTotal = Math.round(roundPrice(unitPayablePrice * quantity, roundingUnit));
     const productTitle = isInstallment
       ? metal === "silver"
         ? `${baseTitle} (طرح ۳ قسطه نقره - قسط اول از ۳${roundedInstallmentWeight > 0 ? ` - سهم: ${roundedInstallmentWeight.toFixed(2)} گرم` : ""})`
@@ -389,7 +408,8 @@ export async function calculateServerOrderTotals(
   }
 
   const subtotalAmount = roundPrice(
-    pricedItems.reduce((sum, item) => sum + item.totalPrice, 0)
+    pricedItems.reduce((sum, item) => sum + item.totalPrice, 0),
+    roundingUnit
   );
 
   let discountPercent = 0;
@@ -404,7 +424,7 @@ export async function calculateServerOrderTotals(
     discountRecordId = discount.id;
   }
 
-  const totalAmount = Math.round(roundPrice(subtotalAmount * (1 - discountPercent / 100)));
+  const totalAmount = Math.round(roundPrice(subtotalAmount * (1 - discountPercent / 100), roundingUnit));
   if (!Number.isInteger(totalAmount) || totalAmount <= 0) {
     throw new Error("مبلغ نهایی سفارش معتبر نیست.");
   }
@@ -418,7 +438,7 @@ export async function calculateServerOrderTotals(
   };
 }
 
-export const UNPAID_ORDER_EXPIRY_MS = 20 * 60 * 1000; // ۲۰ دقیقه مهلت پرداخت سفارش
+export const UNPAID_ORDER_EXPIRY_MS = 15 * 60 * 1000; // ۱۵ دقیقه مهلت پرداخت سفارش
 
 export function isUnpaidOrderExpired(createdAt: unknown): boolean {
   const raw = String(createdAt || "").trim();
@@ -468,42 +488,50 @@ export async function verifyOrderStockAvailable(
     });
   }
 
-  for (const entry of requestedCounts.values()) {
-    if (entry.variantId) {
-      const variant = await adminPb
-        .collection("product_variants")
-        .getOne(entry.variantId, { requestKey: null })
-        .catch(() => null);
-      if (!variant) {
-        return { ok: false, message: `گزینه انتخاب‌شده برای «${entry.title}» دیگر در دسترس نیست.` };
-      }
-      if (variant.stock !== null && variant.stock !== undefined && variant.stock !== "") {
-        const available = Number(variant.stock);
-        if (Number.isFinite(available) && available < entry.qty) {
-          return {
-            ok: false,
-            message: `موجودی محصول «${entry.title}» کافی نیست یا به پایان رسیده است.`,
-          };
+  const stockChecks = await Promise.all(
+    Array.from(requestedCounts.values()).map(async (entry) => {
+      if (entry.variantId) {
+        const variant = await adminPb
+          .collection("product_variants")
+          .getOne(entry.variantId, { requestKey: null })
+          .catch(() => null);
+        if (!variant) {
+          return { ok: false as const, message: `گزینه انتخاب‌شده برای «${entry.title}» دیگر در دسترس نیست.` };
+        }
+        if (variant.stock !== null && variant.stock !== undefined && variant.stock !== "") {
+          const available = Number(variant.stock);
+          if (Number.isFinite(available) && available < entry.qty) {
+            return {
+              ok: false as const,
+              message: `موجودی محصول «${entry.title}» کافی نیست یا به پایان رسیده است.`,
+            };
+          }
+        }
+      } else {
+        const product = await adminPb
+          .collection("products")
+          .getOne(entry.productId, { requestKey: null })
+          .catch(() => null);
+        if (!product || product.isactive === false) {
+          return { ok: false as const, message: `محصول «${entry.title}» ناموجود یا غیرفعال شده است.` };
+        }
+        if (product.stock !== null && product.stock !== undefined && product.stock !== "") {
+          const available = Number(product.stock);
+          if (Number.isFinite(available) && available < entry.qty) {
+            return {
+              ok: false as const,
+              message: `موجودی محصول «${entry.title}» کافی نیست یا به پایان رسیده است.`,
+            };
+          }
         }
       }
-    } else {
-      const product = await adminPb
-        .collection("products")
-        .getOne(entry.productId, { requestKey: null })
-        .catch(() => null);
-      if (!product || product.isactive === false) {
-        return { ok: false, message: `محصول «${entry.title}» ناموجود یا غیرفعال شده است.` };
-      }
-      if (product.stock !== null && product.stock !== undefined && product.stock !== "") {
-        const available = Number(product.stock);
-        if (Number.isFinite(available) && available < entry.qty) {
-          return {
-            ok: false,
-            message: `موجودی محصول «${entry.title}» کافی نیست یا به پایان رسیده است.`,
-          };
-        }
-      }
-    }
+      return { ok: true as const };
+    })
+  );
+
+  const failedCheck = stockChecks.find((c) => !c.ok);
+  if (failedCheck) {
+    return failedCheck;
   }
 
   return { ok: true };

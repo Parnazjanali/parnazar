@@ -107,7 +107,7 @@ export default function BlogList({ posts }: BlogListProps) {
                   className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
                     isActive
                       ? "bg-[#DFB76C]/20 text-[#DFB76C] dark:bg-black/20 dark:text-[#140508]"
-                      : "bg-[#FAF8F5] dark:bg-white/5 text-[#8B142D] dark:text-[#DFB76C]"
+                      : "bg-[#FAF8F5] dark:bg-white/5 text-[#6E1226] dark:text-[#DFB76C]"
                   }`}
                 >
                   {count}
@@ -229,7 +229,7 @@ export default function BlogList({ posts }: BlogListProps) {
       <section>
         {filteredPosts.length === 0 ? (
           <div className="py-20 text-center rounded-3xl border border-dashed border-[#DFB76C]/30 bg-white/50 dark:bg-[#1C080E]/50 p-8 space-y-3">
-            <BookOpen size={40} className="mx-auto text-[#8B142D] dark:text-[#DFB76C] opacity-40" />
+            <BookOpen size={40} className="mx-auto text-[#6E1226] dark:text-[#DFB76C] opacity-40" />
             <h3 className="text-base font-bold text-[#3B0B14] dark:text-white">
               مقاله‌ای یافت نشد
             </h3>
@@ -241,7 +241,7 @@ export default function BlogList({ posts }: BlogListProps) {
                 setActiveCategory("همه مقالات");
                 setSearchQuery("");
               }}
-              className="mt-2 text-xs font-bold text-[#8B142D] dark:text-[#DFB76C] hover:underline cursor-pointer"
+              className="mt-2 text-xs font-bold text-[#6E1226] dark:text-[#DFB76C] hover:underline cursor-pointer"
             >
               مشاهده تمامی مقالات ←
             </button>
@@ -287,7 +287,7 @@ export default function BlogList({ posts }: BlogListProps) {
                       {post.author && <span className="line-clamp-1">{post.author}</span>}
                     </div>
 
-                    <h3 className="text-sm sm:text-base font-extrabold text-[#3B0B14] dark:text-zinc-100 group-hover:text-[#8B142D] dark:group-hover:text-[#DFB76C] transition-colors line-clamp-2 leading-snug font-heading mb-2.5">
+                    <h3 className="text-sm sm:text-base font-extrabold text-[#3B0B14] dark:text-zinc-100 group-hover:text-[#6E1226] dark:group-hover:text-[#DFB76C] transition-colors line-clamp-2 leading-snug font-heading mb-2.5">
                       <Link href={`/blog/${post.slug || post.id}`}>
                         {post.title}
                       </Link>
@@ -312,7 +312,7 @@ export default function BlogList({ posts }: BlogListProps) {
 
                   <Link
                     href={`/blog/${post.slug || post.id}`}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-[#8B142D] dark:text-[#DFB76C] group-hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#6E1226] dark:text-[#DFB76C] group-hover:underline"
                   >
                     <span>مطالعه مقاله</span>
                     <ChevronLeft size={14} className="group-hover:-translate-x-1 transition-transform" />

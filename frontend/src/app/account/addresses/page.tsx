@@ -416,7 +416,7 @@ export default function AddressesPage() {
     return (
       <main
         dir="rtl"
-        className="min-h-screen flex items-center justify-center pt-36 bg-[#FDF8F9]"
+        className="min-h-screen flex items-center justify-center pt-36 bg-[#FAF5EE]"
       >
         <div className="flex flex-col items-center gap-3">
           <Loader2 size={34} className="animate-spin text-[#3B0B14]" />
@@ -431,7 +431,7 @@ export default function AddressesPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen pb-24 pt-36 lg:pt-42 px-4 sm:px-6 lg:px-8 font-sans bg-[#FDF8F9] text-[#3B0B14]"
+      className="min-h-screen pb-24 pt-36 lg:pt-42 px-4 sm:px-6 lg:px-8 font-sans bg-[#FAF5EE] text-[#3B0B14]"
     >
       <div className="mx-auto w-full max-w-4xl">
         
@@ -440,7 +440,7 @@ export default function AddressesPage() {
           <button
             type="button"
             onClick={() => router.push("/account")}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#8B142D] transition hover:opacity-75 cursor-pointer border-none bg-transparent p-0"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6E1226] transition hover:opacity-75 cursor-pointer border-none bg-transparent p-0"
           >
             <ArrowRight size={16} />
             بازگشت به حساب کاربری
@@ -451,7 +451,7 @@ export default function AddressesPage() {
         <div className="flex items-center justify-between gap-4 mb-8 flex-wrap">
           <div>
             <div className="flex items-center gap-2.5 mb-1">
-              <MapPin size={22} className="text-[#8B142D]" />
+              <MapPin size={22} className="text-[#6E1226]" />
               <h1 className="text-2xl font-black text-[#3B0B14] m-0">
                 آدرس‌های من
               </h1>
@@ -464,7 +464,7 @@ export default function AddressesPage() {
           <button
             type="button"
             onClick={openAddModal}
-            className="border-none bg-[#3B0B14] text-white px-5 py-3 rounded-2xl cursor-pointer flex items-center gap-2 font-bold text-xs shadow-xs transition hover:bg-[#8B142D]"
+            className="border-none bg-[#3B0B14] text-white px-5 py-3 rounded-2xl cursor-pointer flex items-center gap-2 font-bold text-xs shadow-xs transition hover:bg-[#6E1226]"
           >
             <Plus size={16} />
             افزودن آدرس جدید
@@ -474,7 +474,7 @@ export default function AddressesPage() {
         {/* لیست آدرس‌ها یا حالت خالی */}
         {addresses.length === 0 ? (
           <div className="bg-white border border-[#3B0B14]/15 rounded-3xl py-20 px-6 text-center shadow-xs">
-            <div className="w-16 h-16 rounded-2xl mx-auto mb-4 bg-[#FDF8F9] border border-[#3B0B14]/15 flex items-center justify-center text-[#3B0B14]">
+            <div className="w-16 h-16 rounded-2xl mx-auto mb-4 bg-[#FAF5EE] border border-[#3B0B14]/15 flex items-center justify-center text-[#3B0B14]">
               <MapPin size={28} />
             </div>
 
@@ -489,7 +489,7 @@ export default function AddressesPage() {
             <button
               type="button"
               onClick={openAddModal}
-              className="border border-[#3B0B14]/20 bg-white text-[#3B0B14] px-6 py-3 rounded-2xl cursor-pointer font-bold text-xs transition hover:border-[#8B142D] hover:text-[#8B142D]"
+              className="border border-[#3B0B14]/20 bg-white text-[#3B0B14] px-6 py-3 rounded-2xl cursor-pointer font-bold text-xs transition hover:border-[#6E1226] hover:text-[#6E1226]"
             >
               افزودن آدرس
             </button>
@@ -501,13 +501,13 @@ export default function AddressesPage() {
                 key={address.id}
                 className={`bg-white rounded-3xl p-6 transition-all shadow-xs ${
                   address.isDefault
-                    ? "border-2 border-[#8B142D]"
+                    ? "border-2 border-[#6E1226]"
                     : "border border-[#3B0B14]/15"
                 } ${!address.isActive ? "opacity-65" : ""}`}
               >
                 <div className="flex items-start justify-between gap-4 flex-wrap">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-11 h-11 rounded-2xl bg-[#FDF8F9] border border-[#3B0B14]/10 flex items-center justify-center text-[#3B0B14]">
+                    <div className="w-11 h-11 rounded-2xl bg-[#FAF5EE] border border-[#3B0B14]/10 flex items-center justify-center text-[#3B0B14]">
                       <MapPin size={20} />
                     </div>
 
@@ -518,7 +518,7 @@ export default function AddressesPage() {
                         </h2>
 
                         {address.isDefault && (
-                          <span className="inline-flex items-center gap-1 bg-[#FDF8F9] text-[#8B142D] rounded-full px-3 py-0.5 text-[11px] font-bold border border-[#8B142D]/30">
+                          <span className="inline-flex items-center gap-1 bg-[#FAF5EE] text-[#6E1226] rounded-full px-3 py-0.5 text-[11px] font-bold border border-[#6E1226]/30">
                             <Star size={11} />
                             پیش‌فرض
                           </span>
@@ -544,7 +544,7 @@ export default function AddressesPage() {
                       onClick={() => handleToggleActive(address)}
                       disabled={activeLoadingId === address.id}
                       title={address.isActive ? "غیرفعال کردن" : "فعال کردن"}
-                      className="w-9 h-9 rounded-xl border border-[#3B0B14]/15 bg-[#FDF8F9] text-[#6E3A44] hover:text-[#3B0B14] cursor-pointer flex items-center justify-center transition"
+                      className="w-9 h-9 rounded-xl border border-[#3B0B14]/15 bg-[#FAF5EE] text-[#6E3A44] hover:text-[#3B0B14] cursor-pointer flex items-center justify-center transition"
                     >
                       {activeLoadingId === address.id ? (
                         <Loader2 size={16} className="animate-spin" />
@@ -557,7 +557,7 @@ export default function AddressesPage() {
                       type="button"
                       onClick={() => openEditModal(address)}
                       title="ویرایش"
-                      className="w-9 h-9 rounded-xl border border-[#3B0B14]/15 bg-[#FDF8F9] text-[#8B142D] hover:bg-[#8B142D] hover:text-white cursor-pointer flex items-center justify-center transition"
+                      className="w-9 h-9 rounded-xl border border-[#3B0B14]/15 bg-[#FAF5EE] text-[#6E1226] hover:bg-[#6E1226] hover:text-white cursor-pointer flex items-center justify-center transition"
                     >
                       <Pencil size={16} />
                     </button>
@@ -581,19 +581,19 @@ export default function AddressesPage() {
                 {/* جزئیات آدرس */}
                 <div className="mt-4 pt-4 border-t border-[#3B0B14]/10 grid gap-2.5 text-xs sm:text-sm text-[#6E3A44]">
                   <div className="flex items-start gap-2.5">
-                    <Map size={16} className="text-[#8B142D] shrink-0 mt-0.5" />
+                    <Map size={16} className="text-[#6E1226] shrink-0 mt-0.5" />
                     <span>{address.province}، {address.city}، {address.address}</span>
                   </div>
 
                   {address.postalCode && (
                     <div className="flex items-center gap-2.5">
-                      <Mail size={16} className="text-[#8B142D] shrink-0" />
+                      <Mail size={16} className="text-[#6E1226] shrink-0" />
                       <span>کد پستی: {address.postalCode}</span>
                     </div>
                   )}
 
                   <div className="flex items-center gap-2.5">
-                    <Phone size={16} className="text-[#8B142D] shrink-0" />
+                    <Phone size={16} className="text-[#6E1226] shrink-0" />
                     <span dir="ltr">{address.recipientPhone}</span>
                   </div>
                 </div>
@@ -603,7 +603,7 @@ export default function AddressesPage() {
                     type="button"
                     onClick={() => handleSetDefault(address)}
                     disabled={defaultLoadingId === address.id}
-                    className="mt-4 border-none bg-transparent text-xs font-bold text-[#8B142D] hover:underline cursor-pointer p-0 flex items-center gap-1.5"
+                    className="mt-4 border-none bg-transparent text-xs font-bold text-[#6E1226] hover:underline cursor-pointer p-0 flex items-center gap-1.5"
                   >
                     {defaultLoadingId === address.id ? (
                       <Loader2 size={14} className="animate-spin" />
@@ -643,7 +643,7 @@ export default function AddressesPage() {
                 type="button"
                 onClick={closeModal}
                 disabled={saving}
-                className="w-9 h-9 rounded-xl border border-[#3B0B14]/15 bg-[#FDF8F9] text-[#6E3A44] hover:text-[#3B0B14] cursor-pointer flex items-center justify-center transition"
+                className="w-9 h-9 rounded-xl border border-[#3B0B14]/15 bg-[#FAF5EE] text-[#6E3A44] hover:text-[#3B0B14] cursor-pointer flex items-center justify-center transition"
               >
                 <X size={18} />
               </button>
@@ -658,7 +658,7 @@ export default function AddressesPage() {
                   value={form.title}
                   onChange={(e) => updateForm("title", e.target.value)}
                   placeholder="مثلاً منزل، محل کار"
-                  className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] py-3 px-4 text-xs sm:text-sm text-[#3B0B14] outline-none focus:border-[#8B142D] font-medium"
+                  className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] py-3 px-4 text-xs sm:text-sm text-[#3B0B14] outline-none focus:border-[#6E1226] font-medium"
                 />
               </div>
 
@@ -671,7 +671,7 @@ export default function AddressesPage() {
                     value={form.recipientName}
                     onChange={(e) => updateForm("recipientName", e.target.value)}
                     placeholder="نام و نام خانوادگی"
-                    className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] py-3 px-4 text-xs sm:text-sm text-[#3B0B14] outline-none focus:border-[#8B142D] font-medium"
+                    className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] py-3 px-4 text-xs sm:text-sm text-[#3B0B14] outline-none focus:border-[#6E1226] font-medium"
                   />
                 </div>
 
@@ -691,7 +691,7 @@ export default function AddressesPage() {
                     onChange={(e) => updateForm("recipientPhone", e.target.value.replace(/\D/g, "").slice(0, 11))}
                     placeholder="09120000000"
                     dir="ltr"
-                    className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] py-3 px-4 text-xs sm:text-sm text-[#3B0B14] outline-none focus:border-[#8B142D] text-right font-medium font-mono"
+                    className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] py-3 px-4 text-xs sm:text-sm text-[#3B0B14] outline-none focus:border-[#6E1226] text-right font-medium font-mono"
                   />
                 </div>
               </div>
@@ -705,7 +705,7 @@ export default function AddressesPage() {
                     value={form.province}
                     onChange={(e) => updateForm("province", e.target.value)}
                     placeholder="مثلاً تهران"
-                    className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] py-3 px-4 text-xs sm:text-sm text-[#3B0B14] outline-none focus:border-[#8B142D] font-medium"
+                    className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] py-3 px-4 text-xs sm:text-sm text-[#3B0B14] outline-none focus:border-[#6E1226] font-medium"
                   />
                 </div>
 
@@ -717,7 +717,7 @@ export default function AddressesPage() {
                     value={form.city}
                     onChange={(e) => updateForm("city", e.target.value)}
                     placeholder="مثلاً تهران"
-                    className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] py-3 px-4 text-xs sm:text-sm text-[#3B0B14] outline-none focus:border-[#8B142D] font-medium"
+                    className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] py-3 px-4 text-xs sm:text-sm text-[#3B0B14] outline-none focus:border-[#6E1226] font-medium"
                   />
                 </div>
               </div>
@@ -738,7 +738,7 @@ export default function AddressesPage() {
                   onChange={(e) => updateForm("postalCode", e.target.value.replace(/\D/g, "").slice(0, 10))}
                   placeholder="۱۰ رقم بدون خط تیره"
                   dir="ltr"
-                  className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] py-3 px-4 text-xs sm:text-sm text-[#3B0B14] outline-none focus:border-[#8B142D] text-right font-medium font-mono"
+                  className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] py-3 px-4 text-xs sm:text-sm text-[#3B0B14] outline-none focus:border-[#6E1226] text-right font-medium font-mono"
                 />
                 <p className="mt-1 text-[11px] text-[#6E3A44]/70">
                   کد پستی ۱۰ رقمی جهت درج در بارنامه و بیمه پیشتاز طلا الزامی است.
@@ -754,7 +754,7 @@ export default function AddressesPage() {
                   onChange={(e) => updateForm("address", e.target.value)}
                   placeholder="خیابان، کوچه، پلاک، واحد..."
                   rows={3}
-                  className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] py-3 px-4 text-xs sm:text-sm text-[#3B0B14] outline-none focus:border-[#8B142D] resize-y font-medium"
+                  className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] py-3 px-4 text-xs sm:text-sm text-[#3B0B14] outline-none focus:border-[#6E1226] resize-y font-medium"
                 />
               </div>
 
@@ -785,7 +785,7 @@ export default function AddressesPage() {
                   type="button"
                   onClick={closeModal}
                   disabled={saving}
-                  className="flex-1 py-3 px-5 rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] text-[#3B0B14] text-xs font-bold transition hover:bg-[#3B0B14]/5 cursor-pointer"
+                  className="flex-1 py-3 px-5 rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] text-[#3B0B14] text-xs font-bold transition hover:bg-[#3B0B14]/5 cursor-pointer"
                 >
                   انصراف
                 </button>
@@ -794,7 +794,7 @@ export default function AddressesPage() {
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="flex-1 py-3 px-5 rounded-2xl bg-[#3B0B14] text-white text-xs font-bold transition hover:bg-[#8B142D] disabled:opacity-70 cursor-pointer flex items-center justify-center gap-2 shadow-xs"
+                  className="flex-1 py-3 px-5 rounded-2xl bg-[#3B0B14] text-white text-xs font-bold transition hover:bg-[#6E1226] disabled:opacity-70 cursor-pointer flex items-center justify-center gap-2 shadow-xs"
                 >
                   {saving ? (
                     <>

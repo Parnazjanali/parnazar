@@ -215,7 +215,7 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrgAndStore) }}
         />
       </head>
-      <body className="min-h-screen bg-[#FAF8F5] text-[#3B0B14] antialiased transition-colors duration-300 dark:bg-[#140508] dark:text-[#FDF8F9]">
+      <body className="min-h-screen bg-[#FAF8F5] text-[#3B0B14] antialiased transition-colors duration-300 dark:bg-[#140508] dark:text-[#FAF5EE]">
         <CartProvider>
           <AuthUpdater />
           <DynamicTypography />

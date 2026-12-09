@@ -15,13 +15,13 @@ const buttonVariants = cva(
         outline:
           "border border-[#580F1F]/15 bg-white text-[#3B0B14] hover:bg-[#580F1F]/5 hover:text-[#580F1F] dark:border-white/10 dark:bg-[#1C080E] dark:text-zinc-100 dark:hover:bg-white/5",
         secondary:
-          "bg-[#FDF8F9] text-[#3B0B14] hover:bg-[#F5EDEF] border border-[#580F1F]/10 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700",
+          "bg-[#FAF5EE] text-[#3B0B14] hover:bg-[#F5EDEF] border border-[#580F1F]/10 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700",
         ghost:
           "hover:bg-[#580F1F]/5 text-[#3B0B14] hover:text-[#580F1F] dark:text-zinc-200 dark:hover:bg-white/5",
-        link: "text-[#8B142D] underline-offset-4 hover:underline dark:text-[#DFB76C]",
+        link: "text-[#6E1226] underline-offset-4 hover:underline dark:text-[#DFB76C]",
         gold: "bg-gradient-to-r from-[#C5A059] to-[#DFB76C] text-white font-extrabold shadow-sm hover:brightness-105",
         crimson:
-          "bg-[#8B142D] text-white font-extrabold shadow-xs hover:bg-[#580F1F] dark:bg-[#8B142D] dark:hover:bg-[#A3203C]",
+          "bg-[#6E1226] text-white font-extrabold shadow-xs hover:bg-[#580F1F] dark:bg-[#6E1226] dark:hover:bg-[#A3203C]",
       },
       size: {
         default: "h-10 px-4 py-2",

@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
 
     const pb = await getAdminPb();
 
-    const records = await pb.collection("settings").getList(1, 1, { requestKey: null });
+    const records = await pb.collection("settings").getList(1, 1, { sort: "-id", requestKey: null });
 
     if (!records.items.length) {
       return NextResponse.json(
@@ -54,7 +54,7 @@ export async function PUT(request: NextRequest) {
 
     const body = await request.json();
 
-    const records = await pb.collection("settings").getList(1, 1, { requestKey: null });
+    const records = await pb.collection("settings").getList(1, 1, { sort: "-id", requestKey: null });
 
     if (!records.items.length) {
       return NextResponse.json(

@@ -81,6 +81,7 @@ interface InvoiceItem {
 interface InvoiceRecord {
   id: string;
   invoiceNumber: string;
+  order?: string;
   totalAmount: number;
   paidAmount: number;
   totalWeight: number;
@@ -546,6 +547,18 @@ export default function DashboardReportsPage() {
       if (finances.isLoss) yearlyMap[yearKey].monthlyMap[monthName].isLoss = true;
     };
 
+    // جلوگیری از دوبار شمردن سفارش‌هایی که فاکتور رسمی متصل دارند
+    const invoicedOrderIds = new Set(
+      invoices
+        .filter(
+          (inv) =>
+            inv.order &&
+            (inv.paymentStatus === "paid" ||
+              (inv.paymentStatus === "partial" && Number(inv.paidAmount) > 0))
+        )
+        .map((inv) => String(inv.order))
+    );
+
     // پردازش فقط فاکتورهای پرداخت‌شده یا دارای پرداخت جزئی معتبر
     for (const inv of invoices) {
       if (inv.paymentStatus === "paid" || (inv.paymentStatus === "partial" && Number(inv.paidAmount) > 0)) {
@@ -555,9 +568,9 @@ export default function DashboardReportsPage() {
       }
     }
 
-    // پردازش منحصراً سفارشات تایید و پرداخت‌شده (paid)
+    // پردازش سفارشات پرداخت‌شده‌ای که فاکتور رسمی جداگانه ندارند
     for (const ord of orders) {
-      if (ord.paymentStatus === "paid") {
+      if (ord.paymentStatus === "paid" && !invoicedOrderIds.has(ord.id)) {
         const amount = Number(ord.totalAmount) || 0;
         const finances = computeOrderFinances(ord);
         addItemToMaps(ord.created, amount, finances);
@@ -762,9 +775,20 @@ export default function DashboardReportsPage() {
       }
     }
 
-    // منحصراً سفارشات آنلاین تایید و پرداخت‌شده (paid) در بازه فیلترشده
+    const filteredInvoicedOrderIds = new Set(
+      filteredData.invoices
+        .filter(
+          (inv) =>
+            inv.order &&
+            (inv.paymentStatus === "paid" ||
+              (inv.paymentStatus === "partial" && Number(inv.paidAmount) > 0))
+        )
+        .map((inv) => String(inv.order))
+    );
+
+    // سفارشات آنلاین تایید و پرداخت‌شده (paid) که فاکتور متصل ندارند
     for (const ord of filteredData.orders) {
-      if (ord.paymentStatus === "paid") {
+      if (ord.paymentStatus === "paid" && !filteredInvoicedOrderIds.has(ord.id)) {
         successfulTransactionsCount++;
         const amount = Number(ord.totalAmount) || 0;
         const finances = computeOrderFinances(ord);
@@ -1739,7 +1763,7 @@ export default function DashboardReportsPage() {
               </div>
 
               <div className="rounded-xl bg-[#FDF8F9] px-3 py-1.5 text-xs font-bold text-[#3B0B14] dark:bg-[#140508] dark:text-zinc-300">
-                سال مالی: ۱۴۰۵
+                سال مالی: {new Intl.DateTimeFormat("fa-IR", { year: "numeric" }).format(new Date())}
               </div>
             </div>
 

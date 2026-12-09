@@ -128,6 +128,20 @@ const SILVER_COLORS = [
   { id: "mixed", label: "دو رنگ / ترکیبی" },
 ];
 
+function parseNumericInput(val: string | number | undefined | null, fallback = 0): number {
+  if (typeof val === "number") return Number.isFinite(val) ? val : fallback;
+  const raw = String(val ?? "")
+    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/,/g, "")
+    .replace(/٬/g, "")
+    .replace(/٫/g, ".")
+    .trim();
+  if (!raw) return fallback;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : fallback;
+}
+
 export default function NewProductPage() {
   const router = useRouter();
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -317,18 +331,18 @@ export default function NewProductPage() {
 
   // Live Price Calculation Preview
   const livePricePreview = useMemo(() => {
-    const fixedVal = Number(form.fixed_price) || 0;
-    const w = Number(form.weight) || 0;
+    const fixedVal = parseNumericInput(form.fixed_price, 0);
+    const w = parseNumericInput(form.weight, 0);
     const activeRate = form.metal === "silver" ? silverRate : goldRate;
     if (fixedVal <= 0 && (w <= 0 || !activeRate || activeRate <= 0)) return null;
 
     return calculateDynamicGoldPrice(
       {
         weight: w,
-        karat: Number(form.karat) || (form.metal === "silver" ? 925 : 18),
-        wage_percent: Number(form.wage_percent) || 0,
-        profit_percent: Number(form.profit_percent) ?? 7,
-        tax_percent: Number(form.tax_percent) ?? 9,
+        karat: parseNumericInput(form.karat, form.metal === "silver" ? 925 : 18),
+        wage_percent: parseNumericInput(form.wage_percent, 0),
+        profit_percent: form.profit_percent.trim() === "" ? 7 : parseNumericInput(form.profit_percent, 7),
+        tax_percent: form.tax_percent.trim() === "" ? 9 : parseNumericInput(form.tax_percent, 9),
         metal: form.metal,
         fixed_price: fixedVal > 0 ? fixedVal : null,
       },
@@ -354,24 +368,37 @@ export default function NewProductPage() {
       return;
     }
 
-    let mainWeight = Number(form.weight) || 0;
-    let mainStock = Number(form.stock) || 0;
+    const fixedVal = parseNumericInput(form.fixed_price, 0);
+    let mainWeight = parseNumericInput(form.weight, 0);
+    let mainStock = parseNumericInput(form.stock, 0);
     const prefix = form.metal === "silver" ? "SLV" : "SRV";
     let mainSku = form.sku.trim() || `${prefix}-${Math.floor(100 + Math.random() * 900)}`;
 
     if (variants.length > 0) {
+      for (const v of variants) {
+        if (parseNumericInput(v.weight, 0) <= 0) {
+          setError("وزن تمامی تنوع‌های وزنی (Variants) باید بزرگ‌تر از صفر باشد.");
+          return;
+        }
+      }
       const defaultVariant = variants.find((v) => v.is_default) || variants[0];
-      mainWeight = Number(defaultVariant.weight) || 0;
-      mainStock = Number(defaultVariant.stock) || 0;
+      mainWeight = parseNumericInput(defaultVariant.weight, 0);
+      mainStock = parseNumericInput(defaultVariant.stock, 0);
       if (defaultVariant.sku.trim()) {
         mainSku = defaultVariant.sku.trim();
       }
     }
 
+    if (fixedVal <= 0 && mainWeight <= 0) {
+      setError(
+        "برای محاسبه قیمت بر اساس نرخ لحظه‌ای، وزن محصول باید بزرگ‌تر از صفر باشد؛ یا مبلغ «قیمت مقطوع / دستی» را به تومان وارد کنید."
+      );
+      return;
+    }
+
     setIsSaving(true);
 
     try {
-      const fixedVal = Number(form.fixed_price) || 0;
       const productPayload: Record<string, unknown> = {
         title: form.title.trim(),
         metal: form.metal,
@@ -379,12 +406,12 @@ export default function NewProductPage() {
         sku: mainSku,
         weight: mainWeight,
         stock: mainStock,
-        karat: Number(form.karat) || (form.metal === "silver" ? 925 : 18),
-        wage_percent: Number(form.wage_percent) || 0,
-        profit_percent: Number(form.profit_percent) || 7,
-        tax_percent: Number(form.tax_percent) || 9,
+        karat: parseNumericInput(form.karat, form.metal === "silver" ? 925 : 18),
+        wage_percent: form.wage_percent.trim() === "" ? 0 : parseNumericInput(form.wage_percent, 0),
+        profit_percent: form.profit_percent.trim() === "" ? 7 : parseNumericInput(form.profit_percent, 7),
+        tax_percent: form.tax_percent.trim() === "" ? 9 : parseNumericInput(form.tax_percent, 9),
         colour: form.colors.join(","),
-        lead_time_days: Number(form.lead_time_days) || 3,
+        lead_time_days: parseNumericInput(form.lead_time_days, 3),
         description: form.description.trim(),
         short_detail: form.short_detail.trim(),
         isactive: form.isactive,
@@ -400,28 +427,31 @@ export default function NewProductPage() {
       void recordAuditLogClient({
         category: "stock",
         title: `افزودن محصول جدید: ${form.title.trim()}`,
-        description: `محصول جدید «${form.title.trim()}» با وزن پایه ${mainWeight} گرم و اجرت ${form.wage_percent}٪ در سامانه ثبت گردید.`,
+        description: `محصول جدید «${form.title.trim()}» با وزن پایه ${mainWeight} گرم و اجرت ${productPayload.wage_percent}٪ در سامانه ثبت گردید.`,
         level: "info",
         targetId: createdProduct.id,
         targetType: "product",
         metadata: {
           title: form.title.trim(),
           weight: mainWeight,
-          wage_percent: form.wage_percent,
+          wage_percent: productPayload.wage_percent,
           stock: mainStock,
         },
       });
 
       const variantsToSave =
         variants.length > 0
-          ? variants.map((v) => ({
-              product: createdProduct.id,
-              weight: Number(v.weight) || 0,
-              stock: Number(v.stock) || 0,
-              sku: v.sku.trim() || mainSku,
-              is_default: Boolean(v.is_default),
-            }))
-          : [
+          ? variants
+              .map((v) => ({
+                product: createdProduct.id,
+                weight: parseNumericInput(v.weight, 0),
+                stock: parseNumericInput(v.stock, 0),
+                sku: v.sku.trim() || mainSku,
+                is_default: Boolean(v.is_default),
+              }))
+              .filter((v) => v.weight > 0)
+          : mainWeight > 0
+          ? [
               {
                 product: createdProduct.id,
                 weight: mainWeight,
@@ -429,7 +459,8 @@ export default function NewProductPage() {
                 sku: mainSku,
                 is_default: true,
               },
-            ];
+            ]
+          : [];
 
       for (const variantData of variantsToSave) {
         await pb.collection("product_variants").create(variantData);

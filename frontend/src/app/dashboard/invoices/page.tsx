@@ -32,6 +32,7 @@ interface UserRecord {
   name?: string;
   email?: string;
   phone?: string;
+  nationalId?: string;
   national_id?: string;
   address?: string;
 }
@@ -146,11 +147,11 @@ function getCustomerPhone(invoice: InvoiceRecord) {
 }
 
 function getCustomerNationalId(invoice: InvoiceRecord) {
-  return invoice.customerNationalId || invoice.expand?.user?.national_id || "";
+  return invoice.customerNationalId || invoice.expand?.user?.nationalId || invoice.expand?.user?.national_id || "";
 }
 
 function getCustomerAddress(invoice: InvoiceRecord) {
-  return invoice.customerAddress || invoice.expand?.user?.address || "";
+  return invoice.customerAddress || "";
 }
 
 function getProductName(invoice: InvoiceRecord) {

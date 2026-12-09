@@ -14,10 +14,26 @@ export function formatNumber(value: number): string {
 }
 
 
-export function roundPrice(price: number): number {
+let globalRoundingUnit = 1000;
+
+export function setGlobalRoundingUnit(unit: number): void {
+  if (typeof unit === "number" && Number.isFinite(unit) && unit >= 1) {
+    globalRoundingUnit = unit;
+  }
+}
+
+export function getGlobalRoundingUnit(): number {
+  return globalRoundingUnit;
+}
+
+export function roundPrice(price: number, unit?: number): number {
   if (!price || isNaN(price)) return 0;
- 
-  return Math.round(price / 1000) * 1000;
+  const effectiveUnit =
+    typeof unit === "number" && Number.isFinite(unit) && unit >= 1
+      ? unit
+      : globalRoundingUnit;
+  if (effectiveUnit <= 1) return Math.round(price);
+  return Math.round(price / effectiveUnit) * effectiveUnit;
 }
 
 export function formatPrice(price: number): string {

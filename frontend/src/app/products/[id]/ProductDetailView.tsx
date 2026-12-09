@@ -282,7 +282,7 @@ function PriceTooltip({ isSilver = false, isFixedPrice = false }: { isSilver?: b
           <div>(قیمت {isSilver ? "نقره خام" : "طلا خام"} + اجرت) × وزن + متعلقات + ۷٪ سود + ۹٪ مالیات</div>
         )}
 
-        <div className="mt-3 rounded-xl bg-[#FAF8F5] dark:bg-[#2A0710] border border-[#DFB76C]/35 px-3 py-2 text-[11px] font-bold text-[#8B142D] dark:text-[#DFB76C]">
+        <div className="mt-3 rounded-xl bg-[#FAF8F5] dark:bg-[#2A0710] border border-[#DFB76C]/35 px-3 py-2 text-[11px] font-bold text-[#6E1226] dark:text-[#DFB76C]">
           {isFixedPrice ? "قیمت نهایی قطعی گالری پرنا زر." : `قیمت نهایی با نرخ زنده روز ${isSilver ? "نقره" : "طلا"} محاسبه می‌شود.`}
         </div>
       </div>
@@ -301,7 +301,7 @@ function BenefitCard({
 }) {
   return (
     <div className="flex items-start gap-2.5 sm:gap-3 rounded-2xl border border-[#DFB76C]/30 bg-white/90 dark:bg-[#1C080E] dark:border-white/10 p-3 sm:p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#DFB76C] shadow-[0_4px_16px_rgba(59,11,20,0.03)]">
-      <div className="mt-0.5 shrink-0 text-[#8B142D] dark:text-[#DFB76C]">
+      <div className="mt-0.5 shrink-0 text-[#6E1226] dark:text-[#DFB76C]">
         {icon}
       </div>
 
@@ -588,7 +588,7 @@ export default function ProductDetailView({
       metal: isSilver ? "silver" : "gold",
       title: isSilver
         ? `${title} (طرح ۳ قسطه نقره - قسط اول از ۳${installmentWeight ? ` - سهم: ${installmentWeight.toFixed(2)} گرم` : ""})`
-        : `${title} (قسط اول از ۳ - وزن سهمی: ${installmentWeight?.toFixed(2)} گرم)`,
+        : `${title} (قسط اول از ۳${installmentWeight ? ` - وزن سهمی: ${installmentWeight.toFixed(2)} گرم` : ""})`,
       weight: installmentWeight ?? selectedWeight,
       totalWeight: Number(selectedWeight.toFixed(2)),
       installmentWeight: installmentWeight ?? 0,
@@ -621,6 +621,34 @@ export default function ProductDetailView({
     }),
     [product, isSilver, selectedPrice, selectedWeight, activeMetalRate, productItemColor, currentSku, selectedStock],
   );
+
+  const sizeConfig = useMemo(() => {
+    const text = `${String(product.category || "")} ${String(product.title || "")}`.toLowerCase();
+    if (text.includes("انگشتر") || text.includes("حلقه") || text.includes("ring")) {
+      return {
+        label: "انتخاب سایز انگشتر",
+        options: Array.from({ length: 26 }, (_, i) => String(42 + i)),
+        defaultVal: "54",
+      };
+    }
+    if (text.includes("گردنبند") || text.includes("آویز") || text.includes("necklace")) {
+      return {
+        label: "انتخاب طول گردنبند",
+        options: ["40 سانتی‌متر", "45 سانتی‌متر", "50 سانتی‌متر", "55 سانتی‌متر"],
+        defaultVal: "45 سانتی‌متر",
+      };
+    }
+    if (text.includes("دستبند") || text.includes("النگو") || text.includes("bracelet")) {
+      return {
+        label: "انتخاب طول دستبند",
+        options: ["15.5 سانتی‌متر", "16.5 سانتی‌متر", "17.5 سانتی‌متر", "18.5 سانتی‌متر"],
+        defaultVal: "16.5 سانتی‌متر",
+      };
+    }
+    return null;
+  }, [product.category, product.title]);
+
+  const [selectedSize, setSelectedSize] = useState<string>(sizeConfig?.defaultVal ?? "");
 
   const selectedVariantForCart =
     selectedVariant === null
@@ -716,7 +744,7 @@ export default function ProductDetailView({
                     <button
                       type="button"
                       onClick={() => setIsImageModalOpen(true)}
-                      className="group relative flex h-full w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-[14px] focus:outline-none focus:ring-4 focus:ring-[#8B142D]/20 sm:rounded-[18px]"
+                      className="group relative flex h-full w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-[14px] focus:outline-none focus:ring-4 focus:ring-[#6E1226]/20 sm:rounded-[18px]"
                       aria-label={`بزرگ‌نمایی تصویر ${title}`}
                     >
                       <img
@@ -724,7 +752,7 @@ export default function ProductDetailView({
                         alt={title}
                         className="h-full w-full rounded-[14px] object-contain transition-transform duration-500 group-hover:scale-[1.035] sm:rounded-[18px]"
                       />
-                      <span className="absolute bottom-3 left-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#3B0B14]/85 text-white shadow-lg backdrop-blur-sm transition-all duration-200 group-hover:bg-[#8B142D] sm:bottom-4 sm:left-4 sm:h-auto sm:w-auto sm:gap-2 sm:rounded-2xl sm:px-4 sm:py-2.5 sm:text-xs sm:opacity-0 sm:group-hover:opacity-100">
+                      <span className="absolute bottom-3 left-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#3B0B14]/85 text-white shadow-lg backdrop-blur-sm transition-all duration-200 group-hover:bg-[#6E1226] sm:bottom-4 sm:left-4 sm:h-auto sm:w-auto sm:gap-2 sm:rounded-2xl sm:px-4 sm:py-2.5 sm:text-xs sm:opacity-0 sm:group-hover:opacity-100">
                         <Maximize2 className="h-4 w-4" />
                         <span className="hidden sm:inline">بزرگ‌نمایی تصویر</span>
                       </span>
@@ -732,7 +760,7 @@ export default function ProductDetailView({
                   ) : (
                     <div className="flex h-full w-full flex-col items-center justify-center text-center p-4 sm:p-6 bg-gradient-to-br from-[#FAF6F0] via-[#F4ECE1] to-[#EFE3D3] dark:from-[#1A050A] dark:via-[#140407] dark:to-[#0F0205] rounded-[14px]">
                       <div className="relative mb-3 flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-2xl bg-white/80 dark:bg-white/5 border border-[#DFB76C]/40 shadow-sm">
-                        <Gem className="h-8 w-8 sm:h-10 sm:w-10 text-[#8B142D] dark:text-[#DFB76C]" />
+                        <Gem className="h-8 w-8 sm:h-10 sm:w-10 text-[#6E1226] dark:text-[#DFB76C]" />
                         <Sparkles className="absolute -top-1 -right-1 h-4 w-4 sm:h-5 sm:w-5 text-[#DFB76C] animate-pulse" />
                       </div>
                       <span className="text-xs sm:text-sm font-extrabold text-[#3B0B14] dark:text-zinc-100">
@@ -759,7 +787,7 @@ export default function ProductDetailView({
                           className={[
                             "group relative w-[68px] shrink-0 overflow-hidden rounded-xl border bg-white dark:bg-[#1C080E] p-1 transition-all duration-200 sm:w-[88px] sm:rounded-2xl sm:p-1.5 cursor-pointer",
                             isActive
-                              ? "border-[#8B142D] dark:border-[#DFB76C] shadow-sm ring-2 ring-[#8B142D]/25 dark:ring-[#DFB76C]/25"
+                              ? "border-[#6E1226] dark:border-[#DFB76C] shadow-sm ring-2 ring-[#6E1226]/25 dark:ring-[#DFB76C]/25"
                               : "border-[#DFB76C]/25 dark:border-white/10 hover:border-[#DFB76C]",
                           ].join(" ")}
                         >
@@ -798,16 +826,16 @@ export default function ProductDetailView({
           <div className="mb-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                <span className="rounded-full bg-[#8B142D] px-3 py-1 text-white shadow-xs font-heading">
+                <span className="rounded-full bg-[#6E1226] px-3 py-1 text-white shadow-xs font-heading">
                   پرنا زر
                 </span>
-                <span className={`rounded-full border px-2.5 py-1 font-black ${isSilver ? "border-slate-400/50 bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900" : "border-[#DFB76C]/40 bg-[#DFB76C]/10 text-[#8B142D] dark:text-[#DFB76C]"}`}>
+                <span className={`rounded-full border px-2.5 py-1 font-black ${isSilver ? "border-slate-400/50 bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900" : "border-[#DFB76C]/40 bg-[#DFB76C]/10 text-[#6E1226] dark:text-[#DFB76C]"}`}>
                   {isSilver ? `نقره عیار ${karat}` : `عیار ${karat}`}
                 </span>
                 <span className="rounded-full border border-[#DFB76C]/25 bg-white/70 dark:bg-white/5 px-2.5 py-1 font-mono text-[#3B0B14] dark:text-zinc-200">
                   کد: {currentSku}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#DFB76C]/40 bg-[#DFB76C]/10 px-2.5 py-1 text-[#8B142D] dark:text-[#DFB76C]">
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#DFB76C]/40 bg-[#DFB76C]/10 px-2.5 py-1 text-[#6E1226] dark:text-[#DFB76C]">
                   <Palette size={12} />
                   <span>{isSilver ? `نقره ${productItemColor}` : `طلای ${productItemColor}`}</span>
                 </span>
@@ -817,7 +845,7 @@ export default function ProductDetailView({
                 <button
                   type="button"
                   onClick={() => setIsSizeGuideOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#DFB76C]/50 bg-white/80 dark:bg-[#250910] px-3 py-1 text-[11px] font-bold text-[#8B142D] dark:text-[#DFB76C] shadow-2xs transition-all hover:bg-[#8B142D] hover:text-white cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#DFB76C]/50 bg-white/80 dark:bg-[#250910] px-3 py-1 text-[11px] font-bold text-[#6E1226] dark:text-[#DFB76C] shadow-2xs transition-all hover:bg-[#6E1226] hover:text-white cursor-pointer"
                 >
                   <Ruler size={13} />
                   <span>راهنمای سایز</span>
@@ -843,7 +871,7 @@ export default function ProductDetailView({
                   <h2 className="text-base font-black text-[#1E050A] dark:text-zinc-100">انتخاب وزن / سایز</h2>
                   <p className="mt-1 text-xs text-[#5A252E] dark:text-zinc-400">وزن موردنظر خود را انتخاب کنید.</p>
                 </div>
-                <Weight className="h-6 w-6 shrink-0 text-[#8B142D] dark:text-[#DFB76C]" />
+                <Weight className="h-6 w-6 shrink-0 text-[#6E1226] dark:text-[#DFB76C]" />
               </div>
 
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
@@ -901,11 +929,11 @@ export default function ProductDetailView({
           <div className="mb-5 rounded-[18px] border border-[#DFB76C]/30 bg-white/95 dark:bg-[#1C080E] p-4 sm:mb-6 sm:rounded-[22px] sm:p-5 space-y-4 dark:border-white/10 shadow-xs transition-colors">
             <div className="flex items-center justify-between">
               <span className="text-sm font-bold text-[#5A252E] dark:text-zinc-300">قیمت کل محصول</span>
-              <span className="text-[11px] text-[#8B142D] dark:text-[#DFB76C] font-extrabold bg-[#DFB76C]/10 border border-[#DFB76C]/30 px-2.5 py-0.5 rounded-full">عیار {karat}</span>
+              <span className="text-[11px] text-[#6E1226] dark:text-[#DFB76C] font-extrabold bg-[#DFB76C]/10 border border-[#DFB76C]/30 px-2.5 py-0.5 rounded-full">عیار {karat}</span>
             </div>
 
             <div className="flex flex-wrap items-end gap-2 sm:gap-3">
-              <strong className="text-2xl font-black text-[#8B142D] dark:text-[#DFB76C] sm:text-3xl font-mono">
+              <strong className="text-2xl font-black text-[#6E1226] dark:text-[#DFB76C] sm:text-3xl font-mono">
                 {formatProductPrice(selectedPrice)}
               </strong>
             </div>
@@ -931,7 +959,7 @@ export default function ProductDetailView({
             </div>
 
             {hasStone && (
-              <div className="mt-2 text-[11px] text-[#8B142D] dark:text-[#DFB76C] font-bold bg-amber-50 dark:bg-amber-950/40 p-2.5 rounded-xl border border-amber-200">
+              <div className="mt-2 text-[11px] text-[#6E1226] dark:text-[#DFB76C] font-bold bg-amber-50 dark:bg-amber-950/40 p-2.5 rounded-xl border border-amber-200">
                 💎 این اثر دارای سنگ/نگین می‌باشد: {stoneDetails} {stoneWeight ? `(وزن سنگ: ${stoneWeight})` : ""}
               </div>
             )}
@@ -939,19 +967,19 @@ export default function ProductDetailView({
 
           <div className="mb-5 grid grid-cols-3 gap-2 sm:mb-6 sm:gap-3">
             <div className="rounded-xl bg-white/90 dark:bg-[#160408] border border-[#DFB76C]/25 dark:border-[#DFB76C]/20 p-3 sm:rounded-2xl sm:p-4 shadow-2xs">
-              <Weight className="mb-2 h-5 w-5 text-[#8B142D] dark:text-[#DFB76C]" />
+              <Weight className="mb-2 h-5 w-5 text-[#6E1226] dark:text-[#DFB76C]" />
               <span className="block text-xs text-[#5A252E] dark:text-zinc-400">وزن کل</span>
               <strong className="mt-1 block text-xs text-[#1E050A] dark:text-white sm:text-sm font-mono">
                 {formatWeight(selectedWeight)}
               </strong>
             </div>
             <div className="rounded-xl bg-white/90 dark:bg-[#160408] border border-[#DFB76C]/25 dark:border-[#DFB76C]/20 p-3 sm:rounded-2xl sm:p-4 shadow-2xs">
-              <Gem className="mb-2 h-5 w-5 text-[#8B142D] dark:text-[#DFB76C]" />
+              <Gem className="mb-2 h-5 w-5 text-[#6E1226] dark:text-[#DFB76C]" />
               <span className="block text-xs text-[#5A252E] dark:text-zinc-400">عیار</span>
               <strong className="mt-1 block text-xs text-[#1E050A] dark:text-white sm:text-sm font-mono">{karat}</strong>
             </div>
             <div className="rounded-xl bg-white/90 dark:bg-[#160408] border border-[#DFB76C]/25 dark:border-[#DFB76C]/20 p-3 sm:rounded-2xl sm:p-4 shadow-2xs">
-              <BadgeCheck className="mb-2 h-5 w-5 text-[#8B142D] dark:text-[#DFB76C]" />
+              <BadgeCheck className="mb-2 h-5 w-5 text-[#6E1226] dark:text-[#DFB76C]" />
               <span className="block text-xs text-[#5A252E] dark:text-zinc-400">اصالت</span>
               <strong className="mt-1 block text-xs text-[#1E050A] dark:text-white sm:text-sm">تضمین‌شده</strong>
             </div>
@@ -963,12 +991,59 @@ export default function ProductDetailView({
                 type="button"
                 className="inline-flex min-w-[220px] items-center justify-center gap-2 rounded-2xl border border-[#DFB76C]/50 bg-white dark:bg-[#1C080E] dark:border-[#DFB76C]/30 px-5 py-3 text-sm font-extrabold text-[#1E050A] dark:text-[#DFB76C] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#DFB76C]/10 sm:min-w-[240px] sm:rounded-3xl sm:px-7 sm:py-4 sm:text-base cursor-pointer"
               >
-                <CircleDollarSign className="h-5 w-5 sm:h-6 sm:w-6 text-[#8B142D] dark:text-[#DFB76C]" />
+                <CircleDollarSign className="h-5 w-5 sm:h-6 sm:w-6 text-[#6E1226] dark:text-[#DFB76C]" />
                 نحوه محاسبه قیمت
               </button>
               <PriceTooltip isSilver={isSilver} isFixedPrice={Boolean(selectedPriceInfo?.isFixedPrice)} />
             </div>
           </div>
+
+          {/* انتخاب سایز / طول محصول */}
+          {sizeConfig && (
+            <div className="mb-5 rounded-2xl border border-[#DFB76C]/30 bg-[#FAF8F5] dark:bg-[#150408] dark:border-white/10 p-3.5">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-black text-[#3B0B14] dark:text-zinc-100">
+                  {sizeConfig.label}:
+                </span>
+                <span className="text-xs font-bold text-[#6E1226] dark:text-[#DFB76C]">
+                  {selectedSize || sizeConfig.defaultVal}
+                </span>
+              </div>
+              {sizeConfig.options.length > 8 ? (
+                <select
+                  value={selectedSize || sizeConfig.defaultVal}
+                  onChange={(e) => setSelectedSize(e.target.value)}
+                  className="w-full rounded-xl border border-[#3B0B14]/15 dark:border-white/15 bg-white dark:bg-[#1C080E] px-3 py-2 text-xs font-bold text-[#3B0B14] dark:text-white outline-none focus:border-[#6E1226]"
+                >
+                  {sizeConfig.options.map((opt) => (
+                    <option key={opt} value={opt}>
+                      سایز {opt}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {sizeConfig.options.map((opt) => {
+                    const active = (selectedSize || sizeConfig.defaultVal) === opt;
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => setSelectedSize(opt)}
+                        className={`rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                          active
+                            ? "bg-[#3B0B14] text-white dark:bg-[#DFB76C] dark:text-[#140508]"
+                            : "bg-white dark:bg-[#1C080E] text-[#3B0B14] dark:text-zinc-200 border border-[#3B0B14]/15 dark:border-white/15 hover:border-[#6E1226]"
+                        }`}
+                      >
+                        {opt}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* ردیف دکمه‌های تجاری: افزودن به سبد خرید مسلط و مشاوره واتساپ */}
           <div id="main-buy-actions" className="mb-5 grid gap-3 sm:mb-6 sm:grid-cols-[1.6fr_1fr]">
@@ -1004,166 +1079,112 @@ export default function ProductDetailView({
             </div>
           </div>
 
-          {/* باکس اقساط: برای نقره منحصراً طرح ۳ قسطه نقره و برای طلا طرح اقساط طلایی */}
-          <div
-            className={`rounded-[22px] border bg-white dark:bg-[#1C080E] p-5 text-[#3B0B14] dark:text-zinc-100 shadow-xs sm:rounded-[26px] sm:p-6 transition-colors ${
-              isSilver
-                ? "border-slate-300/70 dark:border-slate-600/40"
-                : "border-[#3B0B14]/20 dark:border-white/10"
-            }`}
-          >
-            <div className="flex flex-col gap-4">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <div
-                  className={`flex items-center gap-2 text-base font-black ${
-                    isSilver
-                      ? "text-slate-800 dark:text-slate-100"
-                      : "text-[#8B142D] dark:text-[#DFB76C]"
-                  }`}
-                >
-                  <Sparkles
-                    className={`h-5 w-5 ${
-                      isSilver
-                        ? "text-slate-600 dark:text-slate-300"
-                        : "text-[#8B142D] dark:text-[#DFB76C]"
-                    }`}
-                  />
-                  <span>
-                    {isSilver
-                      ? "طرح خرید ۳ قسطه اختصاصی محصولات نقره"
-                      : "طرح اقساط طلایی پرنا زر (۳ قسط با قیمت روز طلا)"}
-                  </span>
-                </div>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400">
-                  {isSilver ? "ویژه نقره • فقط ۳ قسط بدون سود" : "بدون سود و بدون چک"}
-                </span>
-              </div>
-
-              <div>
-                <p className="text-xs leading-6 text-[#6E3A44] dark:text-zinc-300">
-                  {isSilver ? (
-                    <>
-                      محصولات نقره در پرنا زر منحصراً در قالب{" "}
-                      <strong className="text-slate-900 dark:text-white">۳ قسط مساوی ماهانه</strong>{" "}
-                      (مجزا از طرح‌های اقساط طلا) عرضه می‌شوند. <strong className="text-[#8B142D] dark:text-[#DFB76C]">قسط اول</strong> هنگام ثبت سفارش پرداخت شده و <strong className="text-[#3B0B14] dark:text-white">اقساط دوم و سوم</strong> بر اساس نرخ روز نقره تسویه می‌گردند.
-                    </>
-                  ) : (
-                    <>
-                      در این طرح، وزن خالص طلا به ۳ سهم مساوی تقسیم می‌شود. <strong className="text-[#8B142D] dark:text-[#DFB76C]">قسط اول</strong> همین الان با نرخ زنده بازار پرداخت شده و سفارش ثبت می‌شود. <strong className="text-[#3B0B14] dark:text-white">اقساط دوم و سوم</strong> در موعد سررسید بر اساس <strong>نرخ روز طلا</strong> تسویه می‌گردند.
-                    </>
-                  )}
-                </p>
-
-                {installmentWeight !== null && installmentPrice !== null && (
-                  <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <div
-                      className={`rounded-2xl bg-[#FDF8F9] dark:bg-[#140508] p-3 text-right border-2 shadow-xs ${
-                        isSilver
-                          ? "border-slate-700 dark:border-slate-300"
-                          : "border-[#8B142D] dark:border-[#DFB76C]"
-                      }`}
-                    >
-                      <span
-                        className={`block text-[10px] font-extrabold ${
-                          isSilver
-                            ? "text-slate-700 dark:text-slate-200"
-                            : "text-[#8B142D] dark:text-[#DFB76C]"
-                        }`}
-                      >
-                        ۱. قسط اول (همین الان):
-                      </span>
-                      <strong className="block text-xs font-black text-[#3B0B14] dark:text-white mt-1">
-                        {formatProductPrice(installmentPrice)}
-                      </strong>
-                      <span className="block text-[10px] text-[#6E3A44] dark:text-zinc-400 mt-0.5">
-                        {isSilver
-                          ? `سهم نقره: ${installmentWeight.toFixed(2)} گرم (۱ از ۳ قسط)`
-                          : `وزن سهمی: ${installmentWeight.toFixed(2)} گرم (به نرخ امروز)`}
-                      </span>
-                    </div>
-
-                    <div className="rounded-2xl bg-[#FDF8F9] dark:bg-[#140508] p-3 text-right border border-[#3B0B14]/15 dark:border-white/10">
-                      <span className="block text-[10px] font-bold text-[#6E3A44] dark:text-zinc-400">۲. قسط دوم (ماه آینده):</span>
-                      <strong className="block text-xs font-black text-[#3B0B14] dark:text-white mt-1">
-                        {isSilver ? "محاسبه با نرخ روز نقره ۹۲۵" : "محاسبه با نرخ روز طلا"}
-                      </strong>
-                      <span className="block text-[10px] text-[#6E3A44] dark:text-zinc-400 mt-0.5">
-                        وزن سهمی: {installmentWeight.toFixed(2)} گرم
-                      </span>
-                    </div>
-
-                    <div className="rounded-2xl bg-[#FDF8F9] dark:bg-[#140508] p-3 text-right border border-[#3B0B14]/15 dark:border-white/10">
-                      <span className="block text-[10px] font-bold text-[#6E3A44] dark:text-zinc-400">۳. قسط سوم (ماه بعد):</span>
-                      <strong className="block text-xs font-black text-[#3B0B14] dark:text-white mt-1">
-                        {isSilver ? "محاسبه با نرخ روز نقره ۹۲۵" : "محاسبه با نرخ روز طلا"}
-                      </strong>
-                      <span className="block text-[10px] text-[#6E3A44] dark:text-zinc-400 mt-0.5">
-                        وزن سهمی: {installmentWeight.toFixed(2)} گرم (تسویه و تحویل)
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {installmentPrice !== null && (
-                <div className="space-y-2 pt-2 border-t border-[#3B0B14]/15 dark:border-white/10">
-                  {isSelectedOutOfStock ? (
-                    <button
-                      type="button"
-                      disabled
-                      className="w-full h-[50px] rounded-2xl bg-gray-200 dark:bg-zinc-800 text-gray-500 text-xs font-bold cursor-not-allowed flex items-center justify-center"
-                    >
-                      خرید اقساطی به دلیل ناموجودی این وزن امکان‌پذیر نیست
-                    </button>
-                  ) : !isLoggedIn ? (
-                    <Link
-                      href={`/login?redirect=/products/${product.id}`}
-                      className="w-full h-[50px] rounded-2xl bg-[#8B142D] hover:bg-[#6e1e31] text-white text-xs font-black flex items-center justify-center gap-2 shadow-md transition-colors"
-                    >
-                      <Lock size={15} />
-                      <span>
-                        {isSilver
-                          ? `ورود به حساب و خرید قسط اول نقره (${formatProductPrice(installmentPrice)})`
-                          : `ورود به حساب کاربری و خرید قسط اول (${formatProductPrice(installmentPrice)})`}
-                      </span>
-                    </Link>
-                  ) : (
-                    <div className="w-full [&_button]:!w-full [&_button]:!h-[50px] [&_button]:!bg-[#3B0B14] dark:[&_button]:!bg-[#DFB76C] dark:[&_button]:hover:!bg-[#E6CA7A] dark:[&_button]:!text-[#140508] [&_button]:hover:!bg-[#8B142D] [&_button]:!text-white [&_button]:!rounded-2xl [&_button]:!border-none [&_button]:!shadow-xs [&_button_*]:!text-inherit">
-                      <AddToCartButton
-                        product={installmentProduct}
-                        price={installmentPrice}
-                        selectedVariant={selectedVariantForCart}
-                        className="w-full !h-[50px] !bg-[#3B0B14] hover:!bg-[#8B142D] dark:!bg-[#DFB76C] dark:hover:!bg-[#E6CA7A] !text-white dark:!text-[#140508] !rounded-2xl !border-none !text-xs !font-black cursor-pointer shadow-xs"
-                      />
-                    </div>
-                  )}
-                  <p className="text-[11px] text-center text-[#6E3A44] dark:text-zinc-400">
-                    {isSilver ? (
-                      <>
-                        با ثبت سفارش، <span className="font-bold text-[#3B0B14] dark:text-white">قسط اول بر اساس قیمت نقره</span> پرداخت شده و سفارش شما در ۳ قسط ثبت می‌شود.
-                      </>
-                    ) : (
-                      <>
-                        با ثبت سفارش، مبلغ <span className="font-bold text-[#3B0B14] dark:text-white">قسط اول به نرخ روز طلا</span> پرداخت شده و سفارش شما قطعی می‌شود.
-                      </>
-                    )}
-                  </p>
-                </div>
-              )}
+          {/* نوار اعتماد و شفافیت */}
+          <div className="mb-4 grid grid-cols-3 gap-2 rounded-2xl border border-[#DFB76C]/30 bg-[#FAF8F5] dark:bg-[#150408] dark:border-white/10 p-3 text-center">
+            <div className="flex flex-col items-center gap-1">
+              <Truck size={16} className="text-[#6E1226] dark:text-[#DFB76C]" />
+              <span className="text-[11px] font-bold text-[#3B0B14] dark:text-zinc-200">ارسال بیمه‌شده</span>
+            </div>
+            <div className="flex flex-col items-center gap-1 border-x border-[#DFB76C]/25 dark:border-white/10 px-1">
+              <ShieldCheck size={16} className="text-[#6E1226] dark:text-[#DFB76C]" />
+              <span className="text-[11px] font-bold text-[#3B0B14] dark:text-zinc-200">
+                {isSilver ? "عیار استاندارد ۹۲۵" : "کد استاندارد ۷۵۰"}
+              </span>
+            </div>
+            <div className="flex flex-col items-center gap-1">
+              <Sparkles size={16} className="text-[#6E1226] dark:text-[#DFB76C]" />
+              <span className="text-[11px] font-bold text-[#3B0B14] dark:text-zinc-200">فاکتور رسمی معتبر</span>
             </div>
           </div>
+
+          {/* آکاردئون جزئیات محاسبه قیمت */}
+          <details className="group rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 bg-white/80 dark:bg-[#1C080E] p-3.5 text-xs" open>
+            <summary className="flex cursor-pointer items-center justify-between font-bold text-[#3B0B14] dark:text-zinc-100 list-none">
+              <span>جدول شفافیت قیمت (اجرت، سود و مالیات)</span>
+              <span className="text-[#6E1226] dark:text-[#DFB76C] transition-transform group-open:rotate-180">▾</span>
+            </summary>
+            <div className="mt-3 space-y-2 border-t border-[#3B0B14]/10 dark:border-white/10 pt-3 text-[11px] text-[#6E3A44] dark:text-zinc-300">
+              {selectedPriceInfo && !selectedPriceInfo.isFixedPrice ? (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span>قیمت خام ({selectedWeight} گرم × نرخ روز)</span>
+                    <span className="font-mono font-bold text-[#3B0B14] dark:text-white">
+                      {new Intl.NumberFormat("fa-IR").format(Math.round(selectedPriceInfo.raw || 0))} ت
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span>اجرت ساخت ({product.wage_percent ?? 0}٪)</span>
+                    <span className="font-mono font-bold text-[#3B0B14] dark:text-white">
+                      {new Intl.NumberFormat("fa-IR").format(Math.round(selectedPriceInfo.wage || 0))} ت
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span>سود قانونی ({product.profit_percent ?? 7}٪)</span>
+                    <span className="font-mono font-bold text-[#3B0B14] dark:text-white">
+                      {new Intl.NumberFormat("fa-IR").format(Math.round(selectedPriceInfo.profit || 0))} ت
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span>مالیات ارزش افزوده ({product.tax_percent ?? 9}٪)</span>
+                    <span className="font-mono font-bold text-[#3B0B14] dark:text-white">
+                      {new Intl.NumberFormat("fa-IR").format(Math.round(selectedPriceInfo.tax || 0))} ت
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-[#3B0B14]/10 dark:border-white/10 pt-1.5 font-black text-[#6E1226] dark:text-[#DFB76C]">
+                    <span>جمع کل نهایی</span>
+                    <span className="font-mono">
+                      {selectedPrice ? `${new Intl.NumberFormat("fa-IR").format(selectedPrice)} ت` : "—"}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <p>قیمت نهایی بر اساس نرخ لحظه‌ای و فرمول رسمی صنف محاسبه می‌شود.</p>
+              )}
+            </div>
+          </details>
+
         </div>
       </section>
+
+      {/* نوار چسبان خرید در موبایل */}
+      <div className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-[#140508]/95 text-white backdrop-blur-md px-3 py-1.5 shadow-[0_-4px_14px_rgba(0,0,0,0.2)]">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-col leading-tight">
+            <span className="text-[9px] text-zinc-400">قیمت نهایی</span>
+            <span className="text-xs font-black text-[#DFB76C] font-mono">
+              {selectedPrice && selectedPrice > 0 ? `${new Intl.NumberFormat("fa-IR").format(selectedPrice)} ت` : "تماس بگیرید"}
+            </span>
+          </div>
+          <div className="flex-1 max-w-[145px]">
+            {isSelectedOutOfStock ? (
+              <button
+                type="button"
+                disabled
+                className="w-full h-[32px] rounded-lg bg-zinc-800 text-zinc-400 text-[10px] font-bold cursor-not-allowed"
+              >
+                ناموجود
+              </button>
+            ) : (
+              <AddToCartButton
+                product={selectedProduct}
+                price={selectedPrice}
+                selectedVariant={selectedVariantForCart}
+                className="w-full !h-[32px] !py-0 !px-2.5 !text-[10px] flex items-center justify-center rounded-lg"
+              />
+            )}
+          </div>
+        </div>
+      </div>
 
       <section className="mt-14 rounded-3xl border border-[#DFB76C]/30 bg-white/95 dark:bg-[#1C080E] p-6 sm:p-8 shadow-[0_4px_24px_rgba(59,11,20,0.03)] dark:border-white/10 space-y-6 transition-colors">
         <div className="flex items-center justify-between flex-wrap gap-4 border-b border-[#3B0B14]/10 dark:border-white/10 pb-4">
           <div>
-            <span className="text-xs font-bold text-[#8B142D] dark:text-[#DFB76C] block mb-1">کلکسیون اختصاصی</span>
+            <span className="text-xs font-bold text-[#6E1226] dark:text-[#DFB76C] block mb-1">کلکسیون اختصاصی</span>
             <h2 className="text-xl sm:text-2xl font-black text-[#3B0B14] dark:text-zinc-100 font-heading">بهترین انتخاب از گالری طلا پرنا زر</h2>
           </div>
           <Link
             href="/products"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3B0B14] dark:text-[#DFB76C] hover:text-[#8B142D] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3B0B14] dark:text-[#DFB76C] hover:text-[#6E1226] transition cursor-pointer"
           >
             <span>مشاهده همه آثار</span>
             <ArrowRight size={16} />
@@ -1172,12 +1193,12 @@ export default function ProductDetailView({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="p-4 rounded-2xl bg-[#FAF8F5] dark:bg-[#150408] border border-[#DFB76C]/20 dark:border-white/10 space-y-2">
-            <Sparkles className="text-[#8B142D] dark:text-[#DFB76C]" size={22} />
+            <Sparkles className="text-[#6E1226] dark:text-[#DFB76C]" size={22} />
             <h3 className="font-bold text-sm text-[#3B0B14] dark:text-zinc-100">طراحی اصیل و فاخر</h3>
             <p className="text-xs text-[#6E3A44] dark:text-zinc-400 leading-relaxed">تلفیق هنر اصیل زرگری با ظرافت مدرن برای دوست‌داران طلای ناب.</p>
           </div>
           <div className="p-4 rounded-2xl bg-[#FAF8F5] dark:bg-[#150408] border border-[#DFB76C]/20 dark:border-white/10 space-y-2">
-            <ShieldCheck className="text-[#8B142D] dark:text-[#DFB76C]" size={22} />
+            <ShieldCheck className="text-[#6E1226] dark:text-[#DFB76C]" size={22} />
             <h3 className="font-bold text-sm text-[#3B0B14] dark:text-zinc-100">
               {isSilver ? "عیار ۹۲۵ استرلینگ" : "عیار ۱۸ استاندارد"}
             </h3>
@@ -1188,18 +1209,16 @@ export default function ProductDetailView({
             </p>
           </div>
           <div className="p-4 rounded-2xl bg-[#FAF8F5] dark:bg-[#150408] border border-[#DFB76C]/20 dark:border-white/10 space-y-2">
-            <HeartHandshake className="text-[#8B142D] dark:text-[#DFB76C]" size={22} />
+            <HeartHandshake className="text-[#6E1226] dark:text-[#DFB76C]" size={22} />
             <h3 className="font-bold text-sm text-[#3B0B14] dark:text-zinc-100">
-              {isSilver ? "خرید ۳ قسطه نقره" : "خرید اقساطی بدون چک"}
+              ضمانت اصالت و فاکتور رسمی
             </h3>
             <p className="text-xs text-[#6E3A44] dark:text-zinc-400 leading-relaxed">
-              {isSilver
-                ? "طرح اختصاصی ۳ قسطه محصولات نقره با محاسبه شفاف بر اساس نرخ نقره."
-                : "طرح ویژه سه مرحله‌ای با محاسبه منصفانه مبتنی بر نرخ روز."}
+              ارسال همراه با فاکتور رسمی معتبر و تضمین کامل عیار و وزن دقیق محصول.
             </p>
           </div>
           <div className="p-4 rounded-2xl bg-[#FAF8F5] dark:bg-[#150408] border border-[#DFB76C]/20 dark:border-white/10 space-y-2">
-            <Truck className="text-[#8B142D] dark:text-[#DFB76C]" size={22} />
+            <Truck className="text-[#6E1226] dark:text-[#DFB76C]" size={22} />
             <h3 className="font-bold text-sm text-[#3B0B14] dark:text-zinc-100">بسته‌بندی هدیه لوکس</h3>
             <p className="text-xs text-[#6E3A44] dark:text-zinc-400 leading-relaxed">ارسال امن با بسته‌بندی ویژه و مناسب هدیه دادن به عزیزانتان.</p>
           </div>
@@ -1245,7 +1264,7 @@ export default function ProductDetailView({
             {/* لیست دیدگاه‌ها یا پیام خالی بودن */}
             {reviews.length === 0 ? (
               <div className="py-8 text-center space-y-3 rounded-2xl bg-[#FAF8F5] dark:bg-[#150408] border border-[#DFB76C]/20 dark:border-white/10">
-                <div className="w-12 h-12 rounded-full bg-white dark:bg-[#1C080E] border border-[#DFB76C]/30 flex items-center justify-center mx-auto text-[#8B142D] dark:text-[#DFB76C]">
+                <div className="w-12 h-12 rounded-full bg-white dark:bg-[#1C080E] border border-[#DFB76C]/30 flex items-center justify-center mx-auto text-[#6E1226] dark:text-[#DFB76C]">
                   <Star size={20} />
                 </div>
                 <h3 className="text-base font-black text-[#3B0B14] dark:text-zinc-100">
@@ -1305,7 +1324,7 @@ export default function ProductDetailView({
                   ثبت دیدگاه شما درباره این اثر
                 </h4>
                 {authLoaded && !isLoggedIn && (
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#8B142D] dark:text-[#DFB76C]">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#6E1226] dark:text-[#DFB76C]">
                     <Lock size={13} />
                     فقط برای کاربران واردشده به حساب
                   </span>
@@ -1350,7 +1369,7 @@ export default function ProductDetailView({
                       ? "نظر یا تجربه خود را درباره کیفیت، طراحی و جزئیات این اثر بنویسید..."
                       : "برای ثبت دیدگاه ابتدا باید وارد حساب کاربری خود شوید..."
                   }
-                  className="w-full rounded-2xl border border-[#3B0B14]/15 dark:border-white/15 bg-white dark:bg-[#1C080E] p-3.5 text-xs text-[#3B0B14] dark:text-white outline-none focus:border-[#8B142D] dark:focus:border-[#DFB76C] disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full rounded-2xl border border-[#3B0B14]/15 dark:border-white/15 bg-white dark:bg-[#1C080E] p-3.5 text-xs text-[#3B0B14] dark:text-white outline-none focus:border-[#6E1226] dark:focus:border-[#DFB76C] disabled:opacity-60 disabled:cursor-not-allowed"
                 />
               </div>
 
@@ -1365,7 +1384,7 @@ export default function ProductDetailView({
                   <button
                     type="submit"
                     disabled={submittingReview}
-                    className="inline-flex items-center gap-2 rounded-2xl bg-[#3B0B14] hover:bg-[#8B142D] dark:bg-[#DFB76C] dark:hover:bg-[#E6CA7A] text-white dark:text-[#140508] px-6 py-3 text-xs font-black shadow-xs transition cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-2xl bg-[#3B0B14] hover:bg-[#6E1226] dark:bg-[#DFB76C] dark:hover:bg-[#E6CA7A] text-white dark:text-[#140508] px-6 py-3 text-xs font-black shadow-xs transition cursor-pointer disabled:opacity-50"
                   >
                     {submittingReview ? (
                       <>
@@ -1385,7 +1404,7 @@ export default function ProductDetailView({
                     onClick={() =>
                       router.push(`/login?redirect=${encodeURIComponent(`/products/${product.id}`)}`)
                     }
-                    className="inline-flex items-center gap-2 rounded-2xl bg-[#8B142D] hover:bg-[#6e1e31] text-white px-6 py-3 text-xs font-black shadow-sm transition cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-2xl bg-[#6E1226] hover:bg-[#6e1e31] text-white px-6 py-3 text-xs font-black shadow-sm transition cursor-pointer"
                   >
                     <Lock size={14} />
                     ورود به حساب و ثبت دیدگاه
@@ -1408,7 +1427,7 @@ export default function ProductDetailView({
           >
             <div className="flex items-center justify-between border-b border-gray-100 dark:border-white/10 pb-3">
               <h3 className="text-base font-black text-[#1E050A] dark:text-white flex items-center gap-2">
-                <Ruler size={18} className="text-[#8B142D] dark:text-[#DFB76C]" />
+                <Ruler size={18} className="text-[#6E1226] dark:text-[#DFB76C]" />
                 <span>راهنمای انتخاب سایز انگشتر</span>
               </h3>
               <button
@@ -1421,7 +1440,7 @@ export default function ProductDetailView({
 
             <div className="text-xs text-[#5A252E] dark:text-zinc-300 space-y-3 leading-relaxed">
               <p>برای تعیین سایز انگشتر در خانه می‌توانید از روش زیر استفاده کنید:</p>
-              <div className="bg-[#FDF8F9] dark:bg-[#140508] p-3 rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 space-y-1">
+              <div className="bg-[#FAF5EE] dark:bg-[#140508] p-3 rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 space-y-1">
                 <strong className="text-[#1E050A] dark:text-[#DFB76C] block">روش اندازه‌گیری محیط انگشت:</strong>
                 <p>۱. یک تکه نخ یا نوار کاغذی را دور انگشت مورد نظر بپیچید.</p>
                 <p>۲. محل تلاقی دو سر نخ را با خودکار علامت بزنید.</p>
@@ -1431,7 +1450,7 @@ export default function ProductDetailView({
 
             <button
               onClick={() => setIsSizeGuideOpen(false)}
-              className="w-full py-2.5 rounded-xl bg-[#8B142D] dark:bg-[#DFB76C] text-white dark:text-[#140508] text-xs font-bold hover:bg-[#6e1e31] dark:hover:bg-[#E6CA7A] transition cursor-pointer"
+              className="w-full py-2.5 rounded-xl bg-[#6E1226] dark:bg-[#DFB76C] text-white dark:text-[#140508] text-xs font-bold hover:bg-[#6e1e31] dark:hover:bg-[#E6CA7A] transition cursor-pointer"
             >
               متوجه شدم
             </button>
@@ -1525,7 +1544,7 @@ export default function ProductDetailView({
               </button>
             </div>
 
-            <div className="relative flex flex-1 items-center justify-center p-4 bg-[#FDF8F9] overflow-hidden select-none">
+            <div className="relative flex flex-1 items-center justify-center p-4 bg-[#FAF5EE] overflow-hidden select-none">
               <img src={selectedImage} alt={title} className="max-h-full max-w-full object-contain rounded-2xl pointer-events-none" />
 
               {images.length > 1 && (
@@ -1533,7 +1552,7 @@ export default function ProductDetailView({
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); showPreviousImage(); }}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#3B0B14]/80 text-white flex items-center justify-center shadow-lg hover:bg-[#8B142D] transition cursor-pointer z-20"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#3B0B14]/80 text-white flex items-center justify-center shadow-lg hover:bg-[#6E1226] transition cursor-pointer z-20"
                     aria-label="تصویر قبلی"
                   >
                     <ChevronRight size={24} />
@@ -1542,7 +1561,7 @@ export default function ProductDetailView({
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); showNextImage(); }}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#3B0B14]/80 text-white flex items-center justify-center shadow-lg hover:bg-[#8B142D] transition cursor-pointer z-20"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-[#3B0B14]/80 text-white flex items-center justify-center shadow-lg hover:bg-[#6E1226] transition cursor-pointer z-20"
                     aria-label="تصویر بعدی"
                   >
                     <ChevronLeft size={24} />

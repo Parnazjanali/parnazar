@@ -9,8 +9,8 @@ export default async function HomePage() {
   let goldRate = 25658600;
 
   try {
-    const [records, rate] = await Promise.all([
-      pb.collection("products").getFullList({
+    const [recordsPage, rate] = await Promise.all([
+      pb.collection("products").getList(1, 24, {
         sort: "-created",
         expand: "category",
         filter: "isactive != false",
@@ -19,7 +19,7 @@ export default async function HomePage() {
       getGoldGramPrice(),
     ]);
 
-    products = JSON.parse(JSON.stringify(records));
+    products = JSON.parse(JSON.stringify(recordsPage.items));
     goldRate = rate;
   } catch (error) {
     console.error("Error fetching homepage data from PocketBase:", error);

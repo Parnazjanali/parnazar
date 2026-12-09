@@ -128,6 +128,24 @@ export default function CareersPage() {
       return;
     }
 
+    const cleanPhone = form.phone.trim().replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[\s\-]/g, "");
+    if (!/^(\+98|0)?9\d{9}$/.test(cleanPhone)) {
+      toast.error("شماره همراه معتبر ۱۱ رقمی وارد فرمایید.");
+      return;
+    }
+
+    if (resumeFile) {
+      if (resumeFile.size > 10 * 1024 * 1024) {
+        toast.error("حجم فایل رزومه نباید بیشتر از ۱۰ مگابایت باشد.");
+        return;
+      }
+      const allowedExts = /\.(pdf|doc|docx|jpg|jpeg|png|webp)$/i;
+      if (!allowedExts.test(resumeFile.name)) {
+        toast.error("فرمت فایل رزومه باید PDF، Word یا تصویر باشد.");
+        return;
+      }
+    }
+
     try {
       setSubmitting(true);
       const formData = new FormData();

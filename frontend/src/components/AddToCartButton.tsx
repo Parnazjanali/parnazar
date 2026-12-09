@@ -184,7 +184,10 @@ export default function AddToCartButton({
       collectionName: product.collectionName ?? null,
       image: typeof product.image === "string" && product.image.trim() !== "" ? product.image : null,
       images: product.images ?? null,
-      sku: "",
+      sku:
+        (typeof selectedVariant?.sku === "string" && selectedVariant.sku.trim()) ||
+        (typeof product.sku === "string" && product.sku.trim()) ||
+        "",
       stock: null,
       variants: [],
     };
@@ -227,9 +230,9 @@ export default function AddToCartButton({
           "disabled:cursor-default",
           isAdded
             ? [
-                "scale-[1.01] sm:scale-[1.02] border-[#DFB76C] bg-[#8B142D]",
-                "text-white shadow-md shadow-[#8B142D]/35",
-                "focus:ring-[#8B142D]/25",
+                "scale-[1.01] sm:scale-[1.02] border-[#DFB76C] bg-[#6E1226]",
+                "text-white shadow-md shadow-[#6E1226]/35",
+                "focus:ring-[#6E1226]/25",
               ].join(" ")
             : [
                 "border-[#DFB76C] bg-gradient-to-r from-[#DFB76C] via-[#F2CD86] to-[#DFB76C] text-[#1E050A]",

@@ -90,11 +90,13 @@ interface GoldRateItem {
 
 interface ProductRecord {
   id: string;
-  name: string;
+  name?: string;
+  title?: string;
   category?: string;
   weight?: number;
   price?: number;
   wage?: number;
+  wage_percent?: number;
   stock?: number;
   image?: string;
   collectionId?: string;
@@ -123,7 +125,8 @@ interface OrderRecord {
   paymentStatus?: string;
   receipt_status?: string;
   tracking_code?: string;
-  items?: Array<{ weight?: number; quantity?: number }> | string;
+  paymentRefId?: string;
+  items?: Array<{ weight?: number; quantity?: number; productTitle?: string }> | string;
   expand?: {
     user?: {
       id?: string;
@@ -399,10 +402,11 @@ const getOrderWeight = (order: OrderRecord): number => {
 
 const isReceiptPending = (order: OrderRecord) => {
   const status = String(order.status || "").trim();
-  const paymentStatus = String(order.payment_status || "").trim();
+  const paymentStatus = String(order.paymentStatus || order.payment_status || "").trim();
   const receiptStatus = String(order.receipt_status || "").trim();
 
   return (
+    status === "pending_receipt" ||
     status === "در انتظار تایید فیش" ||
     status === "در انتظار تأیید فیش" ||
     paymentStatus === "pending_receipt" ||
@@ -609,7 +613,7 @@ export default function DashboardPage() {
       setLoadingOrders(true);
       const records = await pb.collection("orders").getFullList<OrderRecord>({
         sort: "-created",
-        expand: "user,product",
+        expand: "user",
         requestKey: null,
       });
 
@@ -808,13 +812,20 @@ export default function DashboardPage() {
     const mapped = pendingReceiptOrders.map((order) => ({
       id: order.id,
       orderId: order.id,
-      invoiceNumber: order.invoice_number || `#${order.id.slice(0, 7)}`,
+      invoiceNumber: order.orderNumber || order.invoice_number || `#${order.id.slice(0, 7)}`,
       customerName:
-        order.customer_name || order.expand?.user?.name || "مشتری مهمان",
-      phone: order.customer_phone || order.expand?.user?.phone || "—",
-      amount: formatMoney(Number(order.total_price) || 0),
+        order.shippingFullName ||
+        order.customer_name ||
+        order.expand?.user?.name ||
+        "مشتری مهمان",
+      phone:
+        order.shippingPhone ||
+        order.customer_phone ||
+        order.expand?.user?.phone ||
+        "—",
+      amount: formatMoney(Number(order.totalAmount ?? order.total_price) || 0),
       bankName: "ثبت‌شده در سفارش",
-      trackingCode: order.tracking_code || "—",
+      trackingCode: String(order.paymentRefId || order.tracking_code || "—"),
       dateTime: formatDateTime(order.created),
     }));
 
@@ -989,12 +1000,30 @@ export default function DashboardPage() {
     }
   };
 
-  const handleApproveReceipt = (receiptId: string) => {
-    setReceiptsList((prev) => prev.filter((item) => item.id !== receiptId));
+  const handleApproveReceipt = async (receiptId: string) => {
+    try {
+      await pb.collection("orders").update(receiptId, {
+        paymentStatus: "paid",
+        status: "processing",
+      });
+      setReceiptsList((prev) => prev.filter((item) => item.id !== receiptId));
+      await loadOrders();
+    } catch (err) {
+      console.error("Approve receipt error:", err);
+    }
   };
 
-  const handleDeclineReceipt = (receiptId: string) => {
-    setReceiptsList((prev) => prev.filter((item) => item.id !== receiptId));
+  const handleDeclineReceipt = async (receiptId: string) => {
+    try {
+      await pb.collection("orders").update(receiptId, {
+        paymentStatus: "cancelled",
+        status: "cancelled",
+      });
+      setReceiptsList((prev) => prev.filter((item) => item.id !== receiptId));
+      await loadOrders();
+    } catch (err) {
+      console.error("Decline receipt error:", err);
+    }
   };
 
   const getLogIcon = (level?: AuditLog["level"]) => {
@@ -1400,7 +1429,7 @@ export default function DashboardPage() {
 
               return (
                 <Link
-                  key={item.href}
+                  key={`${item.href}-${item.title}`}
                   href={item.href}
                   className="group flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-[#3B0B14]/10 bg-[#FDF8F9] p-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[#8B142D] hover:shadow-xs dark:border-white/10 dark:bg-zinc-900/60 dark:hover:border-[#DFB76C]"
                 >
@@ -1540,7 +1569,7 @@ export default function DashboardPage() {
 
                     <div className="min-w-0">
                       <h4 className="truncate text-xs font-black text-[#3B0B14] dark:text-zinc-100">
-                        {product.name}
+                        {String(product.title || product.name || "محصول")}
                       </h4>
 
                       <div className="mt-1 flex items-center gap-2 text-[10px] text-[#6E3A44] dark:text-zinc-400">
@@ -1555,7 +1584,7 @@ export default function DashboardPage() {
                         <span>
                           اجرت:{" "}
                           <span className="font-mono font-bold">
-                            {product.wage ?? 0}٪
+                            {Number(product.wage_percent ?? product.wage ?? 0)}٪
                           </span>
                         </span>
                       </div>
@@ -1633,24 +1662,34 @@ export default function DashboardPage() {
               orders.map((order) => (
                 <TableRow key={order.id}>
                   <TableCell className="font-mono font-bold text-[#8B142D] dark:text-rose-300">
-                    {order.invoice_number || `#${order.id.slice(0, 7)}`}
+                    {String(order.orderNumber || order.invoice_number || `#${order.id.slice(0, 7)}`)}
                   </TableCell>
 
                   <TableCell>
                     <div className="font-bold text-[#3B0B14] dark:text-zinc-100">
-                      {order.customer_name ||
-                        order.expand?.user?.name ||
-                        "مشتری مهمان"}
+                      {String(
+                        order.shippingFullName ||
+                          order.customer_name ||
+                          order.expand?.user?.name ||
+                          "مشتری مهمان"
+                      )}
                     </div>
                     <div className="font-mono text-[10px] text-[#6E3A44] dark:text-zinc-400">
-                      {order.customer_phone ||
-                        order.expand?.user?.phone ||
-                        "—"}
+                      {String(
+                        order.shippingPhone ||
+                          order.customer_phone ||
+                          order.expand?.user?.phone ||
+                          "—"
+                      )}
                     </div>
                   </TableCell>
 
                   <TableCell className="text-[#3B0B14] dark:text-zinc-200">
-                    {order.title || order.expand?.product?.name || "خرید طلا"}
+                    {String(
+                      order.title ||
+                        (Array.isArray(order.items) && order.items[0]?.productTitle) ||
+                        "خرید طلا"
+                    )}
                   </TableCell>
 
                   <TableCell className="font-mono font-bold text-[#8B142D] dark:text-[#DFB76C]">
@@ -1660,8 +1699,8 @@ export default function DashboardPage() {
                   </TableCell>
 
                   <TableCell className="font-bold text-[#3B0B14] dark:text-zinc-100">
-                    {order.total_price
-                      ? formatMoney(Number(order.total_price))
+                    {Number(order.totalAmount ?? order.total_price ?? 0) > 0
+                      ? formatMoney(Number(order.totalAmount ?? order.total_price))
                       : "۰ تومان"}
                   </TableCell>
 

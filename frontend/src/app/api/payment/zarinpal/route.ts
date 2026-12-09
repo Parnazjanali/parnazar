@@ -79,7 +79,7 @@ export async function POST(request: Request) {
           success: false,
           errors: {
             message:
-              "مهلت ۲۰ دقیقه‌ای پرداخت این سفارش به دلیل نوسان نرخ به پایان رسیده است. لطفاً سفارش را مجدداً با نرخ روز ثبت کنید.",
+              "مهلت ۱۵ دقیقه‌ای پرداخت این سفارش به دلیل نوسان نرخ به پایان رسیده است. لطفاً سفارش را مجدداً با نرخ روز ثبت کنید.",
           },
         },
         { status: 410 }
@@ -107,11 +107,14 @@ export async function POST(request: Request) {
     const siteUrl = getTrustedSiteUrl();
     const callbackUrl = `${siteUrl}/checkout/verify?orderId=${encodeURIComponent(order.id)}`;
 
+    const isInstallmentOrder = orderItems.some((it) => Boolean(it?.isInstallment));
     const zarinpalPayload = {
       merchant_id: zarinpal.merchantId,
       amount: payableAmount,
       callback_url: callbackUrl,
-      description: `خرید طلا از گالری طلا پرنا زر - فاکتور ${order.orderNumber || order.id}`,
+      description: isInstallmentOrder
+        ? `پیش‌پرداخت علی‌الحساب سفارش ساخت (قسط ۱ از ۳) - شماره ${order.orderNumber || order.id} - گالری پرنا زر`
+        : `خرید و تسویه سفارش ${order.orderNumber || order.id} - گالری طلا پرنا زر`,
       metadata: {
         mobile: String(order.shippingPhone || ""),
         email: String(auth.record.email || ""),
@@ -119,25 +122,45 @@ export async function POST(request: Request) {
       },
     };
 
-    const response = await fetch(zarinpal.requestUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify(zarinpalPayload),
-    });
+    let data: { data?: { code?: number; authority?: string }; errors?: { message?: string } } = {};
+    try {
+      const response = await fetch(zarinpal.requestUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(zarinpalPayload),
+        signal: AbortSignal.timeout(12000),
+      });
 
-    const data = await response.json();
+      data = await response.json().catch(() => ({}));
+    } catch (gatewayErr) {
+      console.error("Zarinpal gateway unreachable:", gatewayErr);
+      return NextResponse.json(
+        {
+          success: false,
+          gatewayUnavailable: true,
+          errors: {
+            message:
+              "اتصال به درگاه پرداخت برقرار نشد. سفارش و سبد خرید شما حفظ شده است؛ لطفاً چند دقیقه دیگر مجدداً تلاش کنید.",
+          },
+        },
+        { status: 502 }
+      );
+    }
+
     const authority = data?.data?.authority ? String(data.data.authority) : "";
 
     if (data?.data?.code !== 100 || !authority) {
       return NextResponse.json(
         {
           success: false,
+          gatewayUnavailable: true,
           errors: {
             message:
-              data?.errors?.message || "درگاه زرین‌پال درخواست پرداخت را تایید نکرد.",
+              data?.errors?.message ||
+              "اتصال به درگاه پرداخت زرین‌پال برقرار نشد؛ لطفاً چند دقیقه دیگر مجدداً تلاش کنید.",
           },
           data,
         },

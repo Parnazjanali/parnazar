@@ -44,24 +44,23 @@ async function checkProductHasSalesHistory(
     // نادیده گرفتن در صورت عدم استفاده از جدول order_items
   }
 
-  // ۳. بررسی آرایه JSON اقلام در سفارش‌ها و فاکتورها
+  // ۳. بررسی هم‌زمان آرایه JSON اقلام در سفارش‌ها و فاکتورها
   try {
-    const allOrders = await adminPb.collection("orders").getFullList({
-      fields: "id,items",
-      requestKey: null,
-    });
+    const [allOrders, allInvoices] = await Promise.all([
+      adminPb.collection("orders").getFullList({
+        fields: "id,items",
+        requestKey: null,
+      }),
+      adminPb.collection("invoices").getFullList({
+        fields: "id,items,product",
+        requestKey: null,
+      }),
+    ]);
+
     if (allOrders.some((ord) => itemsReferenceProduct(ord.items, productId))) {
       return true;
     }
-  } catch {
-    return true; // احتیاط: در صورت خطای بررسی مالی اجازه حذف فیزیکی داده نمی‌شود
-  }
 
-  try {
-    const allInvoices = await adminPb.collection("invoices").getFullList({
-      fields: "id,items,product",
-      requestKey: null,
-    });
     if (
       allInvoices.some(
         (inv) =>
@@ -72,7 +71,7 @@ async function checkProductHasSalesHistory(
       return true;
     }
   } catch {
-    return true;
+    return true; // احتیاط: در صورت خطای بررسی مالی اجازه حذف فیزیکی داده نمی‌شود
   }
 
   return false;

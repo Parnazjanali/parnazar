@@ -16,8 +16,8 @@ import {
 
 import { roundPrice } from "@/lib/format";
 import type { ProductItem } from "@/lib/products";
-import { getProductKarat, getProductWeight, getProductCreatedTime } from "@/lib/products";
-import { calcProductPrice, getGoldGramPrice } from "@/lib/product-detail";
+import { getProductKarat, getProductWeight, getProductCreatedTime, isSilverProduct } from "@/lib/products";
+import { calcProductPrice, getMetalGramPrices } from "@/lib/product-detail";
 import ProductCard from "@/components/ProductCard";
 
 export type ExclusiveCollection = {
@@ -47,6 +47,7 @@ export default function CollectionDetailClient({
 }: Props) {
   const [sortBy, setSortBy] = useState<SortOption>("newest");
   const [goldGramPrice, setGoldGramPrice] = useState<number | null>(null);
+  const [silverGramPrice, setSilverGramPrice] = useState<number>(350000);
   const [isLoadingPrices, setIsLoadingPrices] = useState(true);
   const [goldPriceError, setGoldPriceError] = useState(false);
 
@@ -56,10 +57,11 @@ export default function CollectionDetailClient({
       setIsLoadingPrices(true);
       setGoldPriceError(false);
       try {
-        const price = await getGoldGramPrice();
+        const { goldRate, silverRate } = await getMetalGramPrices();
         if (cancelled) return;
-        if (Number.isFinite(price) && price > 0) setGoldGramPrice(price);
+        if (Number.isFinite(goldRate) && goldRate > 0) setGoldGramPrice(goldRate);
         else setGoldPriceError(true);
+        if (Number.isFinite(silverRate) && silverRate > 0) setSilverGramPrice(silverRate);
       } catch (error) {
         if (!cancelled) setGoldPriceError(true);
       } finally {
@@ -75,21 +77,32 @@ export default function CollectionDetailClient({
     if (!goldGramPrice || goldGramPrice <= 0) return nextPrices;
 
     for (const product of initialProducts) {
+      const isSilver = isSilverProduct(product);
       const productKarat = getProductKarat(product);
-      const priceInfo = calcProductPrice({
-        weight: getProductWeight(product),
-        karat: productKarat > 0 ? productKarat : 18,
-        wage_percent: typeof product.wage_percent === "number" ? product.wage_percent : 0,
-        profit_percent: typeof product.profit_percent === "number" ? product.profit_percent : 0,
-        tax_percent: typeof product.tax_percent === "number" ? product.tax_percent : 0,
-      }, goldGramPrice);
+      const fixedPrice =
+        typeof product.fixed_price === "number" && product.fixed_price > 0
+          ? product.fixed_price
+          : null;
+      const priceInfo = calcProductPrice(
+        {
+          weight: getProductWeight(product),
+          karat: productKarat > 0 ? productKarat : isSilver ? 925 : 18,
+          wage_percent: typeof product.wage_percent === "number" ? product.wage_percent : 0,
+          profit_percent: typeof product.profit_percent === "number" ? product.profit_percent : 7,
+          tax_percent: typeof product.tax_percent === "number" ? product.tax_percent : 9,
+          fixed_price: fixedPrice,
+          metal: isSilver ? "silver" : "gold",
+        },
+        goldGramPrice,
+        silverGramPrice
+      );
 
       if (priceInfo && Number.isFinite(priceInfo.total) && priceInfo.total > 0) {
         nextPrices[product.id] = roundPrice(priceInfo.total);
       }
     }
     return nextPrices;
-  }, [initialProducts, goldGramPrice]);
+  }, [initialProducts, goldGramPrice, silverGramPrice]);
 
   const getDisplayProductPrice = (product: ProductItem): number | null => {
     const price = calculatedPrices[product.id];
@@ -117,9 +130,9 @@ export default function CollectionDetailClient({
         
         {/* Breadcrumb Navigation */}
         <nav className="mb-6 flex items-center gap-2 text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
-          <Link href="/" className="hover:text-[#8B142D] transition-colors">خانه</Link>
+          <Link href="/" className="hover:text-[#6E1226] transition-colors">خانه</Link>
           <span>/</span>
-          <Link href="/collections" className="hover:text-[#8B142D] transition-colors">کالکشن‌های اختصاصی</Link>
+          <Link href="/collections" className="hover:text-[#6E1226] transition-colors">کالکشن‌های اختصاصی</Link>
           <span>/</span>
           <span className="text-[#3B0B14] dark:text-white">{collection.title}</span>
         </nav>
@@ -131,7 +144,7 @@ export default function CollectionDetailClient({
             {/* Story & Info Side */}
             <div className="lg:col-span-7 p-8 sm:p-12 lg:p-14 flex flex-col justify-between">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#8B142D]/10 dark:bg-[#DFB76C]/15 px-4 py-1.5 text-xs font-black text-[#8B142D] dark:text-[#DFB76C] mb-4 border border-[#8B142D]/20">
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#6E1226]/10 dark:bg-[#DFB76C]/15 px-4 py-1.5 text-xs font-black text-[#6E1226] dark:text-[#DFB76C] mb-4 border border-[#6E1226]/20">
                   <Sparkles size={14} />
                   <span>شاهکار اختصاصی پرنا زر</span>
                 </div>
@@ -141,7 +154,7 @@ export default function CollectionDetailClient({
                 </h1>
 
                 {collection.subtitle && (
-                  <p className="text-base sm:text-lg font-bold text-[#8B142D] dark:text-[#DFB76C] mb-6">
+                  <p className="text-base sm:text-lg font-bold text-[#6E1226] dark:text-[#DFB76C] mb-6">
                     {collection.subtitle}
                   </p>
                 )}
@@ -160,23 +173,23 @@ export default function CollectionDetailClient({
 
               {/* Highlights in Hero */}
               <div className="mt-8 pt-6 border-t border-[#3B0B14]/10 dark:border-white/10 flex flex-wrap items-center gap-4 text-xs font-bold text-[#3B0B14] dark:text-zinc-200">
-                <span className="flex items-center gap-1.5 bg-[#FDF8F9] dark:bg-[#140508] px-3.5 py-2 rounded-xl border border-[#3B0B14]/5">
-                  <Scale size={15} className="text-[#8B142D] dark:text-[#DFB76C]" />
+                <span className="flex items-center gap-1.5 bg-[#FAF5EE] dark:bg-[#140508] px-3.5 py-2 rounded-xl border border-[#3B0B14]/5">
+                  <Scale size={15} className="text-[#6E1226] dark:text-[#DFB76C]" />
                   <span>طلای ۱۸ عیار (۷۵۰)</span>
                 </span>
-                <span className="flex items-center gap-1.5 bg-[#FDF8F9] dark:bg-[#140508] px-3.5 py-2 rounded-xl border border-[#3B0B14]/5">
-                  <CreditCard size={15} className="text-[#8B142D] dark:text-[#DFB76C]" />
-                  <span>۳ قسط طلایی با قیمت روز</span>
+                <span className="flex items-center gap-1.5 bg-[#FAF5EE] dark:bg-[#140508] px-3.5 py-2 rounded-xl border border-[#3B0B14]/5">
+                  <CreditCard size={15} className="text-[#6E1226] dark:text-[#DFB76C]" />
+                  <span>اجرت شفاف کارگاهی و فاکتور رسمی</span>
                 </span>
-                <span className="flex items-center gap-1.5 bg-[#FDF8F9] dark:bg-[#140508] px-3.5 py-2 rounded-xl border border-[#3B0B14]/5">
-                  <ShieldCheck size={15} className="text-[#8B142D] dark:text-[#DFB76C]" />
+                <span className="flex items-center gap-1.5 bg-[#FAF5EE] dark:bg-[#140508] px-3.5 py-2 rounded-xl border border-[#3B0B14]/5">
+                  <ShieldCheck size={15} className="text-[#6E1226] dark:text-[#DFB76C]" />
                   <span>شناسنامه و ضمانت مادام‌العمر</span>
                 </span>
               </div>
             </div>
 
             {/* Visual Cover Side */}
-            <div className="lg:col-span-5 relative min-h-[300px] lg:min-h-full overflow-hidden bg-[#FDF8F9] dark:bg-[#140508]">
+            <div className="lg:col-span-5 relative min-h-[300px] lg:min-h-full overflow-hidden bg-[#FAF5EE] dark:bg-[#140508]">
               <img
                 src={collection.image || "/banner.webp"}
                 alt={collection.title}
@@ -210,7 +223,7 @@ export default function CollectionDetailClient({
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="py-2 pl-7 pr-3 rounded-xl border border-[#3B0B14]/10 dark:border-white/10 bg-[#FDF8F9] dark:bg-[#140508] text-[#3B0B14] dark:text-zinc-200 text-xs font-bold outline-none focus:border-[#8B142D] cursor-pointer appearance-none"
+                className="py-2 pl-7 pr-3 rounded-xl border border-[#3B0B14]/10 dark:border-white/10 bg-[#FAF5EE] dark:bg-[#140508] text-[#3B0B14] dark:text-zinc-200 text-xs font-bold outline-none focus:border-[#6E1226] cursor-pointer appearance-none"
               >
                 <option value="newest">جدیدترین</option>
                 <option value="price_asc">ارزان‌ترین</option>
@@ -234,7 +247,7 @@ export default function CollectionDetailClient({
             </p>
             <Link
               href="/products"
-              className="inline-block bg-[#3B0B14] dark:bg-[#DFB76C] text-white dark:text-[#140508] rounded-xl px-6 py-2.5 font-bold text-xs shadow-md hover:bg-[#8B142D] transition-colors"
+              className="inline-block bg-[#3B0B14] dark:bg-[#DFB76C] text-white dark:text-[#140508] rounded-xl px-6 py-2.5 font-bold text-xs shadow-md hover:bg-[#6E1226] transition-colors"
             >
               مشاهده تمامی آثار گالری
             </Link>
@@ -268,7 +281,7 @@ export default function CollectionDetailClient({
 
               <Link
                 href="/collections"
-                className="text-xs font-bold text-[#8B142D] dark:text-[#DFB76C] hover:underline flex items-center gap-1"
+                className="text-xs font-bold text-[#6E1226] dark:text-[#DFB76C] hover:underline flex items-center gap-1"
               >
                 <span>مشاهده همه کالکشن‌ها</span>
                 <ChevronLeft size={14} />
@@ -280,9 +293,9 @@ export default function CollectionDetailClient({
                 <Link
                   key={col.id}
                   href={`/collections/${col.slug}`}
-                  className="group relative flex flex-col rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 bg-white dark:bg-[#1C080E] p-4 shadow-xs transition hover:border-[#8B142D]/40 hover:shadow-lg dark:hover:border-[#DFB76C]/40"
+                  className="group relative flex flex-col rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 bg-white dark:bg-[#1C080E] p-4 shadow-xs transition hover:border-[#6E1226]/40 hover:shadow-lg dark:hover:border-[#DFB76C]/40"
                 >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#FDF8F9] dark:bg-[#140508] mb-3">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#FAF5EE] dark:bg-[#140508] mb-3">
                     <img
                       src={col.image || "/header.webp"}
                       alt={col.title}
@@ -293,7 +306,7 @@ export default function CollectionDetailClient({
                     {col.title}
                   </h4>
                   {col.subtitle && (
-                    <p className="text-[11px] font-bold text-[#8B142D] dark:text-[#DFB76C] mt-0.5 line-clamp-1">
+                    <p className="text-[11px] font-bold text-[#6E1226] dark:text-[#DFB76C] mt-0.5 line-clamp-1">
                       {col.subtitle}
                     </p>
                   )}

@@ -10,7 +10,7 @@ const badgeVariants = cva(
         default:
           "border-transparent bg-[#580F1F] text-white hover:bg-[#580F1F]/80 dark:bg-[#DFB76C] dark:text-[#140508]",
         secondary:
-          "border-transparent bg-[#FDF8F9] text-[#3B0B14] hover:bg-[#FDF8F9]/80 dark:bg-zinc-800 dark:text-zinc-100",
+          "border-transparent bg-[#FAF5EE] text-[#3B0B14] hover:bg-[#FAF5EE]/80 dark:bg-zinc-800 dark:text-zinc-100",
         destructive:
           "border-transparent bg-rose-500 text-white hover:bg-rose-600 dark:bg-rose-900/60 dark:text-rose-200",
         outline:
@@ -22,7 +22,7 @@ const badgeVariants = cva(
         gold:
           "border-[#C5A059]/30 bg-[#C5A059]/10 text-[#9E782F] dark:border-[#DFB76C]/30 dark:bg-[#DFB76C]/10 dark:text-[#DFB76C]",
         crimson:
-          "border-[#8B142D]/30 bg-[#8B142D]/10 text-[#8B142D] dark:border-[#8B142D]/40 dark:bg-[#8B142D]/20 dark:text-rose-300",
+          "border-[#6E1226]/30 bg-[#6E1226]/10 text-[#6E1226] dark:border-[#6E1226]/40 dark:bg-[#6E1226]/20 dark:text-rose-300",
       },
     },
     defaultVariants: {

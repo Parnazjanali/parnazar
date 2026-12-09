@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { setGlobalRoundingUnit } from "@/lib/format";
 
 export type CustomFont = {
   id: string;
@@ -127,6 +128,9 @@ export default function DynamicTypography() {
       .then((res) => res.json())
       .then((res) => {
         if (res.success && res.data) {
+          if (typeof res.data.roundingUnit === "number" && res.data.roundingUnit >= 1) {
+            setGlobalRoundingUnit(res.data.roundingUnit);
+          }
           applyTypography({
             fontHeading: res.data.fontHeading || "Doran",
             fontBody: res.data.fontBody || "IRANSans",

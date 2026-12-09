@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { CheckCircle2, XCircle, Loader2, PackageCheck } from "lucide-react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { pb } from "@/lib/pocketbase";
 
-export default function VerifyPaymentPage() {
+function VerifyPaymentContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { clearCart } = useCart();
@@ -76,18 +76,24 @@ export default function VerifyPaymentPage() {
           }
         } else {
           setStatus("failed");
+          setTimeout(() => {
+            router.replace("/account/orders");
+          }, 2200);
         }
       } catch (error) {
         console.error("Verification error:", error);
         setStatus("failed");
+        setTimeout(() => {
+          router.replace("/account/orders");
+        }, 2200);
       }
     }
 
     verifyOrder();
-  }, [orderIdParam, statusParam, authority, zarinpalStatus, router, clearCart]);
+  }, [orderIdParam, installmentNumberParam, statusParam, authority, zarinpalStatus, router, clearCart]);
 
   return (
-    <main dir="rtl" className="min-h-screen flex items-center justify-center bg-[#FDF8F9] px-4 pt-28 pb-16 font-sans text-[#3B0B14]">
+    <main dir="rtl" className="min-h-screen flex items-center justify-center bg-[#FAF5EE] px-4 pt-28 pb-16 font-sans text-[#3B0B14]">
       <div className="w-full max-w-md rounded-3xl border border-[#3B0B14]/15 bg-white p-8 text-center shadow-xs space-y-6">
         <div className="flex justify-center mb-2">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#3B0B14] text-white shadow-md">
@@ -97,7 +103,7 @@ export default function VerifyPaymentPage() {
 
         {status === "loading" && (
           <div className="space-y-4 py-6">
-            <Loader2 size={40} className="animate-spin text-[#8B142D] mx-auto" />
+            <Loader2 size={40} className="animate-spin text-[#6E1226] mx-auto" />
             <h2 className="text-base font-black text-[#3B0B14]">در حال بررسی وضعیت پرداخت...</h2>
             <p className="text-xs text-[#6E3A44]">لطفاً تا تایید نهایی تراکنش از شبکه بانکی صبور باشید.</p>
           </div>
@@ -113,7 +119,7 @@ export default function VerifyPaymentPage() {
             <div className="pt-2">
               <Link
                 href="/account/orders"
-                className="w-full rounded-2xl bg-[#3B0B14] py-3.5 text-xs font-black text-white transition hover:bg-[#8B142D] shadow-sm inline-block text-center"
+                className="w-full rounded-2xl bg-[#3B0B14] py-3.5 text-xs font-black text-white transition hover:bg-[#6E1226] shadow-sm inline-block text-center"
               >
                 ورود به سفارش‌های من
               </Link>
@@ -130,14 +136,18 @@ export default function VerifyPaymentPage() {
             </p>
             <div className="pt-4 flex flex-col gap-3">
               <Link
-                href="/checkout/payment"
-                className="w-full rounded-2xl bg-[#3B0B14] py-3.5 text-xs font-black text-white transition hover:bg-[#8B142D] shadow-sm inline-block text-center"
+                href={
+                  installmentNumberParam && orderIdParam
+                    ? `/account/orders/${orderIdParam}/installments`
+                    : "/checkout/payment"
+                }
+                className="w-full rounded-2xl bg-[#3B0B14] py-3.5 text-xs font-black text-white transition hover:bg-[#6E1226] shadow-sm inline-block text-center"
               >
                 تلاش مجدد پرداخت
               </Link>
               <Link
                 href="/account/orders"
-                className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] py-3.5 text-xs font-bold text-[#3B0B14] transition hover:bg-[#3B0B14]/5 inline-block text-center"
+                className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] py-3.5 text-xs font-bold text-[#3B0B14] transition hover:bg-[#3B0B14]/5 inline-block text-center"
               >
                 مشاهده سفارش‌ها
               </Link>
@@ -146,5 +156,19 @@ export default function VerifyPaymentPage() {
         )}
       </div>
     </main>
+  );
+}
+
+export default function VerifyPaymentPage() {
+  return (
+    <Suspense
+      fallback={
+        <main dir="rtl" className="min-h-screen flex items-center justify-center bg-[#FAF5EE] px-4 pt-28 pb-16">
+          <Loader2 size={36} className="animate-spin text-[#6E1226]" />
+        </main>
+      }
+    >
+      <VerifyPaymentContent />
+    </Suspense>
   );
 }

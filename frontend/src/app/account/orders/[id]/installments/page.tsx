@@ -46,6 +46,7 @@ type Order = {
   id: string;
   orderNumber: string;
   totalAmount: number;
+  paidAmount?: number;
   paymentStatus: string;
   shippingFullName?: string;
   shippingPhone: string;
@@ -143,7 +144,7 @@ export default function OrderInstallmentsPage({
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FDF8F9]" dir="rtl">
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF5EE]" dir="rtl">
         <div className="flex flex-col items-center gap-3">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#3B0B14]/20 border-t-[#3B0B14]" />
           <p className="text-sm font-bold text-[#3B0B14]">در حال بارگذاری جدول اقساط...</p>
@@ -154,7 +155,7 @@ export default function OrderInstallmentsPage({
 
   if (!order) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FDF8F9] p-4" dir="rtl">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF5EE] p-4" dir="rtl">
         <h2 className="text-lg font-bold text-[#3B0B14] mb-2">سفارش یافت نشد</h2>
         <button
           onClick={() => router.push("/account/orders")}
@@ -191,6 +192,11 @@ export default function OrderInstallmentsPage({
   const dueDate2 = formatShamsiDate(getInstallmentDueDate(order.created, 2));
   const dueDate3 = formatShamsiDate(getInstallmentDueDate(order.created, 3));
 
+  const paidLaterInstallmentAmount =
+    currentPaidCount > 1 && Number(order.paidAmount || 0) > order.totalAmount
+      ? Math.round((Number(order.paidAmount) - order.totalAmount) / (currentPaidCount - 1))
+      : nextPayAmount;
+
   const installmentsList = [
     {
       number: 1,
@@ -206,7 +212,7 @@ export default function OrderInstallmentsPage({
       title: "قسط دوم (ماه اول)",
       weight: shareWeight,
       status: currentPaidCount >= 2 ? "paid" : "pending",
-      amount: currentPaidCount >= 2 ? order.totalAmount : nextPayAmount,
+      amount: currentPaidCount >= 2 ? paidLaterInstallmentAmount : nextPayAmount,
       date: dueDate2,
       isDueNow: currentPaidCount < 2 && dueStatus.isDue,
     },
@@ -215,7 +221,7 @@ export default function OrderInstallmentsPage({
       title: "قسط سوم (ماه دوم - تسویه نهایی)",
       weight: shareWeight,
       status: currentPaidCount >= 3 ? "paid" : "pending",
-      amount: currentPaidCount >= 3 ? order.totalAmount : nextPayAmount,
+      amount: currentPaidCount >= 3 ? paidLaterInstallmentAmount : nextPayAmount,
       date: dueDate3,
       isDueNow: currentPaidCount === 2 && dueStatus.isDue,
     },
@@ -285,7 +291,7 @@ export default function OrderInstallmentsPage({
   return (
     <main
       dir="rtl"
-      className="min-h-screen pb-24 pt-36 lg:pt-42 px-4 sm:px-6 lg:px-8 font-sans bg-[#FDF8F9] text-[#3B0B14]"
+      className="min-h-screen pb-24 pt-36 lg:pt-42 px-4 sm:px-6 lg:px-8 font-sans bg-[#FAF5EE] text-[#3B0B14]"
     >
       <div className="w-full max-w-4xl mx-auto space-y-6">
         
@@ -295,7 +301,7 @@ export default function OrderInstallmentsPage({
             <button
               type="button"
               onClick={() => router.push("/account/orders")}
-              className="inline-flex items-center gap-1.5 border-none bg-transparent text-xs font-bold text-[#8B142D] cursor-pointer p-0 mb-3 transition hover:opacity-75"
+              className="inline-flex items-center gap-1.5 border-none bg-transparent text-xs font-bold text-[#6E1226] cursor-pointer p-0 mb-3 transition hover:opacity-75"
             >
               <ArrowRight size={16} />
               بازگشت به سفارش‌های من
@@ -354,7 +360,7 @@ export default function OrderInstallmentsPage({
               type="button"
               onClick={() => handlePayInstallment(currentPaidCount + 1)}
               disabled={payingNumber !== null}
-              className="px-5 py-2.5 rounded-xl bg-[#8B142D] text-white text-xs font-black shadow-md hover:bg-[#721f32] transition cursor-pointer whitespace-nowrap shrink-0"
+              className="px-5 py-2.5 rounded-xl bg-[#6E1226] text-white text-xs font-black shadow-md hover:bg-[#721f32] transition cursor-pointer whitespace-nowrap shrink-0"
             >
               {payingNumber === currentPaidCount + 1 ? "در حال اتصال..." : `پرداخت آنلاین قسط ${currentPaidCount + 1}`}
             </button>
@@ -378,13 +384,13 @@ export default function OrderInstallmentsPage({
         {/* جدول اقساط ۳ مرحله‌ای */}
         <div className="bg-white border border-[#3B0B14]/15 rounded-3xl p-6 shadow-xs space-y-4">
           <h2 className="text-base font-extrabold text-[#3B0B14] flex items-center gap-2 border-b border-[#3B0B14]/10 pb-3">
-            <CreditCard size={18} className="text-[#8B142D]" />
+            <CreditCard size={18} className="text-[#6E1226]" />
             <span>وضعیت پرداخت اقساط سه‌گانه</span>
           </h2>
 
           <div className="overflow-x-auto border border-[#3B0B14]/15 rounded-2xl">
             <table className="w-full text-right text-xs">
-              <thead className="bg-[#FDF8F9] border-b border-[#3B0B14]/15 text-[#3B0B14]">
+              <thead className="bg-[#FAF5EE] border-b border-[#3B0B14]/15 text-[#3B0B14]">
                 <tr>
                   <th className="p-3.5 font-bold">شماره قسط</th>
                   <th className="p-3.5 font-bold">وزن سهمی</th>
@@ -400,7 +406,7 @@ export default function OrderInstallmentsPage({
                   const isLocked = !isPaid && inst.number > currentPaidCount + 1;
 
                   return (
-                    <tr key={inst.number} className="hover:bg-[#FDF8F9]/50 transition">
+                    <tr key={inst.number} className="hover:bg-[#FAF5EE]/50 transition">
                       <td className="p-3.5 font-bold text-[#3B0B14]">
                         <div>{inst.title}</div>
                         <span className="text-[11px] font-normal text-[#6E3A44] flex items-center gap-1 mt-0.5">
@@ -413,7 +419,7 @@ export default function OrderInstallmentsPage({
                         {inst.weight.toFixed(2)} گرم
                       </td>
 
-                      <td className="p-3.5 font-mono font-bold text-[#8B142D]">
+                      <td className="p-3.5 font-mono font-bold text-[#6E1226]">
                         {formatPrice(inst.amount)}
                       </td>
 
@@ -451,7 +457,7 @@ export default function OrderInstallmentsPage({
                             type="button"
                             onClick={() => handlePayInstallment(inst.number)}
                             disabled={payingNumber !== null}
-                            className="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-xl bg-[#8B142D] text-white hover:bg-[#721f32] text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-xl bg-[#6E1226] text-white hover:bg-[#721f32] text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
                           >
                             {payingNumber === inst.number ? (
                               <>

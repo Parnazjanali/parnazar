@@ -57,9 +57,10 @@ function formatPersianDate(dateString: string): string {
 
 async function getPostBySlug(slug: string): Promise<PocketBaseBlogPost | null> {
   const decoded = decodeURIComponent(slug).trim();
+  const safe = decoded.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
   try {
     const records = await pb.collection("blog_posts").getFullList<PocketBaseBlogPost>({
-      filter: `slug = "${decoded}" || id = "${decoded}"`,
+      filter: `published = true && (slug = "${safe}" || id = "${safe}")`,
       requestKey: null,
     });
     if (records.length > 0) return records[0];
@@ -125,20 +126,27 @@ export default async function BlogPostDetailPage({ params }: Props) {
     notFound();
   }
 
-  // افزایش آرام بازدیدها در پس‌زمینه
+  // افزایش آرام بازدیدها در پس‌زمینه با دسترسی سرور
   try {
-    pb.collection("blog_posts")
-      .update(post.id, {
-        views: (post.views || 0) + 1,
-      })
-      .catch(() => {});
+    const { getAdminPb } = await import("@/lib/pocketbase");
+    const adminPb = await getAdminPb();
+    await adminPb.collection("blog_posts").update(
+      post.id,
+      { views: (post.views || 0) + 1 },
+      { requestKey: null }
+    );
   } catch {}
 
   // دریافت مقالات مرتبط از همان دسته‌بندی
   let relatedPosts: PocketBaseBlogPost[] = [];
   try {
+    const safeId = post.id.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+    const safeCategory = String(post.category || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+    const filter = safeCategory
+      ? `published = true && id != "${safeId}" && category = "${safeCategory}"`
+      : `published = true && id != "${safeId}"`;
     const list = await pb.collection("blog_posts").getList<PocketBaseBlogPost>(1, 3, {
-      filter: `published = true && id != "${post.id}"`,
+      filter,
       sort: "-sort_order",
       requestKey: null,
     });
@@ -292,11 +300,11 @@ export default async function BlogPostDetailPage({ params }: Props) {
         {/* نوار ناوبری بالا و خرده نان */}
         <nav aria-label="Breadcrumb" className="flex items-center justify-between gap-3 text-xs text-[#6E3A44] dark:text-zinc-400 mb-8 pb-4 border-b border-[#DFB76C]/20">
           <div className="flex items-center gap-1.5 overflow-hidden">
-            <Link href="/" className="hover:text-[#8B142D] dark:hover:text-[#DFB76C] transition-colors shrink-0">
+            <Link href="/" className="hover:text-[#6E1226] dark:hover:text-[#DFB76C] transition-colors shrink-0">
               صفحه اصلی
             </Link>
             <span>/</span>
-            <Link href="/blog" className="hover:text-[#8B142D] dark:hover:text-[#DFB76C] transition-colors shrink-0">
+            <Link href="/blog" className="hover:text-[#6E1226] dark:hover:text-[#DFB76C] transition-colors shrink-0">
               مجله تخصصی
             </Link>
             <span>/</span>
@@ -307,7 +315,7 @@ export default async function BlogPostDetailPage({ params }: Props) {
 
           <Link
             href="/blog"
-            className="inline-flex items-center gap-1 text-xs font-bold text-[#8B142D] dark:text-[#DFB76C] hover:underline shrink-0"
+            className="inline-flex items-center gap-1 text-xs font-bold text-[#6E1226] dark:text-[#DFB76C] hover:underline shrink-0"
           >
             <span>بازگشت به مقالات</span>
             <ArrowRight size={14} />
@@ -322,7 +330,7 @@ export default async function BlogPostDetailPage({ params }: Props) {
               {post.category || "دانستنی‌های طلا"}
             </span>
             {post.featured && (
-              <span className="flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 bg-[#DFB76C]/20 text-[#8B142D] dark:text-[#DFB76C] rounded-full border border-[#DFB76C]/40">
+              <span className="flex items-center gap-1 text-[11px] font-black px-2.5 py-0.5 bg-[#DFB76C]/20 text-[#6E1226] dark:text-[#DFB76C] rounded-full border border-[#DFB76C]/40">
                 <Sparkles size={12} />
                 <span>مقاله برگزیده</span>
               </span>
@@ -399,7 +407,7 @@ export default async function BlogPostDetailPage({ params }: Props) {
             {tagsList.map((tag) => (
               <span
                 key={tag}
-                className="text-xs px-3 py-1 rounded-full bg-white dark:bg-[#1C080E] text-[#8B142D] dark:text-[#DFB76C] border border-[#DFB76C]/30 font-medium"
+                className="text-xs px-3 py-1 rounded-full bg-white dark:bg-[#1C080E] text-[#6E1226] dark:text-[#DFB76C] border border-[#DFB76C]/30 font-medium"
               >
                 #{tag}
               </span>
@@ -439,7 +447,7 @@ export default async function BlogPostDetailPage({ params }: Props) {
               </h3>
               <Link
                 href="/blog"
-                className="text-xs font-bold text-[#8B142D] dark:text-[#DFB76C] hover:underline"
+                className="text-xs font-bold text-[#6E1226] dark:text-[#DFB76C] hover:underline"
               >
                 مشاهده همه مقالات ←
               </Link>
@@ -459,10 +467,10 @@ export default async function BlogPostDetailPage({ params }: Props) {
                       className="w-full h-full object-cover group-hover:scale-106 transition-transform duration-300"
                     />
                   </div>
-                  <span className="text-[10px] font-bold text-[#8B142D] dark:text-[#DFB76C] block mb-1">
+                  <span className="text-[10px] font-bold text-[#6E1226] dark:text-[#DFB76C] block mb-1">
                     {rel.category || "دانستنی‌ها"}
                   </span>
-                  <h4 className="text-xs sm:text-sm font-bold text-[#3B0B14] dark:text-zinc-100 group-hover:text-[#8B142D] dark:group-hover:text-[#DFB76C] transition-colors line-clamp-2 leading-snug">
+                  <h4 className="text-xs sm:text-sm font-bold text-[#3B0B14] dark:text-zinc-100 group-hover:text-[#6E1226] dark:group-hover:text-[#DFB76C] transition-colors line-clamp-2 leading-snug">
                     {rel.title}
                   </h4>
                 </Link>

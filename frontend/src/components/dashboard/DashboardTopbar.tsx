@@ -235,7 +235,7 @@ export default function DashboardTopbar({
   const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false);
 
   const [notifications, setNotifications] = useState<DashboardNotification[]>([]);
-  const [notificationsInitialized, setNotificationsInitialized] = useState(false);
+  const [quickSearch, setQuickSearch] = useState("");
   const [isCheckingNotifications, setIsCheckingNotifications] = useState(false);
   const [hasNewNotification, setHasNewNotification] = useState(false);
   const [activeTab, setActiveTab] = useState<string>("all");
@@ -245,9 +245,11 @@ export default function DashboardTopbar({
   const [live18kChange, setLive18kChange] = useState<number>(0);
 
   const notifRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const knownOrderIdsRef = useRef<Set<string>>(new Set());
   const previousGoldPriceRef = useRef<number | null>(null);
   const checkingNotificationsRef = useRef(false);
+  const notificationsInitializedRef = useRef(false);
 
   /* ---------------------------------------------------------------------- */
   /* Admin profile from PocketBase                                          */
@@ -310,7 +312,7 @@ export default function DashboardTopbar({
           setLive18kChange(Number(gold18k.change_percent) || 0);
         }
 
-        if (initial || !notificationsInitialized) {
+        if (initial || !notificationsInitializedRef.current) {
           currentOrders.forEach((order) => {
             knownOrderIdsRef.current.add(order.id);
           });
@@ -319,7 +321,7 @@ export default function DashboardTopbar({
             previousGoldPriceRef.current = numberValue(gold18k.price);
           }
 
-          setNotificationsInitialized(true);
+          notificationsInitializedRef.current = true;
           return;
         }
 
@@ -393,8 +395,19 @@ export default function DashboardTopbar({
         setIsCheckingNotifications(false);
       }
     },
-    [notificationsInitialized]
+    []
   );
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   useEffect(() => {
     if (!pb.authStore.isValid) return;
@@ -534,20 +547,31 @@ export default function DashboardTopbar({
 
             {/* Quick search input */}
             <div className="hidden xl:block w-72">
-              <label className="relative block">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const q = quickSearch.trim();
+                  if (!q) return;
+                  router.push(`/dashboard/products?search=${encodeURIComponent(q)}`);
+                }}
+                className="relative block"
+              >
                 <Search
                   size={15}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6E3A44] dark:text-zinc-400"
                 />
                 <input
+                  ref={searchInputRef}
                   type="search"
-                  placeholder="جست‌وجو در پیشخوان..."
+                  value={quickSearch}
+                  onChange={(e) => setQuickSearch(e.target.value)}
+                  placeholder="جست‌وجوی سریع محصولات... (Enter)"
                   className="h-9 w-full rounded-2xl border border-[#3B0B14]/12 bg-[#FFFFFF] pl-9 pr-9 text-xs text-[#3B0B14] placeholder:text-[#6E3A44]/60 focus:border-[#3B0B14] focus:outline-none focus:ring-2 focus:ring-[#3B0B14]/10 dark:border-white/10 dark:bg-zinc-900/60 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-[#DFB76C]"
                 />
                 <kbd className="absolute left-2.5 top-1/2 -translate-y-1/2 rounded-md border border-[#3B0B14]/10 bg-white px-1.5 py-0.5 text-[9px] font-mono text-[#6E3A44] dark:border-white/10 dark:bg-zinc-800 dark:text-zinc-400">
                   ⌘K
                 </kbd>
-              </label>
+              </form>
             </div>
           </div>
 

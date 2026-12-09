@@ -49,7 +49,7 @@ export default function BlogShareButtons({ title, url }: BlogShareButtonsProps) 
           </>
         ) : (
           <>
-            <LinkIcon size={14} className="text-[#8B142D] dark:text-[#DFB76C]" />
+            <LinkIcon size={14} className="text-[#6E1226] dark:text-[#DFB76C]" />
             <span>کپی لینک</span>
           </>
         )}

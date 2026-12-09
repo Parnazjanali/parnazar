@@ -100,6 +100,7 @@ interface AddressRecord {
   id: string;
   province?: string;
   city?: string;
+  address?: string;
   street?: string;
   fullAddress?: string;
   postalCode?: string;
@@ -184,12 +185,10 @@ function getCustomerPhone(order: OrderRecord): string {
 }
 
 function getOrderAddress(order: OrderRecord): string {
-  return (
-    order.expand?.address?.fullAddress ||
-    order.expand?.address?.street ||
-    order.shippingProvince ||
-    "آدرس ثبت نشده"
-  );
+  const addr = order.expand?.address;
+  const street = addr?.address || addr?.fullAddress || addr?.street || "";
+  const parts = [addr?.province || order.shippingProvince, addr?.city, street].filter(Boolean);
+  return parts.length > 0 ? parts.join(" - ") : "آدرس ثبت نشده";
 }
 
 const statusLabelsMap: Record<OrderStatus, string> = {

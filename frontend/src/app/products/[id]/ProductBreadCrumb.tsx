@@ -17,7 +17,7 @@ export default function ProductBreadcrumb({
         <li>
           <Link
             href="/"
-            className="transition-colors hover:text-[#8B142D] dark:hover:text-[#DFB76C] font-semibold"
+            className="transition-colors hover:text-[#6E1226] dark:hover:text-[#DFB76C] font-semibold"
           >
             خانه
           </Link>
@@ -33,7 +33,7 @@ export default function ProductBreadcrumb({
         <li>
           <Link
             href="/products"
-            className="transition-colors hover:text-[#8B142D] dark:hover:text-[#DFB76C] font-semibold"
+            className="transition-colors hover:text-[#6E1226] dark:hover:text-[#DFB76C] font-semibold"
           >
             محصولات
           </Link>
