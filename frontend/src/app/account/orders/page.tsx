@@ -12,6 +12,7 @@ import {
   AlertCircle,
   Clock,
   CheckCircle2,
+  Hourglass,
 } from "lucide-react";
 import { toast } from "sonner";
 import { pb } from "@/lib/pocketbase";
@@ -89,6 +90,12 @@ function normalizeOrderItems(rawItems: any): OrderItem[] {
 }
 
 export default function MyOrdersPage() {
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
   const router = useRouter();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -299,11 +306,11 @@ export default function MyOrdersPage() {
                     <div className="flex items-center gap-2 flex-wrap">
                       {(() => {
                         const createdMs = new Date(order.created).getTime();
-                        const elapsedMs = Number.isFinite(createdMs) ? Date.now() - createdMs : 0;
-                        const remainingMins = Math.max(
-                          0,
-                          Math.ceil((15 * 60 * 1000 - elapsedMs) / 60000)
-                        );
+                        const elapsedMs = Number.isFinite(createdMs) ? nowMs - createdMs : 0;
+                        const remainingSecs = Math.max(0, Math.floor((15 * 60 * 1000 - elapsedMs) / 1000));
+                        const remainingMins = Math.ceil(remainingSecs / 60);
+                        const minsPart = String(Math.floor(remainingSecs / 60)).padStart(2, "0");
+                        const secsPart = String(remainingSecs % 60).padStart(2, "0");
                         const isPaid = order.paymentStatus === "paid";
                         const isCancelled =
                           order.paymentStatus === "cancelled" ||
@@ -355,13 +362,15 @@ export default function MyOrdersPage() {
                                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-black transition shadow-xs cursor-pointer"
                               >
                                 <CreditCard size={14} />
-                                <span>پرداخت آنلاین (مهلت: {remainingMins} دقیقه)</span>
+                                <Hourglass size={14} className="animate-spin" style={{ animationDuration: "3s" }} />
+                                <span className="font-mono" dir="ltr">{minsPart}:{secsPart}</span>
+                                <span>پرداخت آنلاین</span>
                               </button>
                             )}
 
                             {(isCancelled || isExpiredUnpaid) && (
                               <span className="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold">
-                                لغو شده (عدم پرداخت ظرف ۱۵ دقیقه)
+                                لغو شده
                               </span>
                             )}
 

@@ -33,7 +33,7 @@ export default function ConditionalSiteChrome({
   return (
     <div className="flex min-h-screen flex-col pb-16 lg:pb-0 bg-[#1D050A]">
       <SiteHeader user={user} />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 bg-[#FAF5EE]">{children}</main>
       <SiteFooter />
       <MobileBottomNav />
     </div>

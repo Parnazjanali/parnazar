@@ -292,13 +292,10 @@ export default function PaymentPage() {
 
         const gwMsg =
           data?.errors?.message ||
-          "اتصال به درگاه پرداخت برقرار نشد. سفارش شما با مهلت ۱۵ دقیقه در وضعیت «در انتظار پرداخت» ثبت شد؛ در حال انتقال به سفارش‌های من...";
+          "اتصال به درگاه پرداخت برقرار نشد. لطفاً درگاه دیگری انتخاب کنید.";
         setGatewayError(gwMsg);
-        toast.error(gwMsg, { duration: 5000 });
+        toast.warning(gwMsg, { duration: 6000 });
         setIsProcessing(false);
-        setTimeout(() => {
-          router.push("/account/orders");
-        }, 1600);
         return;
       } else {
         toast.info("سفارش شما با وضعیت در انتظار پرداخت ثبت شد.");
@@ -578,6 +575,34 @@ export default function PaymentPage() {
           </aside>
         </div>
       </div>
+      {gatewayError && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-3xl border border-amber-300 bg-white p-6 shadow-2xl space-y-4 text-right">
+            <h3 className="text-base font-black text-amber-800">
+              ⚠️ خطا در اتصال به درگاه پرداخت
+            </h3>
+            <p className="text-xs leading-6 text-[#3B0B14] font-medium">
+              {gatewayError}
+            </p>
+            <div className="flex flex-col sm:flex-row gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setGatewayError("")}
+                className="flex-1 rounded-xl bg-[#3B0B14] hover:bg-[#6E1226] text-white py-2.5 px-4 text-xs font-black transition cursor-pointer"
+              >
+                تایید و انتخاب درگاه دیگر
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push("/account/orders")}
+                className="flex-1 rounded-xl border border-[#3B0B14]/20 text-[#3B0B14] py-2.5 px-4 text-xs font-bold hover:bg-[#FAF5EE] transition cursor-pointer"
+              >
+                مشاهده سفارش‌های من
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

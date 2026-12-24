@@ -259,7 +259,7 @@ export default function OrderDetailPage({
                 : order.paymentStatus === "cancelled" ||
                   (order.paymentStatus === "unpaid" &&
                     Date.now() - new Date(order.created).getTime() > 15 * 60 * 1000)
-                ? "لغو شده (عدم پرداخت ظرف ۱۵ دقیقه)"
+                ? "لغو شده"
                 : order.paymentStatus === "unpaid"
                 ? "در انتظار پرداخت"
                 : "در حال بررسی"}
@@ -324,6 +324,10 @@ export default function OrderDetailPage({
                               Date.now() - new Date(order.created).getTime() > 15 * 60 * 1000) ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200/80 font-bold text-[11px]">
                               لغو شده
+                            </span>
+                          ) : order.paymentStatus === "unpaid" ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200/80 font-bold text-[11px]">
+                              در انتظار پرداخت
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/60 font-bold text-[11px]">
