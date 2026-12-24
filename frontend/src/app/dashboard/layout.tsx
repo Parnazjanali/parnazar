@@ -52,7 +52,7 @@ export default function DashboardLayout({
         ) : null}
 
         {/* بخش اصلی و تاپ‌بار با فاصله مناسب از سایدبار در حالت دسکتاپ */}
-        <div className="flex min-w-0 flex-1 flex-col lg:mr-72 print:mr-0 print:w-full print:block">
+        <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden lg:mr-72 print:mr-0 print:w-full print:block">
           <div className="print:hidden">
             <DashboardTopbar
               onOpenSidebar={() => setMobileSidebarOpen(true)}

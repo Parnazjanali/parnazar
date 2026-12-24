@@ -298,15 +298,17 @@ export default function MyOrdersPage() {
 
                     <div className="flex items-center gap-2 flex-wrap">
                       {(() => {
-                        const isPaid = order.paymentStatus === "paid";
-                        const isCancelled =
-                          order.paymentStatus === "cancelled" || order.status === "cancelled";
                         const createdMs = new Date(order.created).getTime();
                         const elapsedMs = Number.isFinite(createdMs) ? Date.now() - createdMs : 0;
                         const remainingMins = Math.max(
                           0,
                           Math.ceil((15 * 60 * 1000 - elapsedMs) / 60000)
                         );
+                        const isPaid = order.paymentStatus === "paid";
+                        const isCancelled =
+                          order.paymentStatus === "cancelled" ||
+                          order.status === "cancelled" ||
+                          (!isPaid && remainingMins === 0);
                         const isUnpaidActive = !isPaid && !isCancelled && remainingMsCheck(remainingMins);
                         const isExpiredUnpaid = !isPaid && !isCancelled && remainingMins <= 0;
                         const isInvoiceVisible =

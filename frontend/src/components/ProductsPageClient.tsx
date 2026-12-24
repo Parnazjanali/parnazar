@@ -587,7 +587,7 @@ export default function ProductsPageClient({ initialProducts, availableCategorie
   return (
     <main 
       dir="rtl" 
-      className="min-h-screen bg-[#FFFFFF] dark:bg-[#140508] text-[#3B0B14] dark:text-zinc-100 font-sans pb-24 pt-36 sm:pt-44 lg:pt-48 transition-colors duration-300"
+      className="min-h-screen bg-[#FAF5EE] dark:bg-[#140508] text-[#3B0B14] dark:text-zinc-100 font-sans pb-24 pt-36 sm:pt-44 lg:pt-48 transition-colors duration-300"
     >
       <section className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
         

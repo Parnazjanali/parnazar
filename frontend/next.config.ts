@@ -54,6 +54,23 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    const pbTarget = process.env.POCKETBASE_INTERNAL_URL || "http://127.0.0.1:8090";
+    return [
+      {
+        source: "/api/collections/:path*",
+        destination: `${pbTarget}/api/collections/:path*`,
+      },
+      {
+        source: "/api/files/:path*",
+        destination: `${pbTarget}/api/files/:path*`,
+      },
+      {
+        source: "/api/realtime",
+        destination: `${pbTarget}/api/realtime`,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

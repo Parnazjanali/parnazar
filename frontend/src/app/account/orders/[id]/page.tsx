@@ -217,14 +217,16 @@ export default function OrderDetailPage({
             </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={() => router.push(`/account/orders/${order.id}/invoice`)}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#3B0B14] text-white hover:bg-[#6E1226] text-xs font-bold transition shadow-xs cursor-pointer"
-          >
-            <FileText size={16} />
-            <span>مشاهده و چاپ فاکتور رسمی</span>
-          </button>
+          {order.paymentStatus === "paid" && (
+            <button
+              type="button"
+              onClick={() => router.push(`/account/orders/${order.id}/invoice`)}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#3B0B14] text-white hover:bg-[#6E1226] text-xs font-bold transition shadow-xs cursor-pointer"
+            >
+              <FileText size={16} />
+              <span>مشاهده و چاپ فاکتور رسمی</span>
+            </button>
+          )}
         </div>
 
         {/* کارت‌های خلاصه وضعیت */}
@@ -254,10 +256,12 @@ export default function OrderDetailPage({
                 ? "پرداخت شده موفق"
                 : order.paymentStatus === "partial"
                 ? "پرداخت اقساطی"
+                : order.paymentStatus === "cancelled" ||
+                  (order.paymentStatus === "unpaid" &&
+                    Date.now() - new Date(order.created).getTime() > 15 * 60 * 1000)
+                ? "لغو شده (عدم پرداخت ظرف ۱۵ دقیقه)"
                 : order.paymentStatus === "unpaid"
                 ? "در انتظار پرداخت"
-                : order.paymentStatus === "cancelled"
-                ? "لغو شده"
                 : "در حال بررسی"}
             </strong>
           </div>
@@ -315,6 +319,12 @@ export default function OrderDetailPage({
                                 مشاهده جدول و پرداخت اقساط ←
                               </button>
                             </div>
+                          ) : order.paymentStatus === "cancelled" ||
+                            (order.paymentStatus === "unpaid" &&
+                              Date.now() - new Date(order.created).getTime() > 15 * 60 * 1000) ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200/80 font-bold text-[11px]">
+                              لغو شده
+                            </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200/60 font-bold text-[11px]">
                               <CheckCircle2 size={13} />

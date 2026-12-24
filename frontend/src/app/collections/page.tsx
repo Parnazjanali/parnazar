@@ -148,7 +148,7 @@ export default async function CollectionsPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#FAF8F5] dark:bg-[#140508] text-[#3B0B14] dark:text-zinc-100 font-sans pb-28 pt-36 sm:pt-44 lg:pt-48 transition-colors duration-300"
+      className="min-h-screen bg-[#FAF5EE] dark:bg-[#140508] text-[#3B0B14] dark:text-zinc-100 font-sans pb-28 pt-36 sm:pt-44 lg:pt-48 transition-colors duration-300"
     >
       <script
         type="application/ld+json"

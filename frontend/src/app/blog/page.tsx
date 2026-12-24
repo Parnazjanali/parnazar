@@ -142,7 +142,7 @@ export default async function BlogPage() {
   return (
     <main
       dir="rtl"
-      className="min-h-screen bg-[#FAF8F5] dark:bg-[#120306] text-[#3B0B14] dark:text-zinc-100 font-sans pb-28 pt-36 sm:pt-44 lg:pt-48 transition-colors duration-300"
+      className="min-h-screen bg-[#FAF5EE] dark:bg-[#120306] text-[#3B0B14] dark:text-zinc-100 font-sans pb-28 pt-36 sm:pt-44 lg:pt-48 transition-colors duration-300"
     >
       <script
         type="application/ld+json"

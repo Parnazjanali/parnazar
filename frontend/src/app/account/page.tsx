@@ -429,7 +429,13 @@ export default function AccountPage() {
                             order.status
                           )}`}
                         >
-                          {getStatusLabel(order.status)}
+                          {getStatusLabel(
+                            ((order as any).paymentStatus === "unpaid" || order.status === "pending") &&
+                              order.created &&
+                              Date.now() - new Date(order.created).getTime() > 15 * 60 * 1000
+                              ? "cancelled"
+                              : order.status
+                          )}
                         </span>
                       )}
                     </div>

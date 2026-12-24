@@ -214,25 +214,33 @@ export default function NewProductPage() {
     });
   };
 
-  const generateSku = (targetMetal: "gold" | "silver" = form.metal) => {
-    const randomSuffix = Math.floor(100 + Math.random() * 900);
-    const prefix = targetMetal === "silver" ? "SLV" : "SRV";
-    setForm((current) => ({ ...current, sku: `${prefix}-${randomSuffix}` }));
+  const generateSku = async () => {
+    try {
+      const existing = await pb.collection("products").getFullList({ fields: "sku" });
+      let maxNum = 1000;
+      for (const item of existing) {
+        const match = String(item.sku || "").match(/^Pr-(\d+)$/i);
+        if (match) {
+          const n = parseInt(match[1], 10);
+          if (n > maxNum) maxNum = n;
+        }
+      }
+      setForm((current) => ({ ...current, sku: `Pr-${maxNum + 1}` }));
+    } catch {
+      const fallback = Math.floor(1001 + Math.random() * 8999);
+      setForm((current) => ({ ...current, sku: `Pr-${fallback}` }));
+    }
   };
 
   const handleMetalSwitch = (nextMetal: "gold" | "silver") => {
-    setForm((current) => {
-      const prefix = nextMetal === "silver" ? "SLV" : "SRV";
-      const randomSuffix = current.sku.replace(/^[A-Z]+-/, "") || String(Math.floor(100 + Math.random() * 900));
-      return {
-        ...current,
-        metal: nextMetal,
-        karat: nextMetal === "silver" ? "925" : "18",
-        wage_percent: nextMetal === "silver" ? "25" : "12",
-        colors: nextMetal === "silver" ? ["white"] : ["yellow"],
-        sku: `${prefix}-${randomSuffix}`,
-      };
-    });
+    setForm((current) => ({
+      ...current,
+      metal: nextMetal,
+      karat: nextMetal === "silver" ? "925" : "18",
+      wage_percent: nextMetal === "silver" ? "25" : "12",
+      colors: nextMetal === "silver" ? ["white"] : ["yellow"],
+      sku: current.sku && /^Pr-\d+$/i.test(current.sku) ? current.sku : "Pr-1001",
+    }));
   };
 
   const handleAddCategory = async () => {
@@ -517,9 +525,9 @@ export default function NewProductPage() {
           </Button>
 
           <div>
-            <h1 className="flex items-center gap-2 text-2xl font-black tracking-tight text-[#3B0B14] sm:text-3xl dark:text-zinc-100">
-              ثبت محصول جدید
-              <span className="inline-flex items-center rounded-xl bg-[#8B142D]/10 px-2.5 py-1 text-xs font-black text-[#8B142D] border border-[#8B142D]/20 dark:bg-[#DFB76C]/10 dark:text-[#DFB76C] dark:border-[#DFB76C]/20">
+            <h1 className="flex flex-wrap items-center gap-2 text-xl sm:text-3xl font-black tracking-tight text-[#3B0B14] dark:text-zinc-100">
+              <span>ثبت محصول جدید</span>
+              <span className="inline-flex shrink-0 whitespace-nowrap items-center rounded-xl bg-[#8B142D]/10 px-2.5 py-1 text-xs font-black text-[#8B142D] border border-[#8B142D]/20 dark:bg-[#DFB76C]/10 dark:text-[#DFB76C] dark:border-[#DFB76C]/20">
                 پرنا زر
               </span>
             </h1>
@@ -594,7 +602,7 @@ export default function NewProductPage() {
                     )}
                   >
                     <Coins className="h-4 w-4" />
-                    <span>طلا (۱۸ / ۲۱ / ۲۴ عیار)</span>
+                    <span>طلای ۱۸ عیار (۷۵۰)</span>
                   </button>
                   <button
                     type="button"
@@ -607,7 +615,7 @@ export default function NewProductPage() {
                     )}
                   >
                     <Sparkles className="h-4 w-4" />
-                    <span>نقره (عیار ۹۲۵ استرلینگ / ۹۹۹)</span>
+                    <span>نقره ۹۲۵ استرلینگ</span>
                   </button>
                 </div>
               </div>
@@ -642,7 +650,7 @@ export default function NewProductPage() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => generateSku(form.metal)}
+                    onClick={() => generateSku()}
                     className="gap-1 px-3 text-xs"
                   >
                     <Sparkles className="h-3.5 w-3.5" />
@@ -729,16 +737,9 @@ export default function NewProductPage() {
                   className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] px-4 py-2.5 text-xs font-bold text-[#3B0B14] outline-none dark:border-white/10 dark:bg-zinc-900/60 dark:text-zinc-100"
                 >
                   {form.metal === "silver" ? (
-                    <>
-                      <option value="925">۹۲۵ عیار (استرلینگ استاندارد)</option>
-                      <option value="999">۹۹۹ عیار (نقره خالص)</option>
-                    </>
+                    <option value="925">۹۲۵ عیار (استرلینگ استاندارد)</option>
                   ) : (
-                    <>
-                      <option value="18">۱۸ عیار (۷۵۰)</option>
-                      <option value="21">۲۱ عیار (۸۷۵)</option>
-                      <option value="24">۲۴ عیار (۹۹۹)</option>
-                    </>
+                    <option value="18">۱۸ عیار (۷۵۰)</option>
                   )}
                 </select>
               </div>
@@ -1040,7 +1041,7 @@ export default function NewProductPage() {
                   }
                   e.target.value = "";
                 }}
-                className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] p-3 text-xs font-bold text-[#3B0B14] outline-none dark:border-white/10 dark:bg-zinc-900/60 dark:text-zinc-100"
+                className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] px-4 py-3 text-right text-xs font-bold text-[#3B0B14] outline-none dark:border-white/10 dark:bg-zinc-900/60 dark:text-zinc-100"
               >
                 <option value="">انتخاب دسته برای افزودن...</option>
                 {categories.map((c) => (

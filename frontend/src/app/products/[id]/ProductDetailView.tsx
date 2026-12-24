@@ -1147,7 +1147,7 @@ export default function ProductDetailView({
       </section>
 
       {/* نوار چسبان خرید در موبایل */}
-      <div className="fixed bottom-0 inset-x-0 z-40 md:hidden bg-[#140508]/95 text-white backdrop-blur-md px-3 py-1.5 shadow-[0_-4px_14px_rgba(0,0,0,0.2)]">
+      <div className="fixed bottom-[64px] inset-x-0 z-30 md:hidden bg-[#140508]/95 text-white backdrop-blur-md px-3 py-1.5 shadow-[0_-4px_14px_rgba(0,0,0,0.2)]">
         <div className="flex items-center justify-between gap-2">
           <div className="flex flex-col leading-tight">
             <span className="text-[9px] text-zinc-400">قیمت نهایی</span>

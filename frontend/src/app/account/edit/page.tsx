@@ -103,6 +103,7 @@ export default function EditAccountPage() {
 
       const cleanSavedNationalId = (record.nationalId || "").trim();
       setNationalId(cleanSavedNationalId);
+      setIsNationalIdLocked(Boolean(cleanSavedNationalId));
 
       // در صورتی که کد ملی قبلاً ثبت شده باشد، قفل می‌شود و کاربر دیگر نمی‌تواند آن را تغییر دهد
       if (cleanSavedNationalId && checkIranianNationalCode(cleanSavedNationalId)) {

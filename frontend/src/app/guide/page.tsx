@@ -110,7 +110,7 @@ export default function SizeGuidePage() {
 
                 <div className="rounded-2xl bg-[#FAF5EE] p-4 border border-[#3B0B14]/10 space-y-1">
                   <strong className="text-[#3B0B14] block font-black text-xs">گردنبند مردانه</strong>
-                  <p className="text-[11px] leading-6">سایز استاندارد ۵0 تا ۵۵ سانتی‌متر (بالای سینه).</p>
+                  <p className="text-[11px] leading-6">سایز استاندارد ۵۰ تا ۵۵ سانتی‌متر (بالای سینه).</p>
                 </div>
 
                 <div className="rounded-2xl bg-[#FAF5EE] p-4 border border-[#3B0B14]/10 space-y-1">

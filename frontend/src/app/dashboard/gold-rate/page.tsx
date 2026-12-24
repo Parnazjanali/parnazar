@@ -748,11 +748,11 @@ export default function GoldRatePage() {
           secondaryInfo={{
             label: "نوسان ریالی",
             value: gold18k
-              ? `${gold18k.change_value >= 0 ? "+" : ""}${formatNumber(
-                  gold18k.change_value
+              ? `${(Number.isFinite(Number(gold18k.change_value)) ? Number(gold18k.change_value) : 0) >= 0 ? "+" : ""}${formatNumber(
+                  Number.isFinite(Number(gold18k.change_value)) ? Number(gold18k.change_value) : 0
                 )} ت`
               : "—",
-            highlight: Boolean(gold18k && gold18k.change_value !== 0),
+            highlight: Boolean(gold18k && Number.isFinite(Number(gold18k.change_value)) && Number(gold18k.change_value) !== 0),
           }}
         />
 
@@ -1106,8 +1106,8 @@ export default function GoldRatePage() {
                             : "text-zinc-500 dark:text-zinc-400"
                         )}
                       >
-                        {rate.change_value > 0 ? "+" : ""}
-                        {formatNumber(rate.change_value)}{" "}
+                        {(Number.isFinite(Number(rate.change_value)) ? Number(rate.change_value) : 0) > 0 ? "+" : ""}
+                        {formatNumber(Number.isFinite(Number(rate.change_value)) ? Number(rate.change_value) : 0)}{" "}
                         {getPersianUnit(rate.unit)}
                       </span>
                     </div>

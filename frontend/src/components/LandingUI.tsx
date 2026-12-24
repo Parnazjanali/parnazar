@@ -3,6 +3,8 @@
 import { useEffect, useState, useMemo, ComponentType } from "react";
 import {
   ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
   ShieldCheck,
   Gem,
   Sparkles,
@@ -11,6 +13,9 @@ import {
   Truck,
   FileText,
   TrendingUp,
+  Gift,
+  Star,
+  Quote,
 } from "lucide-react";
 import Link from "next/link";
 import pb from "@/lib/pocketbase";
@@ -48,6 +53,30 @@ export interface DynamicCollectionItem {
   featured?: boolean;
   sort_order?: number;
 }
+
+const HERO_IMAGES = ["/banner.webp", "/couple-rings.jpg", "/header.webp"];
+
+const VISUAL_CATEGORIES = [
+  { label: "انگشتر", href: "/products?category=ring", image: "/gold.webp" },
+  { label: "گردنبند", href: "/products?category=necklace", image: "/banner.webp" },
+  { label: "دستبند", href: "/products?category=bracelet", image: "/header.webp" },
+  { label: "گوشواره", href: "/products?category=earring", image: "/candle.webp" },
+];
+
+const CUSTOMER_REVIEWS = [
+  { name: "غزل هاشمی", text: "برای خودم خریدم ولی بسته‌بندیش انقدر قشنگ بود که حس کردم کادو گرفتم :)" },
+  { name: "نگین جلالی", text: "گردنبندی که خریدم خیلی تمیز کار شده بود. کیفیت ساخت و جزئیاتش عالیه." },
+  { name: "رؤیا فرهادی", text: "جزئیات کار خیلی تمیزه ممنون، ارسال بیمه‌شده هم دقیق و به‌موقع بود." },
+  { name: "مریم حسینی", text: "در کل خیلی راضی بودم، فاکتور رسمی و وزن دقیق دقیقاً مطابق سفارش بود." },
+  { name: "آتنا بهرامی", text: "ظرافت کار بی‌نظیره، برای هدیه خریدم و کاملاً مطابق عکس سایت بود." },
+];
+
+const GIFT_BUDGETS = [
+  { key: "under5", title: "زیر ۵ میلیون", sub: "مینیمال و ظریف", href: "/products?maxPrice=5000000" },
+  { key: "5to15", title: "۵ تا ۱۵ میلیون", sub: "محبوب‌ترین انتخاب‌ها", href: "/products?minPrice=5000000&maxPrice=15000000" },
+  { key: "over15", title: "بالای ۱۵ میلیون", sub: "آثار شاخص و سرمایه‌ای", href: "/products?minPrice=15000000" },
+  { key: "silver", title: "نقره ۹۲۵ هدیه‌ای", sub: "شیک و اقتصادی", href: "/products?metal=silver" },
+];
 
 const FILTERS = [
   { key: "all", label: "همه آثار" },
@@ -113,10 +142,20 @@ export default function LandingUI({
   initialGoldRate?: number;
 }) {
   const [filter, setFilter] = useState<string>("all");
+  const [giftTab, setGiftTab] = useState<string>("under5");
+  const [heroIdx, setHeroIdx] = useState<number>(0);
   const [addedItems, setAddedItems] = useState<string[]>([]);
   const [goldRate, setGoldRate] = useState<number>(initialGoldRate);
+  const [silverRate, setSilverRate] = useState<number>(385692);
   const [collections, setCollections] = useState<DynamicCollectionItem[]>(DEFAULT_COLLECTIONS);
   const { addItem } = useCart();
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setHeroIdx((prev) => (prev + 1) % HERO_IMAGES.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const fetchCollections = async () => {
@@ -151,6 +190,20 @@ export default function LandingUI({
   }, []);
 
   useEffect(() => {
+    pb.collection("gold_rates")
+      .getFullList({ requestKey: null })
+      .then((rates: any[]) => {
+        const silver = rates.find(
+          (r) =>
+            String(r.symbol || "").toUpperCase().includes("SILVER") ||
+            String(r.name || "").includes("نقره")
+        );
+        if (silver && Number(silver.price) > 0) {
+          setSilverRate(Number(silver.price));
+        }
+      })
+      .catch(() => {});
+
     try {
       pb.collection("gold_rates").subscribe("*", (e) => {
         if (e.action === "update" || e.action === "create") {
@@ -158,6 +211,12 @@ export default function LandingUI({
           if (rec.symbol === "IR_GOLD_18K" || rec.symbol === "geram18" || rec.name?.includes("18")) {
             const parsed = Number(rec.price);
             if (parsed > 0) setGoldRate(parsed);
+          } else if (
+            String(rec.symbol || "").toUpperCase().includes("SILVER") ||
+            String(rec.name || "").includes("نقره")
+          ) {
+            const parsed = Number(rec.price);
+            if (parsed > 0) setSilverRate(parsed);
           }
         }
       });
@@ -177,11 +236,11 @@ export default function LandingUI({
     if (!initialProducts || initialProducts.length === 0) return [];
 
     return initialProducts
-      .filter((p) => !isSilverProduct(p))
       .map((p, index) => {
         const weight = typeof p.weight === "number" && p.weight > 0 ? p.weight : 0;
         const karat = typeof p.karat === "number" && p.karat > 0 ? p.karat : 18;
 
+        const isSilver = isSilverProduct(p);
         let finalPrice = 0;
         const priceCalc = calcProductPrice(
           {
@@ -190,10 +249,10 @@ export default function LandingUI({
             wage_percent: p.wage_percent ?? 0,
             profit_percent: p.profit_percent ?? 7,
             tax_percent: p.tax_percent ?? 9,
-            metal: "gold",
+            metal: isSilver ? "silver" : "gold",
             fixed_price: typeof p.fixed_price === "number" && p.fixed_price > 0 ? p.fixed_price : null,
           },
-          goldRate
+          isSilver ? silverRate : goldRate
         );
 
         if (priceCalc && priceCalc.total > 0) {
@@ -221,12 +280,23 @@ export default function LandingUI({
           rawProduct: p,
         };
       });
-  }, [initialProducts, goldRate]);
+  }, [initialProducts, goldRate, silverRate]);
 
   const filteredProducts = useMemo(() => {
     const list = filter === "all" ? displayProducts : displayProducts.filter((p) => p.cat === filter);
     return list.slice(0, 8);
   }, [displayProducts, filter]);
+
+  const giftProducts = useMemo(() => {
+    const matched = displayProducts.filter((p) => {
+      if (giftTab === "silver") return isSilverProduct(p.rawProduct);
+      if (giftTab === "under5") return p.rawPrice > 0 && p.rawPrice <= 5000000;
+      if (giftTab === "5to15") return p.rawPrice > 5000000 && p.rawPrice <= 15000000;
+      if (giftTab === "over15") return p.rawPrice > 15000000;
+      return true;
+    });
+    return (matched.length > 0 ? matched : displayProducts).slice(0, 4);
+  }, [displayProducts, giftTab]);
 
   const handleQuickAdd = (p: DisplayProduct) => {
     if (!p.rawPrice || p.rawPrice <= 0) {
@@ -259,17 +329,22 @@ export default function LandingUI({
 
   return (
     <main className="w-full overflow-x-hidden bg-[#FAF5EE] dark:bg-[#140508] transition-colors" dir="rtl">
-      {/* 1. CINEMATIC HERO */}
-      <section className="relative min-h-[60vh] sm:min-h-[66vh] flex items-center justify-center overflow-hidden bg-[#140508] text-white">
-        <img
-          src="/banner.webp"
-          alt="گالری طلا و نقره پرنا زر"
-          className="absolute inset-0 h-full w-full object-cover opacity-40 scale-105"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#140508]/95 via-[#2B0810]/70 to-[#140508]" />
+      {/* 1. CINEMATIC HERO (Fixed Copy + Rotating Background) */}
+      <section className="relative min-h-[62vh] sm:min-h-[68vh] flex items-center justify-center overflow-hidden bg-[#140508] text-white">
+        {HERO_IMAGES.map((img, idx) => (
+          <img
+            key={img}
+            src={img}
+            alt="گالری طلا و نقره پرنا زر"
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
+              idx === heroIdx ? "opacity-45 scale-105" : "opacity-0 pointer-events-none"
+            }`}
+          />
+        ))}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#140508]/90 via-[#2B0810]/65 to-[#140508]" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(223,183,108,0.14)_0%,transparent_65%)] pointer-events-none" />
 
-        <div className="relative z-10 max-w-3xl mx-auto px-5 sm:px-8 pt-24 pb-12 text-center flex flex-col items-center">
+        <div className="relative z-10 max-w-3xl mx-auto px-5 sm:px-8 pt-24 pb-14 text-center flex flex-col items-center">
           {goldRate > 0 && (
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#DFB76C]/35 bg-black/40 backdrop-blur-md px-4 py-1.5 text-[11px] sm:text-xs font-bold text-[#DFB76C]">
               <TrendingUp size={13} className="text-emerald-400" />
@@ -310,6 +385,42 @@ export default function LandingUI({
               <Sparkles size={15} className="text-[#DFB76C]" /> سفارش ساخت اختصاصی
             </Link>
           </div>
+        </div>
+      </section>
+
+      {/* 2. SHOP BY CATEGORY (4-Column 1:1 Editorial Grid) */}
+      <section className="max-w-[1320px] mx-auto px-5 sm:px-8 pt-12 sm:pt-16">
+        <div className="flex items-end justify-between mb-6">
+          <div>
+            <span className="text-xs font-mono tracking-[0.2em] text-[#3B0B14] dark:text-[#DFB76C] uppercase font-black block">
+              SHOP BY CATEGORY
+            </span>
+            <h2 className="text-sm sm:text-base font-bold text-[#6E3A44] dark:text-zinc-300 mt-0.5">
+              دسته‌بندی محصولات
+            </h2>
+          </div>
+          <Link
+            href="/products"
+            className="text-xs font-bold text-[#6E1226] dark:text-[#DFB76C] hover:underline flex items-center gap-1"
+          >
+            همه محصولات <ArrowLeft size={14} />
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+          {VISUAL_CATEGORIES.map((cat) => (
+            <Link key={cat.label} href={cat.href} className="group block">
+              <div className="aspect-square w-full overflow-hidden rounded-xl bg-[#FAF6F0] dark:bg-[#1C080E]">
+                <img
+                  src={cat.image}
+                  alt={cat.label}
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+              </div>
+              <p className="mt-2.5 text-xs sm:text-sm font-black text-[#3B0B14] dark:text-zinc-100 group-hover:text-[#6E1226] dark:group-hover:text-[#DFB76C] transition">
+                {cat.label}
+              </p>
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -551,8 +662,118 @@ export default function LandingUI({
         </div>
       </section>
 
+      {/* 5.5 GIFT BY BUDGET (Interactive Product Row) */}
+      <section className="max-w-[1320px] mx-auto px-5 sm:px-8 pb-14">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-3 border-b border-[#3B0B14]/10 dark:border-white/10">
+          <div>
+            <span className="text-[10px] font-mono tracking-[0.25em] text-[#6E1226] dark:text-[#DFB76C] uppercase font-bold block mb-1">
+              GIFT GUIDE
+            </span>
+            <h2 className="text-xl sm:text-2xl font-black text-[#3B0B14] dark:text-white font-heading flex items-center gap-2">
+              <Gift size={20} className="text-[#6E1226] dark:text-[#DFB76C]" />
+              پیشنهاد هدیه بر اساس بودجه
+            </h2>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {GIFT_BUDGETS.map((g) => (
+              <button
+                key={g.key}
+                type="button"
+                onClick={() => setGiftTab(g.key)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                  giftTab === g.key
+                    ? "bg-[#3B0B14] text-white dark:bg-[#DFB76C] dark:text-[#140508]"
+                    : "bg-white dark:bg-[#1C080E] text-[#6E3A44] dark:text-zinc-300 border border-[#3B0B14]/10 dark:border-white/10"
+                }`}
+              >
+                {g.title}
+              </button>
+            ))}
+          </div>
+        </div>
+        {giftProducts.length > 0 && (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-5 sm:gap-7">
+            {giftProducts.map((p) => (
+              <Link key={`gift-${p.id}`} href={`/products/${p.id}`} className="group block">
+                <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#FAF6F0] dark:bg-[#1C080E] flex items-center justify-center">
+                  {p.image ? (
+                    <img
+                      src={p.image}
+                      alt={p.name}
+                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                  ) : (
+                    <p.Icon />
+                  )}
+                </div>
+                <div className="pt-3 space-y-1">
+                  <h3 className="text-xs sm:text-sm font-black text-[#3B0B14] dark:text-white line-clamp-1 group-hover:text-[#6E1226] dark:group-hover:text-[#DFB76C] transition">
+                    {p.name}
+                  </h3>
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-[#6E3A44] dark:text-zinc-400">{p.weight} گرم</span>
+                    <span className="font-mono font-black text-[#6E1226] dark:text-[#DFB76C]">{p.price}</span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* 5.8 CUSTOMER REVIEWS CAROUSEL */}
+      <section className="w-full py-12 sm:py-16 overflow-hidden bg-[#F4EDE3] dark:bg-[#19060B]">
+        <div className="max-w-[1320px] mx-auto px-5 sm:px-8 text-center mb-8">
+          <div className="inline-flex items-center gap-2 rounded-full bg-white dark:bg-[#1C080E] px-4 py-1.5 text-[11px] font-bold text-[#3B0B14] dark:text-zinc-200 shadow-xs border border-[#DFB76C]/30 mb-3">
+            <span className="flex items-center gap-0.5 text-amber-500">
+              <Star size={12} fill="currentColor" />
+              <Star size={12} fill="currentColor" />
+              <Star size={12} fill="currentColor" />
+              <Star size={12} fill="currentColor" />
+              <Star size={12} fill="currentColor" />
+            </span>
+            <span>۴.۹ از ۵ — بیش از ۵۵ نظر</span>
+          </div>
+          <h2 className="text-xl sm:text-2xl font-black text-[#3B0B14] dark:text-white font-heading">
+            مشتریان درباره پرنا زر چی میگن؟
+          </h2>
+        </div>
+
+        <div className="relative overflow-hidden" dir="ltr">
+          <div className="marquee-track gap-4 sm:gap-5 px-4">
+            {[...CUSTOMER_REVIEWS, ...CUSTOMER_REVIEWS].map((rev, idx) => (
+              <div
+                key={`${rev.name}-${idx}`}
+                dir="rtl"
+                className="w-[270px] sm:w-[310px] shrink-0 rounded-2xl bg-white dark:bg-[#1C080E] p-5 shadow-xs border border-[#3B0B14]/5 dark:border-white/10 flex flex-col justify-between gap-4"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-0.5 text-amber-500">
+                    <Star size={13} fill="currentColor" />
+                    <Star size={13} fill="currentColor" />
+                    <Star size={13} fill="currentColor" />
+                    <Star size={13} fill="currentColor" />
+                    <Star size={13} fill="currentColor" />
+                  </span>
+                  <Quote size={16} className="text-[#3B0B14]/20 dark:text-white/20" />
+                </div>
+                <p className="text-xs text-[#3B0B14] dark:text-zinc-200 leading-relaxed min-h-[48px]">
+                  {rev.text}
+                </p>
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#3B0B14]/5 dark:border-white/10">
+                  <span className="text-xs font-black text-[#3B0B14] dark:text-zinc-100">{rev.name}</span>
+                  <span className="h-7 w-7 rounded-full bg-[#3B0B14]/10 dark:bg-white/10 flex items-center justify-center text-[11px] font-black text-[#6E1226] dark:text-[#DFB76C]">
+                    {rev.name.charAt(0)}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* 6. UNIFIED LUXURY VIP CLUB & GUARANTEE SECTION */}
-      <section className="w-full bg-gradient-to-b from-[#2B0810] to-[#140508] text-white py-14 sm:py-20">
+      <section className="w-full bg-gradient-to-b from-[#2B0810] to-[#1D050A] text-white py-14 sm:py-20 border-b border-[#DFB76C]/20">
         <div className="max-w-[1320px] mx-auto px-5 sm:px-8 space-y-12">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="max-w-2xl space-y-2">

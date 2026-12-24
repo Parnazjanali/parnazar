@@ -1145,7 +1145,7 @@ export default function DashboardReportsPage() {
             </div>
 
             <h1 className="text-xl font-black text-[#3B0B14] dark:text-zinc-100">
-              گزارش‌های فروش و تحلیل سود و زیان طلا (P&L)
+              گزارش‌های فروش و تحلیل سود و زیان طلا <span dir="ltr">(P&amp;L)</span>
             </h1>
           </div>
 

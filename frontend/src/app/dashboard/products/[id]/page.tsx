@@ -670,9 +670,11 @@ export default function ProductDetailsPage() {
               </h3>
               <div className="space-y-2.5 text-xs">
                 <div className="flex items-center justify-between py-1.5 border-b border-black/5 dark:border-white/5">
-                  <span className="text-[#6E3A44] dark:text-zinc-400">رنگ طلای پایه:</span>
+                  <span className="text-[#6E3A44] dark:text-zinc-400">
+                    {product.metal === "silver" || String(product.sku || "").toUpperCase().startsWith("SLV") ? "جنس و آبکاری:" : "رنگ طلای پایه:"}
+                  </span>
                   <span className="font-bold text-[#3B0B14] dark:text-zinc-200">
-                    {color ? getColorName(color) : "طلای زرد"}
+                    {product.metal === "silver" || String(product.sku || "").toUpperCase().startsWith("SLV") ? "نقره ۹۲۵ (آبکاری رودیوم)" : color ? getColorName(color) : "طلای زرد"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-1.5 border-b border-black/5 dark:border-white/5">
@@ -720,10 +722,21 @@ export default function ProductDetailsPage() {
                 <div className="flex items-center gap-2 rounded-2xl bg-[#FDF8F9] px-3.5 py-2 border border-[#3B0B14]/10 dark:bg-zinc-900/60 dark:border-white/10">
                   <TrendingUp className="h-4 w-4 text-[#8B142D] dark:text-[#DFB76C]" />
                   <div className="text-right">
-                    <div className="text-[10px] text-[#6E3A44] dark:text-zinc-400">مظنه طلای ۱۸ عیار</div>
-                    <div className="font-mono text-xs font-black text-[#3B0B14] dark:text-zinc-100">
-                      {goldRate.toLocaleString("fa-IR")} تومان/گرم
-                    </div>
+                    {product.metal === "silver" || String(product.sku || "").toUpperCase().startsWith("SLV") ? (
+                      <>
+                        <div className="text-[10px] text-[#6E3A44] dark:text-zinc-400">مظنه نقره ۹۲۵</div>
+                        <div className="font-mono text-xs font-black text-[#3B0B14] dark:text-zinc-100">
+                          {(priceCalculation && Number(product.weight) > 0 ? Math.round(priceCalculation.raw / Number(product.weight)) : goldRate).toLocaleString("fa-IR")} تومان/گرم
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="text-[10px] text-[#6E3A44] dark:text-zinc-400">مظنه طلای ۱۸ عیار</div>
+                        <div className="font-mono text-xs font-black text-[#3B0B14] dark:text-zinc-100">
+                          {goldRate.toLocaleString("fa-IR")} تومان/گرم
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
@@ -761,7 +774,7 @@ export default function ProductDetailsPage() {
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     <div className="rounded-2xl border border-[#3B0B14]/10 bg-[#FDF8F9] p-4 dark:border-white/10 dark:bg-zinc-900/40">
                       <span className="text-[11px] font-bold text-[#6E3A44] dark:text-zinc-400">
-                        ۱. ارزش طلای خام
+                        {product.metal === "silver" || String(product.sku || "").toUpperCase().startsWith("SLV") ? "۱. ارزش نقره خام" : "۱. ارزش طلای خام"}
                       </span>
                       <div className="mt-1 font-mono text-sm font-black text-[#3B0B14] dark:text-zinc-100">
                         {priceCalculation.raw.toLocaleString("fa-IR")} تومان

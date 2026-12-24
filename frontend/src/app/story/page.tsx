@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function StoryPage() {
   return (
-    <main className="min-h-screen bg-[#FFFFFF] text-[#3B0B14] font-sans">
+    <main className="min-h-screen bg-[#FAF5EE] text-[#3B0B14] font-sans">
       {/* Hero (با پدینگ کافی جهت قرارگیری صحیح پایین هدر شناور) */}
       <section className="relative overflow-hidden px-6 pb-20 pt-40 lg:pt-48 md:pb-28 border-b border-[#3B0B14]/10">
         <div className="mx-auto max-w-5xl text-center">

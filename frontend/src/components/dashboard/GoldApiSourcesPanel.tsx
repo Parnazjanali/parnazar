@@ -550,7 +550,7 @@ export default function GoldApiSourcesPanel({
             value={selectedDropdownId}
             onChange={(e) => setSelectedDropdownId(e.target.value)}
             disabled={loading || sources.length === 0}
-            className="h-9 w-full sm:max-w-sm rounded-xl border border-[#3B0B14]/15 bg-white px-3 text-xs font-bold text-[#3B0B14] outline-none focus:border-[#8B142D] dark:border-white/15 dark:bg-[#1C080E] dark:text-zinc-100"
+            className="h-9 w-full min-w-[220px] sm:max-w-sm rounded-xl border border-[#3B0B14]/15 bg-white px-3 text-xs font-bold text-[#3B0B14] outline-none focus:border-[#8B142D] dark:border-white/15 dark:bg-[#1C080E] dark:text-zinc-100"
           >
             {sources.map((src) => (
               <option key={src.id} value={src.id}>
