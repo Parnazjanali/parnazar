@@ -1,5 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* 1. معرفی فونت دوران (نسخه با اعداد فارسی - woff2) */
 @font-face {

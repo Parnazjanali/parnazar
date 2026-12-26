@@ -742,8 +742,8 @@ export default function ProductsPageClient({
             </div>
           </div>
 
-          {/* نوار قرصی دسته‌بندی‌ها */}
-          <div className="flex flex-wrap items-center justify-start gap-2 pb-2">
+          {/* نوار قرصی دسته‌بندی‌ها — در موبایل یک ردیف اسکرولی تمیز، در دسکتاپ چندخطی بدون برش */}
+          <div className="flex flex-nowrap overflow-x-auto sm:flex-wrap items-center justify-start gap-2 pb-2 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
             {DEFAULT_CATEGORY_PILLS.map((cat) => {
               const active = isPillActive(cat.key, cat.gender, cat.metal);
               return (
