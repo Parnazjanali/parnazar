@@ -509,7 +509,7 @@ export default function LandingUI({
         <div className="absolute inset-0 bg-gradient-to-b from-[#140508]/90 via-[#2B0810]/65 to-[#140508]" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(223,183,108,0.14)_0%,transparent_65%)] pointer-events-none" />
 
-        <div className="relative z-10 max-w-3xl mx-auto px-5 sm:px-8 pt-24 pb-14 text-center flex flex-col items-center">
+        <div className="relative z-10 max-w-3xl mx-auto px-5 sm:px-8 pt-36 sm:pt-40 pb-14 text-center flex flex-col items-center">
           {goldRate > 0 && (
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#DFB76C]/35 bg-black/40 backdrop-blur-md px-4 py-1.5 text-[11px] sm:text-xs font-bold text-[#DFB76C]">
               <TrendingUp size={13} className="text-emerald-400" />
