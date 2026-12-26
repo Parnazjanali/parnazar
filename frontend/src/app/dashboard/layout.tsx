@@ -12,6 +12,15 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }>) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
+
+  const handleToggleSidebar = () => {
+    if (typeof window !== "undefined" && window.innerWidth >= 1024) {
+      setDesktopSidebarOpen((prev) => !prev);
+    } else {
+      setMobileSidebarOpen((prev) => !prev);
+    }
+  };
 
   return (
     <div
@@ -19,12 +28,16 @@ export default function DashboardLayout({
       className="min-h-screen bg-[#FFFFFF] text-[#3B0B14] transition-colors duration-300 dark:bg-[#140508] dark:text-zinc-100 font-sans print:bg-white print:text-black print:min-h-0"
     >
       <div className="flex min-h-screen print:block">
-        {/* سایدبار دسکتاپ (ثابت در سمت راست - مخفی در زمان چاپ) */}
-        <aside className="fixed inset-y-0 right-0 z-40 hidden w-72 lg:block print:hidden">
+        {/* سایدبار کشویی دسکتاپ */}
+        <aside
+          className={`fixed inset-y-0 right-0 z-40 hidden w-72 lg:block print:hidden transition-transform duration-300 ease-in-out ${
+            desktopSidebarOpen ? "translate-x-0" : "translate-x-full"
+          }`}
+        >
           <DashboardSidebar />
         </aside>
 
-        {/* سایدبار موبایل به همراه Overlay (مخفی در زمان چاپ) */}
+        {/* سایدبار موبایل به همراه Overlay و اسکرول داخلی */}
         {mobileSidebarOpen ? (
           <div className="fixed inset-0 z-50 lg:hidden print:hidden">
             <button
@@ -34,7 +47,7 @@ export default function DashboardLayout({
               className="absolute inset-0 bg-black/60 backdrop-blur-xs transition-opacity cursor-pointer"
             />
 
-            <div className="absolute inset-y-0 right-0 w-[300px] max-w-[85vw] bg-white shadow-2xl transition-transform dark:bg-[#140508] border-l border-[#3B0B14]/10 dark:border-white/10">
+            <div className="absolute inset-y-0 right-0 flex h-dvh w-[300px] max-w-[85vw] flex-col overflow-hidden bg-white shadow-2xl transition-transform dark:bg-[#140508] border-l border-[#3B0B14]/10 dark:border-white/10">
               <button
                 type="button"
                 onClick={() => setMobileSidebarOpen(false)}
@@ -44,18 +57,24 @@ export default function DashboardLayout({
                 <X className="h-4 w-4" />
               </button>
 
-              <DashboardSidebar
-                mobile
-                onNavigate={() => setMobileSidebarOpen(false)}
-              />
+              <div className="flex-1 overflow-y-auto min-h-0">
+                <DashboardSidebar
+                  mobile
+                  onNavigate={() => setMobileSidebarOpen(false)}
+                />
+              </div>
             </div>
           </div>
         ) : null}
 
-        {/* بخش اصلی و تاپ‌بار با فاصله مناسب از سایدبار در حالت دسکتاپ */}
-        <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden lg:mr-72 print:mr-0 print:w-full print:block">
+        {/* بخش اصلی و تاپ‌بار */}
+        <div
+          className={`flex min-w-0 flex-1 flex-col overflow-x-hidden transition-[margin] duration-300 ease-in-out print:mr-0 print:w-full print:block ${
+            desktopSidebarOpen ? "lg:mr-72" : "lg:mr-0"
+          }`}
+        >
           <div className="print:hidden">
-            <DashboardTopbar onOpenSidebar={() => setMobileSidebarOpen(true)} />
+            <DashboardTopbar onOpenSidebar={handleToggleSidebar} />
           </div>
 
           <main className="mx-auto w-full max-w-[1600px] flex-1 p-4 sm:p-6 lg:p-8 print:p-0 print:m-0 print:max-w-none print:w-full">

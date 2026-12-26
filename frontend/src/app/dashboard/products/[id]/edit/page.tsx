@@ -66,6 +66,7 @@ interface ProductRecord {
   colour?: string;
   isactive?: boolean;
   lead_time_days?: number;
+  available_sizes?: string;
   category?: string[];
   images?: string[];
   expand?: {
@@ -109,6 +110,7 @@ interface ProductForm {
   tax_percent: string;
   colors: string[];
   lead_time_days: string;
+  available_sizes: string;
   description: string;
   short_detail: string;
   isactive: boolean;
@@ -135,6 +137,7 @@ const emptyProductForm: ProductForm = {
   tax_percent: "9",
   colors: ["yellow"],
   lead_time_days: "3",
+  available_sizes: "",
   description: "",
   short_detail: "",
   isactive: true,
@@ -222,7 +225,10 @@ export default function EditProductPage() {
     setLoadError("");
     try {
       const [rates, record] = await Promise.all([
-        getMetalGramPrices(),
+        getMetalGramPrices().catch(() => ({
+          goldRate: 25658600,
+          silverRate: 350000,
+        })),
         pb.collection("products").getOne<ProductRecord>(productId, {
           requestKey: null,
           expand: "category",
@@ -267,6 +273,7 @@ export default function EditProductPage() {
             ? parsedColors
             : [detectedMetal === "silver" ? "white" : "yellow"],
         lead_time_days: String(record.lead_time_days ?? 3),
+        available_sizes: String(record.available_sizes || ""),
         description: record.description || "",
         short_detail: record.short_detail || "",
         isactive: record.isactive !== false,
@@ -310,7 +317,7 @@ export default function EditProductPage() {
   useEffect(() => {
     void loadProduct();
     void loadCategories();
-  }, [loadProduct, loadCategories]);
+  }, [productId]);
 
   const updateForm = <K extends keyof ProductForm>(
     key: K,
@@ -529,6 +536,7 @@ export default function EditProductPage() {
         tax_percent: Number(form.tax_percent) || 0,
         colour: form.colors.join(","),
         lead_time_days: Number(form.lead_time_days) || 3,
+        available_sizes: form.available_sizes.trim(),
         description: form.description.trim(),
         short_detail: form.short_detail.trim(),
         isactive: form.isactive,
@@ -841,6 +849,63 @@ export default function EditProductPage() {
                   onChange={(e) => updateForm("lead_time_days", e.target.value)}
                   className="font-mono text-xs font-bold"
                 />
+              </div>
+
+              {/* سایزها / طول‌های مجاز */}
+              <div className="sm:col-span-2">
+                <label className="mb-2 block text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
+                  سایزها / طول‌های مجاز (اختیاری — با ویرگول جدا کنید)
+                </label>
+                <Input
+                  type="text"
+                  value={form.available_sizes}
+                  onChange={(e) =>
+                    updateForm("available_sizes", e.target.value)
+                  }
+                  placeholder="مثال: 40 سانت, 45 سانت, 50 سانت یا 52, 54, 56"
+                  className="text-xs font-bold"
+                />
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10.5px] font-bold text-[#6E3A44] dark:text-zinc-400">
+                    پیشنهاد سریع:
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateForm(
+                        "available_sizes",
+                        "50, 52, 54, 56, 58, 60",
+                      )
+                    }
+                    className="rounded-lg border border-[#3B0B14]/15 bg-[#FAF5EE] px-2.5 py-1 text-[10.5px] font-bold text-[#3B0B14] hover:border-[#8B142D] dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200 cursor-pointer"
+                  >
+                    سایز انگشتر
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateForm(
+                        "available_sizes",
+                        "15 سانت, 16 سانت, 17 سانت, 18 سانت, 19 سانت",
+                      )
+                    }
+                    className="rounded-lg border border-[#3B0B14]/15 bg-[#FAF5EE] px-2.5 py-1 text-[10.5px] font-bold text-[#3B0B14] hover:border-[#8B142D] dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200 cursor-pointer"
+                  >
+                    طول دستبند
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateForm(
+                        "available_sizes",
+                        "40 سانت, 45 سانت, 50 سانت, 55 سانت",
+                      )
+                    }
+                    className="rounded-lg border border-[#3B0B14]/15 bg-[#FAF5EE] px-2.5 py-1 text-[10.5px] font-bold text-[#3B0B14] hover:border-[#8B142D] dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200 cursor-pointer"
+                  >
+                    طول گردنبند
+                  </button>
+                </div>
               </div>
 
               {/* Colors Multi-Select */}

@@ -208,7 +208,7 @@ export default function DashboardPaymentGatewaysPage() {
 
   useEffect(() => {
     void fetchGateways();
-  }, [fetchGateways]);
+  }, []);
 
   // باز کردن فرم ساخت درگاه جدید
   const openNewGatewayModal = () => {

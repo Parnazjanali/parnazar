@@ -79,7 +79,7 @@ export default function AddressesPage() {
 
   useEffect(() => {
     loadAddresses();
-  }, [loadAddresses]);
+  }, []);
 
   async function loadAddresses() {
     try {

@@ -168,7 +168,7 @@ export default function DashboardBlogPage() {
         pb.collection("blog_posts").unsubscribe("*");
       };
     } catch {}
-  }, [fetchData]);
+  }, []);
 
   /* =========================================================
      Open Add / Edit Modal
@@ -385,10 +385,6 @@ export default function DashboardBlogPage() {
               مدیریت مجله و مقالات وبلاگ
             </h1>
           </div>
-          <p className="text-xs sm:text-sm text-[#6E3A44] dark:text-zinc-400">
-            ایجاد، ویرایش، مدیریت وضعیت انتشار و حذف مقالات در جدول blog_posts
-            پاکت‌بیس.
-          </p>
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -573,9 +569,108 @@ export default function DashboardBlogPage() {
           </p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-[#1C080E] rounded-3xl border border-[#3B0B14]/10 dark:border-white/10 overflow-hidden shadow-xs">
-          <div className="overflow-x-auto">
-            <table className="w-full text-right text-xs">
+        <>
+          {/* Mobile Card Layout */}
+          <div className="grid grid-cols-1 gap-4 md:hidden">
+            {filteredPosts.map((post) => (
+              <div
+                key={`mob-${post.id}`}
+                className="rounded-3xl border border-[#3B0B14]/12 bg-white dark:bg-[#1C080E] p-4 shadow-xs space-y-3"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-2xl bg-zinc-100 border border-[#3B0B14]/10">
+                    <img
+                      src={post.image || "/banner.webp"}
+                      alt={post.title}
+                      className="h-full w-full object-cover"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = "/banner.webp";
+                      }}
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <h4 className="font-black text-[#3B0B14] dark:text-white line-clamp-2 text-xs leading-5">
+                      {post.title}
+                    </h4>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge
+                        variant="outline"
+                        className="text-[10px] font-bold border-[#DFB76C]/40 bg-[#DFB76C]/10 text-[#8B142D] dark:text-[#DFB76C]"
+                      >
+                        {post.category || "عمومی"}
+                      </Badge>
+                      <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[#6E3A44] dark:text-zinc-400">
+                        <Eye size={11} className="text-[#DFB76C]" />
+                        {(post.views || 0).toLocaleString("fa-IR")}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleTogglePublished(post)}
+                  className={cn(
+                    "flex w-full items-center justify-between rounded-xl border px-3 py-2 text-xs font-bold transition cursor-pointer",
+                    post.published
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300"
+                      : "border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-400",
+                  )}
+                >
+                  <span>
+                    {post.published ? "نمایش در سایت (فعال)" : "مخفی در سایت"}
+                  </span>
+                  <span
+                    className={cn(
+                      "h-2.5 w-2.5 rounded-full",
+                      post.published ? "bg-emerald-500" : "bg-zinc-400",
+                    )}
+                  />
+                </button>
+
+                <div className="flex items-center justify-between gap-2 border-t border-[#3B0B14]/10 dark:border-white/10 pt-2.5">
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleOpenEditModal(post)}
+                      className="h-8 px-2.5 rounded-xl border-[#3B0B14]/20 hover:border-[#8B142D] hover:bg-[#8B142D]/10 text-xs font-bold"
+                    >
+                      <Edit3
+                        size={13}
+                        className="ml-1 text-[#8B142D] dark:text-[#DFB76C]"
+                      />
+                      <span>ویرایش</span>
+                    </Button>
+                    <Link
+                      href={`/blog/${post.slug || post.id}`}
+                      target="_blank"
+                      className="inline-flex items-center gap-1 h-8 px-2.5 rounded-xl border border-dashed border-[#3B0B14]/20 text-[11px] font-bold text-[#6E3A44] dark:text-zinc-300"
+                    >
+                      <ExternalLink size={12} />
+                      <span>مشاهده</span>
+                    </Link>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      setPostToDelete(post);
+                      setDeleteModalOpen(true);
+                    }}
+                    className="h-8 w-8 p-0 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                  >
+                    <Trash2 size={14} />
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table Layout */}
+          <div className="hidden md:block bg-white dark:bg-[#1C080E] rounded-3xl border border-[#3B0B14]/10 dark:border-white/10 overflow-hidden shadow-xs">
+            <div className="overflow-x-auto">
+              <table className="w-full text-right text-xs">
               <thead className="bg-[#FAF8F5] dark:bg-black/30 border-b border-[#3B0B14]/10 dark:border-white/10 text-[#6E3A44] dark:text-zinc-400 font-bold">
                 <tr>
                   <th className="py-3.5 px-4">کاور و عنوان مقاله</th>
@@ -662,12 +757,12 @@ export default function DashboardBlogPage() {
                         {post.published ? (
                           <>
                             <CheckCircle2 size={12} />
-                            <span>منتشر شده</span>
+                            <span>نمایش در سایت</span>
                           </>
                         ) : (
                           <>
                             <XCircle size={12} />
-                            <span>پیش‌نویس</span>
+                            <span>مخفی در سایت</span>
                           </>
                         )}
                       </button>
@@ -727,6 +822,7 @@ export default function DashboardBlogPage() {
             </table>
           </div>
         </div>
+        </>
       )}
 
       {/* =========================================================

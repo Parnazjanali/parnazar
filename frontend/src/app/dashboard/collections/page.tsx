@@ -46,6 +46,7 @@ export interface ExclusiveCollectionItem {
   story?: string;
   image?: string;
   featured?: boolean;
+  is_visible?: boolean;
   sort_order?: number;
   created?: string;
   updated?: string;
@@ -154,7 +155,7 @@ export default function DashboardCollectionsPage() {
     } catch {
       // fallback
     }
-  }, [fetchData]);
+  }, []);
 
   /* =========================================================
      Open Add / Edit Modal
@@ -192,6 +193,28 @@ export default function DashboardCollectionsPage() {
   /* =========================================================
      Save (Create or Update)
   ========================================================= */
+  const handleToggleVisible = async (col: ExclusiveCollectionItem) => {
+    const currentlyVisible = col.is_visible !== false;
+    const nextVisible = !currentlyVisible;
+    try {
+      await pb
+        .collection("exclusive_collections")
+        .update(col.id, { is_visible: nextVisible });
+      setCollections((prev) =>
+        prev.map((item) =>
+          item.id === col.id ? { ...item, is_visible: nextVisible } : item,
+        ),
+      );
+      toast.success(
+        nextVisible
+          ? `کالکشن «${col.title}» در سایت نمایش داده می‌شود.`
+          : `کالکشن «${col.title}» در سایت مخفی شد.`,
+      );
+    } catch {
+      toast.error("خطا در تغییر وضعیت نمایش کالکشن.");
+    }
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -328,10 +351,6 @@ export default function DashboardCollectionsPage() {
               مدیریت کالکشن‌های اختصاصی
             </h1>
           </div>
-          <p className="text-xs sm:text-sm text-[#6E3A44] dark:text-zinc-400">
-            تعریف و ویرایش مجموعه‌های انحصاری پرنا زر در پاکت‌بیس (جدول
-            exclusive_collections) و اتصال به آثار ویترین.
-          </p>
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -543,42 +562,69 @@ export default function DashboardCollectionsPage() {
                 </div>
 
                 {/* دکمه‌های عملیات */}
-                <div className="border-t border-[#3B0B14]/10 dark:border-white/10 pt-3.5 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1">
+                <div className="border-t border-[#3B0B14]/10 dark:border-white/10 pt-3.5 space-y-2.5">
+                  <button
+                    type="button"
+                    onClick={() => void handleToggleVisible(col)}
+                    className={cn(
+                      "flex w-full items-center justify-between rounded-xl border px-3 py-2 text-xs font-bold transition cursor-pointer",
+                      col.is_visible !== false
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300"
+                        : "border-zinc-200 bg-zinc-50 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-400",
+                    )}
+                  >
+                    <span>
+                      {col.is_visible !== false
+                        ? "نمایش در سایت (فعال)"
+                        : "مخفی در سایت"}
+                    </span>
+                    <span
+                      className={cn(
+                        "h-2.5 w-2.5 rounded-full",
+                        col.is_visible !== false
+                          ? "bg-emerald-500"
+                          : "bg-zinc-400",
+                      )}
+                    />
+                  </button>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleOpenEditModal(col)}
+                        className="rounded-xl h-8 px-2.5 text-xs font-bold border-[#3B0B14]/20 hover:border-[#8B142D] hover:bg-[#8B142D]/10"
+                      >
+                        <Edit3
+                          size={13}
+                          className="ml-1 text-[#8B142D] dark:text-[#DFB76C]"
+                        />
+                        ویرایش
+                      </Button>
+
+                      <Link
+                        href={`/collections/${col.slug}`}
+                        target="_blank"
+                        className="inline-flex items-center gap-1 h-8 px-2.5 rounded-xl border border-dashed border-[#3B0B14]/20 text-[11.5px] font-bold text-[#6E3A44] dark:text-zinc-300 hover:text-[#3B0B14] hover:border-[#3B0B14]/50 transition"
+                      >
+                        <ExternalLink size={12} />
+                        مشاهده
+                      </Link>
+                    </div>
+
                     <Button
                       size="sm"
-                      variant="outline"
-                      onClick={() => handleOpenEditModal(col)}
-                      className="rounded-xl h-8 px-2.5 text-xs font-bold border-[#3B0B14]/20 hover:border-[#8B142D] hover:bg-[#8B142D]/10"
+                      variant="ghost"
+                      onClick={() => {
+                        setCollectionToDelete(col);
+                        setDeleteModalOpen(true);
+                      }}
+                      className="h-8 px-2 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl"
                     >
-                      <Edit3
-                        size={13}
-                        className="ml-1 text-[#8B142D] dark:text-[#DFB76C]"
-                      />
-                      ویرایش
+                      <Trash2 size={14} />
                     </Button>
-
-                    <Link
-                      href={`/collections/${col.slug}`}
-                      target="_blank"
-                      className="inline-flex items-center gap-1 h-8 px-2.5 rounded-xl border border-dashed border-[#3B0B14]/20 text-[11.5px] font-bold text-[#6E3A44] dark:text-zinc-300 hover:text-[#3B0B14] hover:border-[#3B0B14]/50 transition"
-                    >
-                      <ExternalLink size={12} />
-                      نمایش
-                    </Link>
                   </div>
-
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => {
-                      setCollectionToDelete(col);
-                      setDeleteModalOpen(true);
-                    }}
-                    className="h-8 px-2 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl"
-                  >
-                    <Trash2 size={14} />
-                  </Button>
                 </div>
               </div>
             );

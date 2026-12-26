@@ -533,14 +533,14 @@ export default function ProductDetailsPage() {
                 <h1 className="text-2xl font-black tracking-tight text-[#3B0B14] sm:text-3xl dark:text-zinc-100">
                   {productName}
                 </h1>
-                <div className="mt-1 flex items-center gap-2">
-                  <span className="font-mono text-xs font-black text-[#8B142D] dark:text-[#DFB76C]">
+                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="font-mono text-xs font-black text-[#8B142D] dark:text-[#DFB76C] whitespace-nowrap">
                     {product.sku || `#${product.id.slice(0, 8)}`}
                   </span>
                   <button
                     type="button"
                     onClick={handleCopySku}
-                    className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                    className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 shrink-0"
                     title="کپی شناسه کالا"
                   >
                     {copiedSku ? (
@@ -549,19 +549,20 @@ export default function ProductDetailsPage() {
                       <Copy className="h-3.5 w-3.5" />
                     )}
                   </button>
-                  <span className="text-xs text-[#6E3A44] dark:text-zinc-400">
+                  <span className="hidden sm:inline text-xs text-[#6E3A44] dark:text-zinc-400">
                     ·
                   </span>
-                  <span className="text-xs text-[#6E3A44] dark:text-zinc-400">
-                    مظنه مرجع طلا: {goldRate.toLocaleString("fa-IR")} تومان /
-                    گرم
+                  <span className="text-xs text-[#6E3A44] dark:text-zinc-400 whitespace-nowrap">
+                    {isSilverProduct(product)
+                      ? `مظنه مرجع نقره: ${silverRate.toLocaleString("fa-IR")} تومان / گرم`
+                      : `مظنه مرجع طلا: ${goldRate.toLocaleString("fa-IR")} تومان / گرم`}
                   </span>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5 w-full sm:flex sm:flex-wrap sm:items-center sm:w-auto">
             <Button
               variant="outline"
               size="default"
@@ -612,7 +613,12 @@ export default function ProductDetailsPage() {
               <span>{duplicating ? "در حال کپی..." : "کپی کالا"}</span>
             </Button>
 
-            <Button asChild variant="default" size="default" className="gap-2">
+            <Button
+              asChild
+              variant="default"
+              size="default"
+              className="col-span-2 sm:col-span-1 gap-2"
+            >
               <Link href={`/dashboard/products/${product.id}/edit`}>
                 <Edit3 className="h-4 w-4" />
                 <span>ویرایش محصول</span>

@@ -213,7 +213,7 @@ export default function DashboardCareersPage() {
   };
   useEffect(() => {
     void fetchData();
-  }, [fetchData]);
+  }, []);
 
   // باز کردن فرم ساخت موقعیت شغلی جدید
   const openNewPositionModal = () => {

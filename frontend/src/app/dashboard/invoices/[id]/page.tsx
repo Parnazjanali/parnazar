@@ -69,6 +69,7 @@ interface InvoiceRecord {
   paidAmount?: number;
   totalAmount?: number;
   product?: string;
+  productTitle?: string;
   paymentStatus?: "unpaid" | "partial" | "paid" | "refunded";
   discount?: number;
   customerName?: string;
@@ -150,7 +151,7 @@ export default function InvoiceDetailsPage() {
 
   useEffect(() => {
     void loadInvoice();
-  }, [loadInvoice]);
+  }, [invoiceId]);
 
   const handleUpdateInvoice = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -416,7 +417,18 @@ export default function InvoiceDetailsPage() {
               {invoice.goldRate && invoice.goldRate > 0 ? (
                 <div className="mt-2 flex items-center justify-between border-t border-[#3B0B14]/10 pt-2 text-[10px] dark:border-white/10 print:border-zinc-300">
                   <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">
-                    مظنه ۱۸ عیار:
+                    {invoiceItems.some(
+                      (it) =>
+                        String(it.title || "").includes("نقره") ||
+                        Number(it.karat) >= 900,
+                    ) ||
+                    String(invoice.productTitle || "").includes("نقره") ||
+                    String(invoice.invoiceNumber || "")
+                      .toUpperCase()
+                      .startsWith("SLV") ||
+                    Number(invoice.goldRate) < 1500000
+                      ? "مظنه نقره ۹۲۵:"
+                      : "مظنه ۱۸ عیار:"}
                   </span>
                   <span className="font-mono font-bold text-[#3B0B14] dark:text-zinc-200 print:text-black">
                     {Number(invoice.goldRate).toLocaleString("fa-IR")} ت
@@ -482,10 +494,26 @@ export default function InvoiceDetailsPage() {
             <thead>
               <tr className="border-y-2 border-[#3B0B14] bg-[#FDF8F9] text-[11px] font-black text-[#3B0B14] dark:border-[#DFB76C] dark:bg-zinc-900/80 dark:text-zinc-100 print:border-black print:bg-zinc-100 print:text-black">
                 <th className="py-3 px-3 text-center w-12">ردیف</th>
-                <th className="py-3 px-3 min-w-[200px]">شرح مصنوعات طلا</th>
+                <th className="py-3 px-3 min-w-[200px]">
+                  {invoiceItems.some(
+                    (it) =>
+                      String(it.title || "").includes("نقره") ||
+                      Number(it.karat) >= 900,
+                  ) || String(invoice.productTitle || "").includes("نقره")
+                    ? "شرح مصنوعات نقره"
+                    : "شرح مصنوعات طلا"}
+                </th>
                 <th className="py-3 px-3 text-center">عیار</th>
                 <th className="py-3 px-3 text-center">وزن (گرم)</th>
-                <th className="py-3 px-3 text-left">طلای خام (تومان)</th>
+                <th className="py-3 px-3 text-left">
+                  {invoiceItems.some(
+                    (it) =>
+                      String(it.title || "").includes("نقره") ||
+                      Number(it.karat) >= 900,
+                  ) || String(invoice.productTitle || "").includes("نقره")
+                    ? "نقره خام (تومان)"
+                    : "طلای خام (تومان)"}
+                </th>
                 <th className="py-3 px-3 text-center">اجرت</th>
                 <th className="py-3 px-3 text-center">سود</th>
                 <th className="py-3 px-3 text-center">مالیات</th>
@@ -510,7 +538,13 @@ export default function InvoiceDetailsPage() {
                   </td>
 
                   <td className="py-3.5 px-3 text-center font-mono font-bold text-[#6E3A44] dark:text-zinc-300 print:text-black">
-                    {item.karat ? `${item.karat}k` : "۱۸ عیار"}
+                    {String(item.title || "").includes("نقره") ||
+                    Number(item.karat) >= 900 ||
+                    String(invoice.productTitle || "").includes("نقره")
+                      ? "۹۲۵ (نقره)"
+                      : item.karat
+                        ? `${item.karat}k`
+                        : "۱۸ عیار"}
                   </td>
 
                   <td className="py-3.5 px-3 text-center font-mono font-black text-[#3B0B14] dark:text-zinc-100 print:text-black">
@@ -554,7 +588,15 @@ export default function InvoiceDetailsPage() {
                 size={16}
                 className="text-[#8B142D] dark:text-[#DFB76C] print:text-black"
               />
-              <span>ضمانت اصالت و شرایط معامله طلا:</span>
+              <span>
+                {invoiceItems.some(
+                  (it) =>
+                    String(it.title || "").includes("نقره") ||
+                    Number(it.karat) >= 900,
+                ) || String(invoice.productTitle || "").includes("نقره")
+                  ? "ضمانت اصالت و شرایط معامله نقره:"
+                  : "ضمانت اصالت و شرایط معامله طلا:"}
+              </span>
             </div>
 
             <p className="text-[11px] text-[#6E3A44] dark:text-zinc-400 print:text-zinc-700 leading-6">
@@ -586,7 +628,15 @@ export default function InvoiceDetailsPage() {
 
           <div className="rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] p-5 text-xs space-y-2.5 dark:border-white/10 dark:bg-zinc-900/60 print:border-zinc-300 print:bg-white">
             <div className="flex justify-between text-[#6E3A44] dark:text-zinc-400 print:text-zinc-700">
-              <span>مجموع وزن طلا:</span>
+              <span>
+                {invoiceItems.some(
+                  (it) =>
+                    String(it.title || "").includes("نقره") ||
+                    Number(it.karat) >= 900,
+                ) || String(invoice.productTitle || "").includes("نقره")
+                  ? "مجموع وزن نقره:"
+                  : "مجموع وزن طلا:"}
+              </span>
               <span className="font-mono font-black text-[#3B0B14] dark:text-zinc-100 print:text-black">
                 {invoice.totalWeight
                   ? Number(invoice.totalWeight).toFixed(3)

@@ -345,7 +345,7 @@ export default function DashboardProducts() {
 
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [goldRate, setGoldRate] = useState<number>(25658600);
-  const [_silverRate, setSilverRate] = useState<number>(350000);
+  const [silverRate, setSilverRate] = useState<number>(350000);
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
@@ -420,29 +420,49 @@ export default function DashboardProducts() {
     return Array.from(categorySet).sort((a, b) => a.localeCompare(b, "fa"));
   }, [products]);
 
-  // Enhanced Stat Cards Calculations
+  // Enhanced Stat Cards Calculations (تفکیک دقیق صندوق طلا و صندوق نقره)
   const stats = useMemo(() => {
-    const totalWeight = products.reduce(
+    const goldProducts = products.filter((p) => p.metal !== "silver");
+    const silverProducts = products.filter((p) => p.metal === "silver");
+
+    const goldWeight = goldProducts.reduce(
+      (sum, p) => sum + p.weight * Math.max(p.stock, 0),
+      0,
+    );
+    const silverWeight = silverProducts.reduce(
       (sum, p) => sum + p.weight * Math.max(p.stock, 0),
       0,
     );
 
-    const totalGoldValue = Math.round(totalWeight * goldRate);
+    const totalGoldValue = Math.round(goldWeight * goldRate);
+    const totalSilverValue = Math.round(silverWeight * silverRate);
 
-    const totalWageSum = products.reduce((sum, p) => sum + p.wage, 0);
-    const avgWage = products.length > 0 ? totalWageSum / products.length : 0;
+    const avgGoldWage =
+      goldProducts.length > 0
+        ? goldProducts.reduce((sum, p) => sum + p.wage, 0) / goldProducts.length
+        : 0;
+    const avgSilverWage =
+      silverProducts.length > 0
+        ? silverProducts.reduce((sum, p) => sum + p.wage, 0) /
+          silverProducts.length
+        : 0;
 
     return {
       total: products.length,
+      goldCount: goldProducts.length,
+      silverCount: silverProducts.length,
       available: products.filter((p) => p.status === "available").length,
       lowStock: products.filter((p) => p.status === "low_stock").length,
       outOfStock: products.filter((p) => p.status === "out_of_stock").length,
       vitrineActive: products.filter((p) => p.isActive).length,
-      totalWeight,
+      goldWeight,
+      silverWeight,
       totalGoldValue,
-      avgWage,
+      totalSilverValue,
+      avgGoldWage,
+      avgSilverWage,
     };
-  }, [products, goldRate]);
+  }, [products, goldRate, silverRate]);
 
   const filteredProducts = useMemo(() => {
     const query = searchTerm.trim().toLocaleLowerCase("fa");
@@ -633,18 +653,24 @@ export default function DashboardProducts() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-5 rounded-3xl border border-[#3B0B14]/12 bg-white/80 p-5 shadow-xs backdrop-blur-md transition-colors lg:flex-row lg:items-center lg:p-6 dark:border-white/10 dark:bg-[#1C080E]/80">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
-            </span>
-            <span className="text-xs font-black text-[#8B142D] dark:text-[#DFB76C]">
-              کاتالوگ طلا · ویترین آنلاین
-            </span>
-            <span className="text-xs text-zinc-400">|</span>
-            <span className="text-xs font-mono font-bold text-[#6E3A44] dark:text-zinc-400">
-              مظنه ۱۸ عیار: {goldRate.toLocaleString("fa-IR")} تومان
-            </span>
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <span className="relative flex h-2.5 w-2.5 shrink-0">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+              </span>
+              <span className="text-xs font-black text-[#8B142D] dark:text-[#DFB76C]">
+                کاتالوگ طلا و نقره · ویترین آنلاین
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-xl border border-[#DFB76C]/30 bg-[#FAF5EE] px-2.5 py-1 text-[11px] font-mono font-bold text-[#6E3A44] dark:border-[#DFB76C]/20 dark:bg-zinc-900/60 dark:text-[#DFB76C]">
+                طلای ۱۸: {goldRate.toLocaleString("fa-IR")} ت
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-xl border border-slate-300/60 bg-slate-50 px-2.5 py-1 text-[11px] font-mono font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300">
+                نقره ۹۲۵: {silverRate.toLocaleString("fa-IR")} ت
+              </span>
+            </div>
           </div>
 
           <h1 className="mt-2 text-2xl font-black text-[#3B0B14] sm:text-3xl dark:text-zinc-100">
@@ -693,10 +719,20 @@ export default function DashboardProducts() {
           unit="قلم کالا"
           accent="gold"
           icon={Boxes}
-          description="تنوع اقلام طلا و زیورآلات"
+          description="تنوع اقلام طلا و نقره"
           secondaryInfo={{
-            label: "ارزش تقریبی موجودی طلا",
-            value: `${(stats.totalGoldValue / 1_000_000).toLocaleString("fa-IR", { maximumFractionDigits: 1 })} میلیون تومان`,
+            label:
+              stats.goldWeight > 0 && stats.silverWeight > 0
+                ? "صندوق طلا / نقره"
+                : stats.silverWeight > 0
+                  ? "ارزش تقریبی صندوق نقره"
+                  : "ارزش تقریبی صندوق طلا",
+            value:
+              stats.goldWeight > 0 && stats.silverWeight > 0
+                ? `${(stats.totalGoldValue / 1_000_000).toLocaleString("fa-IR", { maximumFractionDigits: 1 })}م طلا · ${(stats.totalSilverValue / 1_000_000).toLocaleString("fa-IR", { maximumFractionDigits: 1 })}م نقره`
+                : stats.silverWeight > 0
+                  ? `${(stats.totalSilverValue / 1_000_000).toLocaleString("fa-IR", { maximumFractionDigits: 1 })} میلیون تومان`
+                  : `${(stats.totalGoldValue / 1_000_000).toLocaleString("fa-IR", { maximumFractionDigits: 1 })} میلیون تومان`,
           }}
           isLoading={isLoading}
         />
@@ -711,8 +747,18 @@ export default function DashboardProducts() {
           trendType="positive"
           description="آماده تحویل و خرید آنلاین مشتریان"
           secondaryInfo={{
-            label: "مجموع وزن طلای موجود",
-            value: `${stats.totalWeight.toFixed(2)} گرم`,
+            label:
+              stats.goldWeight > 0 && stats.silverWeight > 0
+                ? "وزن طلا / نقره"
+                : stats.silverWeight > 0
+                  ? "مجموع وزن نقره موجود"
+                  : "مجموع وزن طلای موجود",
+            value:
+              stats.goldWeight > 0 && stats.silverWeight > 0
+                ? `${stats.goldWeight.toFixed(2)} گرم طلا · ${stats.silverWeight.toFixed(2)} گرم نقره`
+                : stats.silverWeight > 0
+                  ? `${stats.silverWeight.toFixed(2)} گرم`
+                  : `${stats.goldWeight.toFixed(2)} گرم`,
           }}
           isLoading={isLoading}
         />
@@ -733,9 +779,25 @@ export default function DashboardProducts() {
         />
 
         <DashboardStatCard
-          title="میانگین اجرت ساخت طلا"
-          value={`${stats.avgWage.toFixed(1)}٪`}
-          unit="کارمزد ساخت"
+          title={
+            stats.goldCount > 0 && stats.silverCount === 0
+              ? "میانگین اجرت ساخت طلا"
+              : stats.silverCount > 0 && stats.goldCount === 0
+                ? "میانگین اجرت ساخت نقره"
+                : "میانگین اجرت ساخت"
+          }
+          value={
+            stats.goldCount > 0 && stats.silverCount > 0
+              ? `${stats.avgGoldWage.toFixed(1)}٪`
+              : stats.silverCount > 0
+                ? `${stats.avgSilverWage.toFixed(1)}٪`
+                : `${stats.avgGoldWage.toFixed(1)}٪`
+          }
+          unit={
+            stats.goldCount > 0 && stats.silverCount > 0
+              ? `طلا (نقره: ${stats.avgSilverWage.toFixed(1)}٪)`
+              : "کارمزد ساخت"
+          }
           accent="default"
           icon={Percent}
           description={`تعداد ${stats.outOfStock.toLocaleString("fa-IR")} کالا اتمام موجودی`}
@@ -789,7 +851,7 @@ export default function DashboardProducts() {
           </div>
 
           {/* Filters row */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:flex lg:flex-wrap lg:items-center">
             {/* Metal Filter */}
             <div className="flex items-center gap-1.5 rounded-2xl border border-[#3B0B14]/12 bg-[#FDF8F9] px-3 py-1.5 text-xs font-bold dark:border-white/10 dark:bg-zinc-900/60">
               <Sparkles className="h-3.5 w-3.5 text-[#8B142D] dark:text-[#DFB76C]" />

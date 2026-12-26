@@ -304,6 +304,21 @@ export default function OrderDetailsPage() {
 
   const handleTriggerInvoice = async () => {
     if (!order) return;
+    if (order.status === "cancelled") {
+      setError("صدور فاکتور برای سفارش‌های لغوشده امکان‌پذیر نیست.");
+      return;
+    }
+    const isPaidOrApproved =
+      order.paymentStatus === "paid" ||
+      order.status === "paid" ||
+      order.status === "processing" ||
+      order.status === "delivered";
+    if (!isPaidOrApproved) {
+      setError(
+        "صدور فاکتور تنها برای سفارش‌های پرداخت‌شده و تأییدشده توسط مدیر مجاز است.",
+      );
+      return;
+    }
 
     setIsUpdating(true);
     setError("");
@@ -523,7 +538,11 @@ export default function OrderDetailsPage() {
                   <span>مشاهده فاکتور صادرشده (#{invoice.invoiceNumber})</span>
                 </Link>
               </Button>
-            ) : (
+            ) : order.status !== "cancelled" &&
+              (order.paymentStatus === "paid" ||
+                order.status === "paid" ||
+                order.status === "processing" ||
+                order.status === "delivered") ? (
               <Button
                 variant="default"
                 size="default"
@@ -534,7 +553,7 @@ export default function OrderDetailsPage() {
                 <Sparkles className="h-4 w-4" />
                 <span>صدور خودکار فاکتور این سفارش</span>
               </Button>
-            )}
+            ) : null}
 
             <Button
               variant="outline"
@@ -693,20 +712,36 @@ export default function OrderDetailsPage() {
                   <p className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200">
                     برای این سفارش هنوز فاکتوری صادر نشده است.
                   </p>
-                  <p className="text-xs text-[#6E3A44] dark:text-zinc-400">
-                    با کلیک روی دکمه زیر، فاکتور با کپی اقلام و مشخصات خریدار
-                    خودکار صادر می‌گردد.
-                  </p>
-                  <Button
-                    variant="default"
-                    size="sm"
-                    onClick={handleTriggerInvoice}
-                    disabled={isUpdating}
-                    className="gap-2 bg-emerald-600 hover:bg-emerald-700"
-                  >
-                    <Sparkles size={14} />
-                    <span>صدور خودکار فاکتور سفارش</span>
-                  </Button>
+                  {order.status === "cancelled" ? (
+                    <p className="text-xs font-bold text-rose-600 dark:text-rose-400">
+                      این سفارش لغو شده است و امکان صدور فاکتور ندارد.
+                    </p>
+                  ) : order.paymentStatus === "paid" ||
+                    order.status === "paid" ||
+                    order.status === "processing" ||
+                    order.status === "delivered" ? (
+                    <>
+                      <p className="text-xs text-[#6E3A44] dark:text-zinc-400">
+                        با کلیک روی دکمه زیر، فاکتور با کپی اقلام و مشخصات خریدار
+                        خودکار صادر می‌گردد.
+                      </p>
+                      <Button
+                        variant="default"
+                        size="sm"
+                        onClick={handleTriggerInvoice}
+                        disabled={isUpdating}
+                        className="gap-2 bg-emerald-600 hover:bg-emerald-700"
+                      >
+                        <Sparkles size={14} />
+                        <span>صدور خودکار فاکتور سفارش</span>
+                      </Button>
+                    </>
+                  ) : (
+                    <p className="text-xs font-bold text-amber-700 dark:text-amber-400">
+                      صدور فاکتور تنها برای سفارش‌های پرداخت‌شده و تأییدشده توسط
+                      مدیر امکان‌پذیر است.
+                    </p>
+                  )}
                 </div>
               )}
             </Card>

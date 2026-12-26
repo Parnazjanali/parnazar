@@ -75,6 +75,7 @@ interface ProductForm {
   tax_percent: string;
   colors: string[];
   lead_time_days: string;
+  available_sizes: string;
   description: string;
   short_detail: string;
   isactive: boolean;
@@ -101,6 +102,7 @@ const emptyProductForm: ProductForm = {
   tax_percent: "9",
   colors: ["yellow"],
   lead_time_days: "3",
+  available_sizes: "",
   description: "",
   short_detail: "",
   isactive: true,
@@ -461,6 +463,7 @@ export default function NewProductPage() {
             : parseNumericInput(form.tax_percent, 9),
         colour: form.colors.join(","),
         lead_time_days: parseNumericInput(form.lead_time_days, 3),
+        available_sizes: form.available_sizes.trim(),
         description: form.description.trim(),
         short_detail: form.short_detail.trim(),
         isactive: form.isactive,
@@ -556,34 +559,34 @@ export default function NewProductPage() {
       className="min-h-screen bg-[#FDF8F9] px-4 py-6 font-sans text-[#3B0B14] sm:px-6 lg:px-8 dark:bg-[#140508] dark:text-zinc-100"
     >
       {/* Top Bar Navigation */}
-      <div className="mx-auto mb-8 flex max-w-7xl items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
+      <div className="mx-auto mb-8 flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
           <Button
             asChild
             variant="outline"
             size="icon"
-            className="h-12 w-12 rounded-2xl dark:border-white/10 dark:bg-[#1C080E]"
+            className="h-11 w-11 shrink-0 rounded-2xl dark:border-white/10 dark:bg-[#1C080E]"
           >
             <Link href="/dashboard/products">
               <ArrowRight className="h-5 w-5" />
             </Link>
           </Button>
 
-          <div>
+          <div className="min-w-0">
             <h1 className="flex flex-wrap items-center gap-2 text-xl sm:text-3xl font-black tracking-tight text-[#3B0B14] dark:text-zinc-100">
               <span>ثبت محصول جدید</span>
               <span className="inline-flex shrink-0 whitespace-nowrap items-center rounded-xl bg-[#8B142D]/10 px-2.5 py-1 text-xs font-black text-[#8B142D] border border-[#8B142D]/20 dark:bg-[#DFB76C]/10 dark:text-[#DFB76C] dark:border-[#DFB76C]/20">
                 پرنا زر
               </span>
             </h1>
-            <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-              مشخصات طلا، زیرساخت وزنی، عیار، درصد اجرت، رنگ‌ها و دسته‌بندی کالا
+            <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400 leading-relaxed">
+              مشخصات فلز، زیرساخت وزنی، عیار، درصد اجرت، رنگ‌ها و دسته‌بندی کالا
               را تنظیم کنید.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="hidden sm:flex items-center gap-2.5 shrink-0">
           <Button
             variant="default"
             size="default"
@@ -731,6 +734,63 @@ export default function NewProductPage() {
                   onChange={(e) => updateForm("lead_time_days", e.target.value)}
                   className="font-mono text-xs font-bold"
                 />
+              </div>
+
+              {/* سایزها / طول‌های مجاز */}
+              <div className="sm:col-span-2">
+                <label className="mb-2 block text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
+                  سایزها / طول‌های مجاز (اختیاری — با ویرگول جدا کنید)
+                </label>
+                <Input
+                  type="text"
+                  value={form.available_sizes}
+                  onChange={(e) =>
+                    updateForm("available_sizes", e.target.value)
+                  }
+                  placeholder="مثال: 40 سانت, 45 سانت, 50 سانت یا 52, 54, 56"
+                  className="text-xs font-bold"
+                />
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10.5px] font-bold text-[#6E3A44] dark:text-zinc-400">
+                    پیشنهاد سریع:
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateForm(
+                        "available_sizes",
+                        "50, 52, 54, 56, 58, 60",
+                      )
+                    }
+                    className="rounded-lg border border-[#3B0B14]/15 bg-[#FAF5EE] px-2.5 py-1 text-[10.5px] font-bold text-[#3B0B14] hover:border-[#8B142D] dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200 cursor-pointer"
+                  >
+                    سایز انگشتر
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateForm(
+                        "available_sizes",
+                        "15 سانت, 16 سانت, 17 سانت, 18 سانت, 19 سانت",
+                      )
+                    }
+                    className="rounded-lg border border-[#3B0B14]/15 bg-[#FAF5EE] px-2.5 py-1 text-[10.5px] font-bold text-[#3B0B14] hover:border-[#8B142D] dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200 cursor-pointer"
+                  >
+                    طول دستبند
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateForm(
+                        "available_sizes",
+                        "40 سانت, 45 سانت, 50 سانت, 55 سانت",
+                      )
+                    }
+                    className="rounded-lg border border-[#3B0B14]/15 bg-[#FAF5EE] px-2.5 py-1 text-[10.5px] font-bold text-[#3B0B14] hover:border-[#8B142D] dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200 cursor-pointer"
+                  >
+                    طول گردنبند
+                  </button>
+                </div>
               </div>
 
               {/* Colors Multi-Select */}
@@ -1235,6 +1295,24 @@ export default function NewProductPage() {
               <span>انتخاب و بارگذاری تصاویر ویترین</span>
             </Button>
           </Card>
+
+          <div className="mt-2 sm:hidden rounded-2xl border border-[#3B0B14]/15 bg-white p-3 shadow-sm dark:border-white/10 dark:bg-[#1C080E]">
+            <Button
+              type="button"
+              variant="default"
+              size="default"
+              onClick={triggerSubmit}
+              disabled={isSaving}
+              className="w-full gap-2"
+            >
+              {isSaving ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Save className="h-4 w-4" />
+              )}
+              <span>ذخیره نهایی محصول</span>
+            </Button>
+          </div>
         </div>
       </form>
 

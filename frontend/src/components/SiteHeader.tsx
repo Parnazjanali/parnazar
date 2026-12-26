@@ -1083,8 +1083,8 @@ export default function SiteHeader({
 
         {/* منوی موبایل */}
         {mobileMenuOpen && (
-          <div className="absolute top-[115%] left-4 right-4 rounded-3xl border border-[#DFB76C]/40 p-5 bg-[#240308]/95 backdrop-blur-3xl shadow-[0_25px_60px_rgba(20,1,4,0.5)] lg:hidden pointer-events-auto animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex flex-col gap-1.5 max-h-[75vh] overflow-y-auto">
+          <div className="absolute top-[115%] left-4 right-4 flex flex-col max-h-[calc(100dvh-150px)] rounded-3xl border border-[#DFB76C]/40 p-4 bg-[#240308]/95 backdrop-blur-3xl shadow-[0_25px_60px_rgba(20,1,4,0.5)] lg:hidden pointer-events-auto animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex flex-col gap-1 flex-1 overflow-y-auto min-h-0">
               <Link
                 href="/"
                 className="px-4 py-2.5 text-[14px] font-bold rounded-2xl text-white hover:text-[#DFB76C] transition-colors"
@@ -1148,38 +1148,47 @@ export default function SiteHeader({
               >
                 ارتباط با ما
               </Link>
+            </div>
 
-              <div className="mt-2 border-t border-white/10 pt-3">
-                {isAuthenticated ? (
-                  <>
+            <div className="mt-2 shrink-0 border-t border-white/10 pt-3">
+              {isAuthenticated ? (
+                <>
+                  {isAdminUser(currentUser) && (
                     <Link
-                      href="/account"
-                      className="flex items-center gap-3 px-4 py-2.5 text-[14px] font-bold rounded-2xl text-white hover:text-[#DFB76C] transition-colors"
+                      href="/dashboard"
+                      className="flex items-center gap-3 px-4 py-2.5 text-[14px] font-black rounded-2xl bg-[#DFB76C]/15 text-[#DFB76C] hover:bg-[#DFB76C]/25 transition-colors mb-1"
                       onClick={() => setMobileMenuOpen(false)}
                     >
-                      <User size={18} /> حساب کاربری
+                      <LayoutDashboard size={18} /> پنل مدیریت فروشگاه
                     </Link>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        setShowLogoutConfirm(true);
-                      }}
-                      className="flex w-full items-center gap-3 px-4 py-2.5 text-right text-[14px] font-bold rounded-2xl text-red-400 hover:opacity-80 transition-opacity"
-                    >
-                      <LogOut size={18} /> خروج از حساب
-                    </button>
-                  </>
-                ) : (
+                  )}
                   <Link
-                    href="/login"
-                    className="flex items-center justify-center gap-2 mt-1 px-4 py-3 text-[14px] font-bold rounded-2xl bg-[#DFB76C] text-[#240308] shadow-md hover:bg-[#F2CD86] transition-colors"
+                    href="/account"
+                    className="flex items-center gap-3 px-4 py-2.5 text-[14px] font-bold rounded-2xl text-white hover:text-[#DFB76C] transition-colors"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    ورود به حساب کاربری
+                    <User size={18} /> حساب کاربری
                   </Link>
-                )}
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setShowLogoutConfirm(true);
+                    }}
+                    className="flex w-full items-center gap-3 px-4 py-2.5 text-right text-[14px] font-bold rounded-2xl text-red-400 hover:opacity-80 transition-opacity"
+                  >
+                    <LogOut size={18} /> خروج از حساب
+                  </button>
+                </>
+              ) : (
+                <Link
+                  href="/login"
+                  className="flex items-center justify-center gap-2 px-4 py-3 text-[14px] font-bold rounded-2xl bg-[#DFB76C] text-[#240308] shadow-md hover:bg-[#F2CD86] transition-colors"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  ورود به حساب کاربری
+                </Link>
+              )}
             </div>
           </div>
         )}

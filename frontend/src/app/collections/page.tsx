@@ -55,6 +55,7 @@ export default async function CollectionsPage() {
     const [cols, prods] = await Promise.all([
       pb.collection("exclusive_collections").getFullList<ExclusiveCollection>({
         sort: "sort_order",
+        filter: "is_visible != false",
         requestKey: null,
       }),
       pb

@@ -22,7 +22,7 @@ export default async function HomePage() {
         .collection("exclusive_collections")
         .getFullList<DynamicCollectionItem>({
           sort: "sort_order",
-          filter: "featured = true",
+          filter: "featured = true && is_visible != false",
           requestKey: null,
         })
         .catch(() => []),

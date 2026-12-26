@@ -185,6 +185,7 @@ export default function DashboardOrdersPage() {
   >({});
 
   const [searchTerm, setSearchTerm] = useState("");
+  const [showFilters, setShowFilters] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [paymentFilter, setPaymentFilter] = useState<string>("all");
   const [invoiceFilter, setInvoiceFilter] = useState<string>("all");
@@ -738,15 +739,31 @@ export default function DashboardOrdersPage() {
             )}
           </div>
 
+          {/* Mobile collapsible Filters toggle */}
+          <div className="flex items-center justify-between gap-2 lg:hidden">
+            <Button
+              type="button"
+              variant={showFilters ? "default" : "outline"}
+              size="sm"
+              onClick={() => setShowFilters((prev) => !prev)}
+              className="gap-1.5 rounded-xl text-xs"
+            >
+              <Filter className="h-3.5 w-3.5" />
+              <span>{showFilters ? "بستن فیلترها" : "فیلترها"}</span>
+            </Button>
+          </div>
+
           {/* Filters row */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div
+            className={`${showFilters ? "grid" : "hidden"} grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center`}
+          >
             {/* Status Filter */}
-            <div className="flex items-center gap-1.5 rounded-2xl border border-[#3B0B14]/12 bg-[#FDF8F9] px-3 py-1.5 text-xs font-bold dark:border-white/10 dark:bg-zinc-900/60">
-              <Filter className="h-3.5 w-3.5 text-[#6E3A44] dark:text-zinc-400" />
+            <div className="flex items-center gap-1.5 rounded-2xl border border-[#3B0B14]/12 bg-[#FDF8F9] px-3 py-2 text-xs font-bold dark:border-white/10 dark:bg-zinc-900/60">
+              <Filter className="h-3.5 w-3.5 shrink-0 text-[#6E3A44] dark:text-zinc-400" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-transparent text-xs font-bold text-[#3B0B14] outline-none cursor-pointer dark:text-zinc-200 dark:[&>option]:bg-zinc-900"
+                className="w-full min-w-0 bg-transparent text-xs font-bold text-[#3B0B14] outline-none cursor-pointer dark:text-zinc-200 dark:[&>option]:bg-zinc-900"
               >
                 <option value="all">همه وضعیت‌های سفارش</option>
                 <option value="pending">در انتظار بررسی</option>
@@ -758,12 +775,12 @@ export default function DashboardOrdersPage() {
             </div>
 
             {/* Payment Filter */}
-            <div className="flex items-center gap-1.5 rounded-2xl border border-[#3B0B14]/12 bg-[#FDF8F9] px-3 py-1.5 text-xs font-bold dark:border-white/10 dark:bg-zinc-900/60">
-              <CreditCard className="h-3.5 w-3.5 text-[#6E3A44] dark:text-zinc-400" />
+            <div className="flex items-center gap-1.5 rounded-2xl border border-[#3B0B14]/12 bg-[#FDF8F9] px-3 py-2 text-xs font-bold dark:border-white/10 dark:bg-zinc-900/60">
+              <CreditCard className="h-3.5 w-3.5 shrink-0 text-[#6E3A44] dark:text-zinc-400" />
               <select
                 value={paymentFilter}
                 onChange={(e) => setPaymentFilter(e.target.value)}
-                className="bg-transparent text-xs font-bold text-[#3B0B14] outline-none cursor-pointer dark:text-zinc-200 dark:[&>option]:bg-zinc-900"
+                className="w-full min-w-0 bg-transparent text-xs font-bold text-[#3B0B14] outline-none cursor-pointer dark:text-zinc-200 dark:[&>option]:bg-zinc-900"
               >
                 <option value="all">همه پرداخت‌ها</option>
                 <option value="paid">تسویه کامل (پرداخت موفق)</option>
@@ -776,12 +793,12 @@ export default function DashboardOrdersPage() {
             </div>
 
             {/* Invoice Filter */}
-            <div className="flex items-center gap-1.5 rounded-2xl border border-[#3B0B14]/12 bg-[#FDF8F9] px-3 py-1.5 text-xs font-bold dark:border-white/10 dark:bg-zinc-900/60">
-              <Receipt className="h-3.5 w-3.5 text-[#6E3A44] dark:text-zinc-400" />
+            <div className="flex items-center gap-1.5 rounded-2xl border border-[#3B0B14]/12 bg-[#FDF8F9] px-3 py-2 text-xs font-bold dark:border-white/10 dark:bg-zinc-900/60">
+              <Receipt className="h-3.5 w-3.5 shrink-0 text-[#6E3A44] dark:text-zinc-400" />
               <select
                 value={invoiceFilter}
                 onChange={(e) => setInvoiceFilter(e.target.value)}
-                className="bg-transparent text-xs font-bold text-[#3B0B14] outline-none cursor-pointer dark:text-zinc-200 dark:[&>option]:bg-zinc-900"
+                className="w-full min-w-0 bg-transparent text-xs font-bold text-[#3B0B14] outline-none cursor-pointer dark:text-zinc-200 dark:[&>option]:bg-zinc-900"
               >
                 <option value="all">همه وضعیت‌های فاکتور</option>
                 <option value="has_invoice">دارای فاکتور صادرشده</option>
@@ -790,12 +807,12 @@ export default function DashboardOrdersPage() {
             </div>
 
             {/* Sort Filter */}
-            <div className="flex items-center gap-1.5 rounded-2xl border border-[#3B0B14]/12 bg-[#FDF8F9] px-3 py-1.5 text-xs font-bold dark:border-white/10 dark:bg-zinc-900/60">
-              <ArrowUpDown className="h-3.5 w-3.5 text-[#6E3A44] dark:text-zinc-400" />
+            <div className="flex items-center gap-1.5 rounded-2xl border border-[#3B0B14]/12 bg-[#FDF8F9] px-3 py-2 text-xs font-bold dark:border-white/10 dark:bg-zinc-900/60">
+              <ArrowUpDown className="h-3.5 w-3.5 shrink-0 text-[#6E3A44] dark:text-zinc-400" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="bg-transparent text-xs font-bold text-[#3B0B14] outline-none cursor-pointer dark:text-zinc-200 dark:[&>option]:bg-zinc-900"
+                className="w-full min-w-0 bg-transparent text-xs font-bold text-[#3B0B14] outline-none cursor-pointer dark:text-zinc-200 dark:[&>option]:bg-zinc-900"
               >
                 <option value="newest">جدیدترین سفارش‌ها</option>
                 <option value="amount_desc">بیشترین مبلغ سفارش</option>
@@ -983,7 +1000,11 @@ export default function DashboardOrdersPage() {
                                 : "در انتظار پرداخت"}
                             </span>
                           </div>
-                        ) : (
+                        ) : order.status !== "cancelled" &&
+                          (order.paymentStatus === "paid" ||
+                            order.status === "paid" ||
+                            order.status === "processing" ||
+                            order.status === "delivered") ? (
                           <Button
                             variant="outline"
                             size="sm"
@@ -996,6 +1017,10 @@ export default function DashboardOrdersPage() {
                             <Sparkles size={11} />
                             <span>صدور خودکار فاکتور</span>
                           </Button>
+                        ) : (
+                          <span className="text-[11px] font-bold text-zinc-400">
+                            —
+                          </span>
                         )}
                       </TableCell>
 

@@ -181,6 +181,9 @@ export default function GoldRatePage() {
   >("unsupported");
 
   /* Calculator state */
+  const [calcMetal, setCalcMetal] = useState<"gold" | "silver">("gold");
+  const [calcIncludeProfit, setCalcIncludeProfit] = useState<boolean>(true);
+  const [calcIncludeTax, setCalcIncludeTax] = useState<boolean>(true);
   const [calcWeight, setCalcWeight] = useState<number>(3.5);
   const [calcWage, setCalcWage] = useState<number>(18);
   const [calcProfit, setCalcProfit] = useState<number>(7);
@@ -477,24 +480,42 @@ export default function GoldRatePage() {
   const gold24k = rateMap.get("IR_GOLD_24K");
   const goldMelted = rateMap.get("IR_GOLD_MELTED");
   const goldOunce = rateMap.get("XAUUSD");
+  const silver925 =
+    rateMap.get("IR_SILVER_925") || rateMap.get("IR_SILVER_999");
 
-  /* Calculator formula */
+  /* Calculator formula (دو حالته طلا و نقره + تیک سود و مالیات) */
   const calculatedGold = useMemo(() => {
-    const base18k = gold18k?.price || 0;
-    const rawGoldValue = base18k * calcWeight;
+    const baseRate =
+      calcMetal === "silver" ? silver925?.price || 0 : gold18k?.price || 0;
+    const rawGoldValue = baseRate * calcWeight;
     const wageValue = (rawGoldValue * calcWage) / 100;
-    const profitValue = ((rawGoldValue + wageValue) * calcProfit) / 100;
-    const taxValue = ((wageValue + profitValue) * calcTax) / 100;
+    const profitValue = calcIncludeProfit
+      ? ((rawGoldValue + wageValue) * calcProfit) / 100
+      : 0;
+    const taxValue = calcIncludeTax
+      ? ((wageValue + profitValue) * calcTax) / 100
+      : 0;
     const finalTotal = rawGoldValue + wageValue + profitValue + taxValue;
 
     return {
+      baseRate,
       rawGoldValue,
       wageValue,
       profitValue,
       taxValue,
       finalTotal,
     };
-  }, [gold18k, calcWeight, calcWage, calcProfit, calcTax]);
+  }, [
+    calcMetal,
+    gold18k,
+    silver925,
+    calcWeight,
+    calcWage,
+    calcProfit,
+    calcTax,
+    calcIncludeProfit,
+    calcIncludeTax,
+  ]);
 
   if (loading) {
     return (
@@ -592,13 +613,13 @@ export default function GoldRatePage() {
         </div>
 
         {/* Controls */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-nowrap items-center gap-2 w-full sm:w-auto">
           <Button
             variant="default"
             size="default"
             onClick={() => syncGold(false)}
             disabled={syncing}
-            className="gap-2 shadow-xs"
+            className="flex-1 sm:flex-initial gap-2 shadow-xs whitespace-nowrap"
           >
             {syncing ? (
               <Loader2 size={16} className="animate-spin" />
@@ -884,26 +905,53 @@ export default function GoldRatePage() {
             </div>
             <div>
               <CardTitle className="text-base font-black">
-                ماشین‌حساب هوشمند قیمت طلا بر اساس مظنه لحظه‌ای
+                ماشین‌حساب هوشمند قیمت{" "}
+                {calcMetal === "silver" ? "نقره ۹۲۵" : "طلای ۱۸ عیار"} بر اساس
+                مظنه لحظه‌ای
               </CardTitle>
               <CardDescription className="text-xs">
-                محاسبه خودکار ارزش طلای خام، اجرت، سود فروشنده و مالیات با نرخ
-                روز ۱۸ عیار ({gold18k ? formatNumber(gold18k.price) : "۰"}{" "}
-                تومان)
+                محاسبه خودکار ارزش فلز خام، اجرت، سود فروشنده و مالیات با نرخ
+                روز{" "}
+                {calcMetal === "silver"
+                  ? `نقره ۹۲۵ (${silver925 ? formatNumber(silver925.price) : "۰"} تومان)`
+                  : `طلای ۱۸ عیار (${gold18k ? formatNumber(gold18k.price) : "۰"} تومان)`}
               </CardDescription>
             </div>
           </div>
 
-          <Badge variant="gold" className="text-xs py-1 px-3">
-            فرمول استاندارد اتحادیه
-          </Badge>
+          <div className="w-full sm:w-auto">
+            <div className="grid grid-cols-2 w-full sm:inline-flex sm:w-auto rounded-xl border border-[#3B0B14]/15 bg-white p-1 dark:border-white/10 dark:bg-zinc-900">
+              <button
+                type="button"
+                onClick={() => setCalcMetal("gold")}
+                className={`w-full sm:w-auto rounded-lg px-3 py-2 sm:py-1.5 text-center text-xs font-black transition cursor-pointer ${
+                  calcMetal === "gold"
+                    ? "bg-[#3B0B14] text-white dark:bg-[#DFB76C] dark:text-[#140508]"
+                    : "text-[#6E3A44] hover:text-[#3B0B14] dark:text-zinc-400"
+                }`}
+              >
+                طلای ۱۸ عیار
+              </button>
+              <button
+                type="button"
+                onClick={() => setCalcMetal("silver")}
+                className={`w-full sm:w-auto rounded-lg px-3 py-2 sm:py-1.5 text-center text-xs font-black transition cursor-pointer ${
+                  calcMetal === "silver"
+                    ? "bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900"
+                    : "text-[#6E3A44] hover:text-[#3B0B14] dark:text-zinc-400"
+                }`}
+              >
+                نقره ۹۲۵
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* Inputs */}
         <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div className="space-y-1.5">
             <label className="text-[11px] font-bold text-[#6E3A44] dark:text-zinc-300">
-              وزن طلا (گرم):
+              وزن {calcMetal === "silver" ? "نقره" : "طلا"} (گرم):
             </label>
             <Input
               type="number"
@@ -930,30 +978,44 @@ export default function GoldRatePage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-[#6E3A44] dark:text-zinc-300">
-              سود گالری (%):
+            <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#6E3A44] dark:text-zinc-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={calcIncludeProfit}
+                onChange={(e) => setCalcIncludeProfit(e.target.checked)}
+                className="h-3.5 w-3.5 accent-[#3B0B14] cursor-pointer"
+              />
+              <span>سود گالری (%):</span>
             </label>
             <Input
               type="number"
               step="0.5"
               min="0"
+              disabled={!calcIncludeProfit}
               value={calcProfit}
               onChange={(e) => setCalcProfit(Number(e.target.value) || 0)}
-              className="font-mono font-bold"
+              className="font-mono font-bold disabled:opacity-50"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-[#6E3A44] dark:text-zinc-300">
-              مالیات ارزش افزوده (%):
+            <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#6E3A44] dark:text-zinc-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={calcIncludeTax}
+                onChange={(e) => setCalcIncludeTax(e.target.checked)}
+                className="h-3.5 w-3.5 accent-[#3B0B14] cursor-pointer"
+              />
+              <span>مالیات ارزش افزوده (%):</span>
             </label>
             <Input
               type="number"
               step="0.5"
               min="0"
+              disabled={!calcIncludeTax}
               value={calcTax}
               onChange={(e) => setCalcTax(Number(e.target.value) || 0)}
-              className="font-mono font-bold"
+              className="font-mono font-bold disabled:opacity-50"
             />
           </div>
         </div>
@@ -963,7 +1025,7 @@ export default function GoldRatePage() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs border-b border-[#3B0B14]/10 pb-3 dark:border-white/10">
             <div>
               <span className="text-[#6E3A44] dark:text-zinc-400">
-                طلای خام:
+                {calcMetal === "silver" ? "نقره خام:" : "طلای خام:"}
               </span>
               <p className="mt-0.5 font-mono font-black text-[#3B0B14] dark:text-zinc-100">
                 {formatNumber(calculatedGold.rawGoldValue)} ت
@@ -979,7 +1041,9 @@ export default function GoldRatePage() {
             </div>
             <div>
               <span className="text-[#6E3A44] dark:text-zinc-400">
-                مبلغ سود ({calcProfit}٪):
+                {calcIncludeProfit
+                  ? `مبلغ سود (${calcProfit}٪):`
+                  : "سود (غیرفعال):"}
               </span>
               <p className="mt-0.5 font-mono font-black text-[#3B0B14] dark:text-zinc-100">
                 {formatNumber(calculatedGold.profitValue)} ت
@@ -987,7 +1051,9 @@ export default function GoldRatePage() {
             </div>
             <div>
               <span className="text-[#6E3A44] dark:text-zinc-400">
-                مالیات اجرت و سود:
+                {calcIncludeTax
+                  ? `مالیات اجرت و سود (${calcTax}٪):`
+                  : "مالیات (غیرفعال):"}
               </span>
               <p className="mt-0.5 font-mono font-black text-[#3B0B14] dark:text-zinc-100">
                 {formatNumber(calculatedGold.taxValue)} ت
@@ -1019,7 +1085,7 @@ export default function GoldRatePage() {
               }}
               className="text-xs"
             >
-              محاسبه فقط طلای خام
+              محاسبه فقط {calcMetal === "silver" ? "نقره خام" : "طلای خام"}
             </Button>
           </div>
         </div>

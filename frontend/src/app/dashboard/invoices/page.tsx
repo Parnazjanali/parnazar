@@ -11,6 +11,7 @@ import {
   Receipt,
   Save,
   Search,
+  Trash2,
   Wallet,
   X,
   XCircle,
@@ -240,7 +241,26 @@ export default function InvoicesPage() {
 
   useEffect(() => {
     fetchInvoices();
-  }, [fetchInvoices]);
+  }, []);
+
+  const handleDeleteInvoice = async (invoice: InvoiceRecord) => {
+    const label = invoice.invoiceNumber || invoice.id;
+    if (
+      typeof window !== "undefined" &&
+      !window.confirm(`آیا از حذف فاکتور «${label}» اطمینان دارید؟`)
+    ) {
+      return;
+    }
+
+    try {
+      await pb.collection("invoices").delete(invoice.id);
+      setInvoices((prev) => prev.filter((item) => item.id !== invoice.id));
+      toast.success(`فاکتور «${label}» با موفقیت حذف شد.`);
+    } catch (err) {
+      console.error("Delete invoice failed:", err);
+      toast.error("خطا در حذف فاکتور رخ داد.");
+    }
+  };
 
   const _openEditModal = (invoice: InvoiceRecord) => {
     setEditingInvoice(invoice);
@@ -642,6 +662,17 @@ export default function InvoicesPage() {
                             className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#3B0B14]/15 text-[#3B0B14] transition hover:border-[#8B142D] hover:bg-[#8B142D]/5 hover:text-[#8B142D] dark:border-white/10 dark:text-zinc-300 dark:hover:border-[#DFB76C] dark:hover:bg-white/5 dark:hover:text-[#DFB76C] cursor-pointer"
                           >
                             <Download className="h-4 w-4" />
+                          </button>
+
+                          {/* حذف فاکتور */}
+                          <button
+                            type="button"
+                            title="حذف فاکتور"
+                            aria-label={`حذف فاکتور ${invoice.invoiceNumber || invoice.id}`}
+                            onClick={() => void handleDeleteInvoice(invoice)}
+                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-rose-200 text-rose-600 transition hover:bg-rose-50 hover:text-rose-700 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30 cursor-pointer"
+                          >
+                            <Trash2 className="h-4 w-4" />
                           </button>
                         </div>
                       </td>

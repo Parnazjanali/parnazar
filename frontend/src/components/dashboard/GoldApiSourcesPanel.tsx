@@ -611,7 +611,7 @@ export default function GoldApiSourcesPanel({
           </select>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full sm:w-auto shrink-0">
           <Button
             variant="outline"
             size="sm"
@@ -620,12 +620,12 @@ export default function GoldApiSourcesPanel({
               const target = sources.find((s) => s.id === selectedDropdownId);
               if (target) void handleTestExistingSource(target);
             }}
-            className="gap-1.5 text-xs"
+            className="w-full gap-1.5 text-xs whitespace-nowrap"
           >
             {busyId === selectedDropdownId ? (
-              <Loader2 size={14} className="animate-spin" />
+              <Loader2 size={14} className="animate-spin shrink-0" />
             ) : (
-              <Play size={14} />
+              <Play size={14} className="shrink-0" />
             )}
             <span>خواندن و پیش‌نمایش قیمت</span>
           </Button>
@@ -635,12 +635,12 @@ export default function GoldApiSourcesPanel({
             size="sm"
             disabled={!selectedDropdownId || busyId !== null}
             onClick={() => void handleActivateSource(selectedDropdownId, true)}
-            className="gap-1.5 text-xs bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+            className="w-full gap-1.5 text-xs whitespace-nowrap bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500"
           >
             {busyId === selectedDropdownId ? (
-              <Loader2 size={14} className="animate-spin" />
+              <Loader2 size={14} className="animate-spin shrink-0" />
             ) : (
-              <Check size={14} />
+              <Check size={14} className="shrink-0" />
             )}
             <span>تایید و استعلام از این API</span>
           </Button>
@@ -778,20 +778,20 @@ export default function GoldApiSourcesPanel({
                     )}
                   </div>
 
-                  <div className="mt-3 flex items-center gap-2 border-t border-[#3B0B14]/8 pt-3 dark:border-white/8">
+                  <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-[#3B0B14]/8 pt-3 dark:border-white/8">
                     <Button
                       variant="outline"
                       size="sm"
                       disabled={busyId !== null}
                       onClick={() => void handleTestExistingSource(src)}
-                      className="flex-1 gap-1.5 text-[11px]"
+                      className="w-full min-w-0 gap-1.5 text-[11px]"
                     >
                       {isBusy ? (
-                        <Loader2 size={13} className="animate-spin" />
+                        <Loader2 size={13} className="animate-spin shrink-0" />
                       ) : (
-                        <Activity size={13} />
+                        <Activity size={13} className="shrink-0" />
                       )}
-                      <span>خواندن و پیش‌نمایش</span>
+                      <span className="truncate">خواندن و پیش‌نمایش</span>
                     </Button>
 
                     {!src.isActive ? (
@@ -800,14 +800,14 @@ export default function GoldApiSourcesPanel({
                         size="sm"
                         disabled={busyId !== null}
                         onClick={() => void handleActivateSource(src.id, true)}
-                        className="flex-1 gap-1.5 text-[11px]"
+                        className="w-full min-w-0 gap-1.5 text-[11px]"
                       >
                         {isBusy ? (
-                          <Loader2 size={13} className="animate-spin" />
+                          <Loader2 size={13} className="animate-spin shrink-0" />
                         ) : (
-                          <ShieldCheck size={13} />
+                          <ShieldCheck size={13} className="shrink-0" />
                         )}
-                        <span>انتخاب و تایید</span>
+                        <span className="truncate">انتخاب و تایید</span>
                       </Button>
                     ) : (
                       <Button
@@ -815,10 +815,13 @@ export default function GoldApiSourcesPanel({
                         size="sm"
                         disabled={busyId !== null}
                         onClick={() => void handleActivateSource(src.id, true)}
-                        className="flex-1 gap-1.5 text-[11px]"
+                        className="w-full min-w-0 gap-1.5 text-[11px]"
                       >
-                        <CheckCircle2 size={13} className="text-emerald-600" />
-                        <span>همگام‌سازی مجدد</span>
+                        <CheckCircle2
+                          size={13}
+                          className="text-emerald-600 shrink-0"
+                        />
+                        <span className="truncate">همگام‌سازی مجدد</span>
                       </Button>
                     )}
                   </div>

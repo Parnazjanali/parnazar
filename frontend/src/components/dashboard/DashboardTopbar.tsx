@@ -460,8 +460,8 @@ export default function DashboardTopbar({
             <button
               type="button"
               onClick={onOpenSidebar}
-              className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#3B0B14]/10 text-[#3B0B14] transition-colors hover:bg-[#3B0B14]/5 focus:outline-none dark:border-white/10 dark:text-zinc-200 dark:hover:bg-white/5 lg:hidden cursor-pointer"
-              aria-label="باز کردن منو"
+              className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#3B0B14]/10 text-[#3B0B14] transition-colors hover:bg-[#3B0B14]/5 focus:outline-none dark:border-white/10 dark:text-zinc-200 dark:hover:bg-white/5 cursor-pointer"
+              aria-label="باز و بسته کردن منو"
             >
               <Menu size={20} />
             </button>
