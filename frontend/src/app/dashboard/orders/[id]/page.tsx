@@ -1,75 +1,56 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
 import {
-  ArrowRight,
   AlertCircle,
+  ArrowRight,
+  Boxes,
   Check,
+  CheckCheck,
   CheckCircle2,
-  Clock,
-  CreditCard,
-  MapPin,
+  ExternalLink,
   PackageCheck,
-  Phone,
+  Printer,
+  Receipt,
   RefreshCw,
-  RotateCcw,
+  Send,
   ShoppingBag,
-  User,
+  Sparkles,
+  Truck,
   X,
   XCircle,
-  Truck,
-  Receipt,
-  FileText,
-  Sparkles,
-  ExternalLink,
-  ShieldCheck,
-  CheckCheck,
-  Copy,
-  Printer,
-  Boxes,
-  Scale,
-  Send,
-  Calendar,
 } from "lucide-react";
-import pb from "@/lib/pocketbase";
-import { recordAuditLogClient } from "@/lib/audit-client";
-import { resolveOrderInstallmentWeights, isInstallmentDue } from "@/lib/installment-utils";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
-  syncOrderToInvoiceAndSettlement,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { recordAuditLogClient } from "@/lib/audit-client";
+import { resolveOrderInstallmentWeights } from "@/lib/installment-utils";
+import {
   confirmOrderDepositAndSettle,
   getInvoiceForOrder,
   getSettlementForInvoice,
   type InvoiceRecord,
   type SettlementRecord,
+  syncOrderToInvoiceAndSettlement,
 } from "@/lib/order-invoice-sync";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
+import pb from "@/lib/pocketbase";
 import { cn } from "@/lib/utils";
 
 type OrderStatus =
-  | "pending"
-  | "paid"
-  | "processing"
-  | "delivered"
-  | "cancelled";
+  "pending" | "paid" | "processing" | "delivered" | "cancelled";
 
-type PaymentStatus =
-  | "unpaid"
-  | "paid"
-  | "failed"
-  | "refunded";
+type PaymentStatus = "unpaid" | "paid" | "failed" | "refunded";
 
 interface UserRecord {
   id: string;
@@ -115,9 +96,7 @@ interface OrderRecord {
 function numberValue(value: unknown): number {
   const normalizedValue =
     typeof value === "string"
-      ? value.replace(/[۰-۹]/g, (digit) =>
-          String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))
-        )
+      ? value.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
       : value;
 
   const number = Number(normalizedValue);
@@ -159,7 +138,11 @@ export default function OrderDetailsPage() {
   const router = useRouter();
 
   const orderId =
-    typeof params?.id === "string" ? params.id : Array.isArray(params?.id) ? params.id[0] : "";
+    typeof params?.id === "string"
+      ? params.id
+      : Array.isArray(params?.id)
+        ? params.id[0]
+        : "";
 
   const [order, setOrder] = useState<OrderRecord | null>(null);
   const [invoice, setInvoice] = useState<InvoiceRecord | null>(null);
@@ -199,7 +182,10 @@ export default function OrderDetailsPage() {
       });
       const data = await res.json();
       if (data.success) {
-        setSuccessMessage(data.message || "پیامک یادآوری قسط با موفقیت به شماره خریدار ارسال شد.");
+        setSuccessMessage(
+          data.message ||
+            "پیامک یادآوری قسط با موفقیت به شماره خریدار ارسال شد.",
+        );
         setTimeout(() => setSuccessMessage(""), 5000);
       } else {
         setError(data.message || "خطا در ارسال پیامک");
@@ -222,10 +208,12 @@ export default function OrderDetailsPage() {
     setError("");
 
     try {
-      const orderRecord = await pb.collection("orders").getOne<OrderRecord>(orderId, {
-        expand: "user,address",
-        requestKey: null,
-      });
+      const orderRecord = await pb
+        .collection("orders")
+        .getOne<OrderRecord>(orderId, {
+          expand: "user,address",
+          requestKey: null,
+        });
 
       setOrder(orderRecord);
 
@@ -234,7 +222,9 @@ export default function OrderDetailsPage() {
       setInvoice(linkedInvoice);
 
       if (linkedInvoice) {
-        const linkedSettlement = await getSettlementForInvoice(linkedInvoice.id);
+        const linkedSettlement = await getSettlementForInvoice(
+          linkedInvoice.id,
+        );
         setSettlement(linkedSettlement);
       }
     } catch (err) {
@@ -261,9 +251,11 @@ export default function OrderDetailsPage() {
     setSuccessMessage("");
 
     try {
-      const updated = await pb.collection("orders").update<OrderRecord>(order.id, {
-        status: newStatus,
-      });
+      const updated = await pb
+        .collection("orders")
+        .update<OrderRecord>(order.id, {
+          status: newStatus,
+        });
 
       setOrder((current) => (current ? { ...current, ...updated } : updated));
 
@@ -278,14 +270,16 @@ export default function OrderDetailsPage() {
             setInvoice(syncResult.invoice);
             if (syncResult.settlement) setSettlement(syncResult.settlement);
             setSuccessMessage(
-              `وضعیت سفارش به «${statusLabelsMap[newStatus]}» تغییر یافت و فاکتور #${syncResult.invoice.invoiceNumber} ثبت گردید.`
+              `وضعیت سفارش به «${statusLabelsMap[newStatus]}» تغییر یافت و فاکتور #${syncResult.invoice.invoiceNumber} ثبت گردید.`,
             );
           }
         } catch (syncErr) {
           console.error("Auto invoice sync error:", syncErr);
         }
       } else {
-        setSuccessMessage(`وضعیت سفارش به «${statusLabelsMap[newStatus]}» تغییر یافت.`);
+        setSuccessMessage(
+          `وضعیت سفارش به «${statusLabelsMap[newStatus]}» تغییر یافت.`,
+        );
       }
 
       void recordAuditLogClient({
@@ -319,7 +313,9 @@ export default function OrderDetailsPage() {
       if (res.invoice) {
         setInvoice(res.invoice);
         if (res.settlement) setSettlement(res.settlement);
-        setSuccessMessage(`فاکتور رسمی شماره #${res.invoice.invoiceNumber} با موفقیت صادر گردید.`);
+        setSuccessMessage(
+          `فاکتور رسمی شماره #${res.invoice.invoiceNumber} با موفقیت صادر گردید.`,
+        );
       }
     } catch (err) {
       console.error("Trigger invoice error:", err);
@@ -347,11 +343,15 @@ export default function OrderDetailsPage() {
         notes: settlementNotes.trim() || undefined,
       });
 
-      setOrder((prev) => (prev ? { ...prev, paymentStatus: "paid", status: "processing" } : prev));
+      setOrder((prev) =>
+        prev ? { ...prev, paymentStatus: "paid", status: "processing" } : prev,
+      );
       if (res.invoice) setInvoice(res.invoice);
       if (res.settlement) setSettlement(res.settlement);
 
-      setSuccessMessage("واریز تایید شد، سند تسویه ایجاد گردید و فاکتور به حالت تسویه‌شده تغییر یافت.");
+      setSuccessMessage(
+        "واریز تایید شد، سند تسویه ایجاد گردید و فاکتور به حالت تسویه‌شده تغییر یافت.",
+      );
       setIsSettleModalOpen(false);
     } catch (err) {
       console.error("Settlement error:", err);
@@ -363,10 +363,15 @@ export default function OrderDetailsPage() {
 
   if (isLoading) {
     return (
-      <div dir="rtl" className="flex min-h-screen items-center justify-center bg-[#FDF8F9] dark:bg-[#140508]">
+      <div
+        dir="rtl"
+        className="flex min-h-screen items-center justify-center bg-[#FDF8F9] dark:bg-[#140508]"
+      >
         <div className="flex flex-col items-center gap-3 text-[#6E3A44] dark:text-zinc-400">
           <RefreshCw className="h-8 w-8 animate-spin text-[#8B142D] dark:text-[#DFB76C]" />
-          <span className="text-xs font-bold">در حال دریافت پرونده سفارش و فاکتور...</span>
+          <span className="text-xs font-bold">
+            در حال دریافت پرونده سفارش و فاکتور...
+          </span>
         </div>
       </div>
     );
@@ -374,7 +379,10 @@ export default function OrderDetailsPage() {
 
   if (!order) {
     return (
-      <div dir="rtl" className="min-h-screen bg-[#FDF8F9] p-6 text-[#3B0B14] dark:bg-[#140508] dark:text-zinc-100">
+      <div
+        dir="rtl"
+        className="min-h-screen bg-[#FDF8F9] p-6 text-[#3B0B14] dark:bg-[#140508] dark:text-zinc-100"
+      >
         <div className="mx-auto max-w-xl rounded-3xl border border-rose-200 bg-white p-8 text-center shadow-xs dark:border-rose-900/40 dark:bg-[#1C080E]">
           <XCircle className="mx-auto h-12 w-12 text-rose-600" />
           <h2 className="mt-4 text-base font-black">سفارش یافت نشد</h2>
@@ -382,7 +390,10 @@ export default function OrderDetailsPage() {
             {error || "اطلاعات سفارش در پایگاه داده موجود نیست."}
           </p>
           <div className="mt-6 flex justify-center gap-3">
-            <Button variant="default" onClick={() => router.push("/dashboard/orders")}>
+            <Button
+              variant="default"
+              onClick={() => router.push("/dashboard/orders")}
+            >
               بازگشت به لیست سفارش‌ها
             </Button>
           </div>
@@ -391,10 +402,12 @@ export default function OrderDetailsPage() {
     );
   }
 
-  const customerName = order.shippingFullName || order.expand?.user?.name || "خریدار مهمان";
+  const customerName =
+    order.shippingFullName || order.expand?.user?.name || "خریدار مهمان";
   const customerPhone = order.shippingPhone || order.expand?.user?.phone || "-";
   const address = order.expand?.address;
-  const fullAddress = address?.address || address?.fullAddress || address?.street || "";
+  const fullAddress =
+    address?.address || address?.fullAddress || address?.street || "";
   const province = address?.province || order.shippingProvince || "";
   const city = address?.city || "";
   const postalCode = address?.postalCode || order.shippingPostalCode || "";
@@ -402,7 +415,8 @@ export default function OrderDetailsPage() {
   const totalAmount = numberValue(order.totalAmount);
 
   // Parse items
-  const orderItemsList = Array.isArray(order.items) && order.items.length > 0 ? order.items : [];
+  const orderItemsList =
+    Array.isArray(order.items) && order.items.length > 0 ? order.items : [];
 
   return (
     <div
@@ -410,7 +424,6 @@ export default function OrderDetailsPage() {
       className="min-h-screen bg-[#FDF8F9] p-4 font-sans text-[#3B0B14] sm:p-6 lg:p-8 dark:bg-[#140508] dark:text-zinc-100"
     >
       <div className="mx-auto max-w-7xl space-y-6">
-
         {/* Top Header */}
         <div className="flex flex-col justify-between gap-5 rounded-3xl border border-[#3B0B14]/12 bg-white/80 p-5 shadow-xs backdrop-blur-md transition-colors lg:flex-row lg:items-center lg:p-6 dark:border-white/10 dark:bg-[#1C080E]/80">
           <div>
@@ -442,52 +455,69 @@ export default function OrderDetailsPage() {
                       order.status === "paid"
                         ? "success"
                         : order.status === "processing"
-                        ? "secondary"
-                        : order.status === "delivered"
-                        ? "gold"
-                        : order.status === "cancelled"
-                        ? "destructive"
-                        : "warning"
+                          ? "secondary"
+                          : order.status === "delivered"
+                            ? "gold"
+                            : order.status === "cancelled"
+                              ? "destructive"
+                              : "warning"
                     }
                     className="font-bold text-xs"
                   >
                     {statusLabelsMap[order.status || "pending"]}
                   </Badge>
                   <Badge
-                    variant={order.paymentStatus === "paid" ? "success" : "outline"}
+                    variant={
+                      order.paymentStatus === "paid" ? "success" : "outline"
+                    }
                     className="font-bold text-xs"
                   >
-                    {order.paymentStatus === "paid" ? "تسویه کامل" : "در انتظار تسویه"}
+                    {order.paymentStatus === "paid"
+                      ? "تسویه کامل"
+                      : "در انتظار تسویه"}
                   </Badge>
                 </div>
                 <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-                  ثبت شده در {formatDate(order.created)} · خریدار: {customerName}
+                  ثبت شده در {formatDate(order.created)} · خریدار:{" "}
+                  {customerName}
                 </p>
               </div>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {orderItemsList.some((it: any) => it.isInstallment) && (() => {
-              const instItem = orderItemsList.find((it: any) => it.isInstallment);
-              const w = resolveOrderInstallmentWeights(instItem);
-              if (w.currentInstallmentNum >= 3) return null;
-              return (
-                <Button
-                  variant="outline"
-                  size="default"
-                  onClick={() => handleSendSmsReminder(w.currentInstallmentNum + 1)}
-                  disabled={isSendingSms}
-                  className="gap-2 border-[#DFB76C] text-[#9E782F] hover:bg-[#DFB76C]/10 cursor-pointer"
-                >
-                  <Send className="h-4 w-4" />
-                  <span>ارسال پیامک یادآوری قسط {w.currentInstallmentNum + 1}</span>
-                </Button>
-              );
-            })()}
+            {orderItemsList.some((it: any) => it.isInstallment) &&
+              (() => {
+                const instItem = orderItemsList.find(
+                  (it: any) => it.isInstallment,
+                );
+                const w = resolveOrderInstallmentWeights(instItem);
+                if (w.currentInstallmentNum >= 3) return null;
+                return (
+                  <Button
+                    variant="outline"
+                    size="default"
+                    onClick={() =>
+                      handleSendSmsReminder(w.currentInstallmentNum + 1)
+                    }
+                    disabled={isSendingSms}
+                    className="gap-2 border-[#DFB76C] text-[#9E782F] hover:bg-[#DFB76C]/10 cursor-pointer"
+                  >
+                    <Send className="h-4 w-4" />
+                    <span>
+                      ارسال پیامک یادآوری قسط {w.currentInstallmentNum + 1}
+                    </span>
+                  </Button>
+                );
+              })()}
 
             {invoice ? (
-              <Button asChild variant="default" size="default" className="gap-2">
+              <Button
+                asChild
+                variant="default"
+                size="default"
+                className="gap-2"
+              >
                 <Link href={`/dashboard/invoices/${invoice.id}`}>
                   <Receipt className="h-4 w-4" />
                   <span>مشاهده فاکتور صادرشده (#{invoice.invoiceNumber})</span>
@@ -522,7 +552,10 @@ export default function OrderDetailsPage() {
         {successMessage && (
           <div className="flex items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-bold text-emerald-800 dark:border-emerald-800/40 dark:bg-emerald-950/40 dark:text-emerald-300">
             <div className="flex items-center gap-2">
-              <CheckCircle2 size={17} className="text-emerald-600 dark:text-emerald-400" />
+              <CheckCircle2
+                size={17}
+                className="text-emerald-600 dark:text-emerald-400"
+              />
               <span>{successMessage}</span>
             </div>
             <button type="button" onClick={() => setSuccessMessage("")}>
@@ -545,10 +578,8 @@ export default function OrderDetailsPage() {
 
         {/* Main Layout Grid */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-
           {/* Left/Main Column: Order Info, Items & Customer (8 Cols) */}
           <div className="space-y-6 lg:col-span-8">
-
             {/* Linked Invoice & Settlement Trigger Card */}
             <Card className="border-[#3B0B14]/12 bg-gradient-to-br from-white via-white to-amber-50/30 p-6 backdrop-blur-md dark:border-white/10 dark:from-[#1C080E] dark:via-[#1C080E] dark:to-emerald-950/30 space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-[#3B0B14]/10 dark:border-white/10">
@@ -586,13 +617,18 @@ export default function OrderDetailsPage() {
                       </span>
                       <div className="mt-1 font-bold text-xs">
                         {invoice.paymentStatus === "paid" ? (
-                          <span className="text-emerald-700 dark:text-emerald-400">تسویه کامل شده</span>
+                          <span className="text-emerald-700 dark:text-emerald-400">
+                            تسویه کامل شده
+                          </span>
                         ) : (
-                          <span className="text-amber-700 dark:text-amber-400">در انتظار پرداخت / واریز</span>
+                          <span className="text-amber-700 dark:text-amber-400">
+                            در انتظار پرداخت / واریز
+                          </span>
                         )}
                       </div>
                       <span className="text-[10px] text-zinc-400">
-                        مبلغ: {formatMoney(invoice.totalAmount || totalAmount)} تومان
+                        مبلغ: {formatMoney(invoice.totalAmount || totalAmount)}{" "}
+                        تومان
                       </span>
                     </div>
 
@@ -610,13 +646,23 @@ export default function OrderDetailsPage() {
                         )}
                       </div>
                       <span className="text-[10px] text-zinc-400">
-                        روش: {settlement?.paymentMethod === "online" ? "درگاه آنلاین" : settlement?.paymentMethod === "card_to_card" ? "کارت‌به‌کارت" : settlement?.paymentMethod || "—"}
+                        روش:{" "}
+                        {settlement?.paymentMethod === "online"
+                          ? "درگاه آنلاین"
+                          : settlement?.paymentMethod === "card_to_card"
+                            ? "کارت‌به‌کارت"
+                            : settlement?.paymentMethod || "—"}
                       </span>
                     </div>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                    <Button asChild variant="default" size="sm" className="gap-2">
+                    <Button
+                      asChild
+                      variant="default"
+                      size="sm"
+                      className="gap-2"
+                    >
                       <Link href={`/dashboard/invoices/${invoice.id}`}>
                         <ExternalLink size={14} />
                         <span>مشاهده و چاپ برگه فاکتور طلا</span>
@@ -628,7 +674,9 @@ export default function OrderDetailsPage() {
                         variant="outline"
                         size="sm"
                         onClick={() => {
-                          setTrackingCode(`CARD-${Math.floor(100000 + Math.random() * 900000)}`);
+                          setTrackingCode(
+                            `CARD-${Math.floor(100000 + Math.random() * 900000)}`,
+                          );
                           setIsSettleModalOpen(true);
                         }}
                         className="gap-2 border-emerald-500/40 text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-950/40"
@@ -646,7 +694,8 @@ export default function OrderDetailsPage() {
                     برای این سفارش هنوز فاکتوری صادر نشده است.
                   </p>
                   <p className="text-xs text-[#6E3A44] dark:text-zinc-400">
-                    با کلیک روی دکمه زیر، فاکتور با کپی اقلام و مشخصات خریدار خودکار صادر می‌گردد.
+                    با کلیک روی دکمه زیر، فاکتور با کپی اقلام و مشخصات خریدار
+                    خودکار صادر می‌گردد.
                   </p>
                   <Button
                     variant="default"
@@ -672,7 +721,9 @@ export default function OrderDetailsPage() {
                   </h2>
                 </div>
                 <Badge variant="secondary" className="font-bold">
-                  {orderItemsList.length > 0 ? `${orderItemsList.length} ردیف کالا` : "۱ بسته"}
+                  {orderItemsList.length > 0
+                    ? `${orderItemsList.length} ردیف کالا`
+                    : "۱ بسته"}
                 </Badge>
               </div>
 
@@ -689,21 +740,27 @@ export default function OrderDetailsPage() {
                         </div>
                         <div>
                           <div className="text-xs font-black text-[#3B0B14] dark:text-zinc-100">
-                            {item.productTitle || item.title || item.name || "زیورآلات طلا"}
+                            {item.productTitle ||
+                              item.title ||
+                              item.name ||
+                              "زیورآلات طلا"}
                           </div>
                           <div className="mt-0.5 flex items-center gap-2 text-[10px] text-zinc-400 flex-wrap">
                             {item.weight && (
                               <span>
                                 {item.isInstallment
                                   ? (() => {
-                                      const w = resolveOrderInstallmentWeights(item);
+                                      const w =
+                                        resolveOrderInstallmentWeights(item);
                                       return `طرح ۳ قسط طلایی | وزن کل: ${w.totalWeight.toFixed(2)} گرم (سهم این قسط: ${w.shareWeight.toFixed(2)} گرم)`;
                                     })()
                                   : `وزن: ${Number(item.weight).toFixed(2)} گرم`}
                               </span>
                             )}
                             {item.karat && <span>عیار: {item.karat}k</span>}
-                            {item.quantity && <span>تعداد: {item.quantity} عدد</span>}
+                            {item.quantity && (
+                              <span>تعداد: {item.quantity} عدد</span>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -717,7 +774,8 @@ export default function OrderDetailsPage() {
               ) : (
                 <div className="flex items-center justify-between rounded-2xl bg-[#FDF8F9] p-4 dark:bg-zinc-900/40">
                   <div className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200">
-                    سفارش اینترنتی طلا و جواهر (سبد خرید #{order.orderNumber || order.id.slice(0, 7)})
+                    سفارش اینترنتی طلا و جواهر (سبد خرید #
+                    {order.orderNumber || order.id.slice(0, 7)})
                   </div>
                   <div className="font-mono text-xs font-black text-[#8B142D] dark:text-[#DFB76C]">
                     {formatMoney(totalAmount)} تومان
@@ -728,16 +786,26 @@ export default function OrderDetailsPage() {
               {/* Financial Totals */}
               <div className="pt-4 border-t border-[#3B0B14]/10 dark:border-white/10 space-y-2 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-[#6E3A44] dark:text-zinc-400">مبلغ محصولات:</span>
-                  <span className="font-mono font-bold">{formatMoney(totalAmount - shippingCost)} تومان</span>
+                  <span className="text-[#6E3A44] dark:text-zinc-400">
+                    مبلغ محصولات:
+                  </span>
+                  <span className="font-mono font-bold">
+                    {formatMoney(totalAmount - shippingCost)} تومان
+                  </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#6E3A44] dark:text-zinc-400">هزینه ارسال و بیمه:</span>
-                  <span className="font-mono font-bold">{formatMoney(shippingCost)} تومان</span>
+                  <span className="text-[#6E3A44] dark:text-zinc-400">
+                    هزینه ارسال و بیمه:
+                  </span>
+                  <span className="font-mono font-bold">
+                    {formatMoney(shippingCost)} تومان
+                  </span>
                 </div>
                 <div className="flex justify-between pt-2 border-t border-black/5 dark:border-white/5 text-sm font-black text-[#8B142D] dark:text-[#DFB76C]">
                   <span>مبلغ کل قابل پرداخت:</span>
-                  <span className="font-mono">{formatMoney(totalAmount)} تومان</span>
+                  <span className="font-mono">
+                    {formatMoney(totalAmount)} تومان
+                  </span>
                 </div>
               </div>
             </Card>
@@ -753,23 +821,41 @@ export default function OrderDetailsPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <span className="text-[#6E3A44] dark:text-zinc-400">نام گیرنده:</span>
-                  <p className="mt-1 font-bold text-[#3B0B14] dark:text-zinc-100">{customerName}</p>
+                  <span className="text-[#6E3A44] dark:text-zinc-400">
+                    نام گیرنده:
+                  </span>
+                  <p className="mt-1 font-bold text-[#3B0B14] dark:text-zinc-100">
+                    {customerName}
+                  </p>
                 </div>
                 <div>
-                  <span className="text-[#6E3A44] dark:text-zinc-400">شماره تماس همراه:</span>
-                  <p className="mt-1 font-mono font-bold text-[#3B0B14] dark:text-zinc-100">{customerPhone}</p>
+                  <span className="text-[#6E3A44] dark:text-zinc-400">
+                    شماره تماس همراه:
+                  </span>
+                  <p className="mt-1 font-mono font-bold text-[#3B0B14] dark:text-zinc-100">
+                    {customerPhone}
+                  </p>
                 </div>
                 <div>
-                  <span className="text-[#6E3A44] dark:text-zinc-400">روش ارسال انتخابی:</span>
-                  <p className="mt-1 font-bold text-[#3B0B14] dark:text-zinc-100">{order.shippingMethod || "پیک ویژه امن / پست پیشتاز"}</p>
+                  <span className="text-[#6E3A44] dark:text-zinc-400">
+                    روش ارسال انتخابی:
+                  </span>
+                  <p className="mt-1 font-bold text-[#3B0B14] dark:text-zinc-100">
+                    {order.shippingMethod || "پیک ویژه امن / پست پیشتاز"}
+                  </p>
                 </div>
                 <div>
-                  <span className="text-[#6E3A44] dark:text-zinc-400">کد پستی:</span>
-                  <p className="mt-1 font-mono font-bold text-[#3B0B14] dark:text-zinc-100">{postalCode || "ثبت نشده"}</p>
+                  <span className="text-[#6E3A44] dark:text-zinc-400">
+                    کد پستی:
+                  </span>
+                  <p className="mt-1 font-mono font-bold text-[#3B0B14] dark:text-zinc-100">
+                    {postalCode || "ثبت نشده"}
+                  </p>
                 </div>
                 <div className="sm:col-span-2">
-                  <span className="text-[#6E3A44] dark:text-zinc-400">آدرس پستی کامل:</span>
+                  <span className="text-[#6E3A44] dark:text-zinc-400">
+                    آدرس پستی کامل:
+                  </span>
                   <p className="mt-1 leading-6 font-medium text-[#3B0B14] dark:text-zinc-200">
                     {province && `${province} - `}
                     {city && `${city} - `}
@@ -782,7 +868,6 @@ export default function OrderDetailsPage() {
 
           {/* Right Column: Workflow Steps & Action Buttons (4 Cols) */}
           <div className="space-y-6 lg:col-span-4">
-
             {/* Workflow Progression Stepper */}
             <Card className="border-[#3B0B14]/12 bg-white/80 p-5 backdrop-blur-md dark:border-white/10 dark:bg-[#1C080E]/80 space-y-4">
               <h3 className="text-xs font-black text-[#3B0B14] dark:text-zinc-100">
@@ -796,68 +881,105 @@ export default function OrderDetailsPage() {
                     ✓
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#3B0B14] dark:text-zinc-100">ثبت سفارش توسط خریدار</p>
-                    <span className="text-[10px] text-zinc-400">{formatDate(order.created)}</span>
+                    <p className="text-xs font-bold text-[#3B0B14] dark:text-zinc-100">
+                      ثبت سفارش توسط خریدار
+                    </p>
+                    <span className="text-[10px] text-zinc-400">
+                      {formatDate(order.created)}
+                    </span>
                   </div>
                 </div>
 
                 {/* Step 2: Invoice Issued */}
                 <div className="flex items-start gap-3">
-                  <div className={cn(
-                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                    invoice ? "bg-emerald-600 text-white" : "bg-zinc-200 text-zinc-500 dark:bg-zinc-800"
-                  )}>
+                  <div
+                    className={cn(
+                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                      invoice
+                        ? "bg-emerald-600 text-white"
+                        : "bg-zinc-200 text-zinc-500 dark:bg-zinc-800",
+                    )}
+                  >
                     {invoice ? "✓" : "۲"}
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#3B0B14] dark:text-zinc-100">صدور فاکتور رسمی</p>
+                    <p className="text-xs font-bold text-[#3B0B14] dark:text-zinc-100">
+                      صدور فاکتور رسمی
+                    </p>
                     <span className="text-[10px] text-zinc-400">
-                      {invoice ? `فاکتور #${invoice.invoiceNumber}` : "در انتظار صدور یا تایید"}
+                      {invoice
+                        ? `فاکتور #${invoice.invoiceNumber}`
+                        : "در انتظار صدور یا تایید"}
                     </span>
                   </div>
                 </div>
 
                 {/* Step 3: Payment & Settlement */}
                 <div className="flex items-start gap-3">
-                  <div className={cn(
-                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                    order.paymentStatus === "paid" ? "bg-emerald-600 text-white" : "bg-zinc-200 text-zinc-500 dark:bg-zinc-800"
-                  )}>
+                  <div
+                    className={cn(
+                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                      order.paymentStatus === "paid"
+                        ? "bg-emerald-600 text-white"
+                        : "bg-zinc-200 text-zinc-500 dark:bg-zinc-800",
+                    )}
+                  >
                     {order.paymentStatus === "paid" ? "✓" : "۳"}
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#3B0B14] dark:text-zinc-100">تسویه مالی و ثبت سند</p>
+                    <p className="text-xs font-bold text-[#3B0B14] dark:text-zinc-100">
+                      تسویه مالی و ثبت سند
+                    </p>
                     <span className="text-[10px] text-zinc-400">
-                      {order.paymentStatus === "paid" ? "تسویه قطعی انجام شد" : "در انتظار پرداخت / تایید رسید"}
+                      {order.paymentStatus === "paid"
+                        ? "تسویه قطعی انجام شد"
+                        : "در انتظار پرداخت / تایید رسید"}
                     </span>
                   </div>
                 </div>
 
                 {/* Step 4: Workshop Processing */}
                 <div className="flex items-start gap-3">
-                  <div className={cn(
-                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                    order.status === "processing" || order.status === "delivered" ? "bg-emerald-600 text-white" : "bg-zinc-200 text-zinc-500 dark:bg-zinc-800"
-                  )}>
+                  <div
+                    className={cn(
+                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                      order.status === "processing" ||
+                        order.status === "delivered"
+                        ? "bg-emerald-600 text-white"
+                        : "bg-zinc-200 text-zinc-500 dark:bg-zinc-800",
+                    )}
+                  >
                     {order.status === "delivered" ? "✓" : "۴"}
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#3B0B14] dark:text-zinc-100">آماده‌سازی در کارگاه طلا</p>
-                    <span className="text-[10px] text-zinc-400">کنترل کیفیت و بسته‌بندی</span>
+                    <p className="text-xs font-bold text-[#3B0B14] dark:text-zinc-100">
+                      آماده‌سازی در کارگاه طلا
+                    </p>
+                    <span className="text-[10px] text-zinc-400">
+                      کنترل کیفیت و بسته‌بندی
+                    </span>
                   </div>
                 </div>
 
                 {/* Step 5: Delivered */}
                 <div className="flex items-start gap-3">
-                  <div className={cn(
-                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                    order.status === "delivered" ? "bg-emerald-600 text-white" : "bg-zinc-200 text-zinc-500 dark:bg-zinc-800"
-                  )}>
+                  <div
+                    className={cn(
+                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                      order.status === "delivered"
+                        ? "bg-emerald-600 text-white"
+                        : "bg-zinc-200 text-zinc-500 dark:bg-zinc-800",
+                    )}
+                  >
                     {order.status === "delivered" ? "✓" : "۵"}
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#3B0B14] dark:text-zinc-100">تحویل نهایی به مشتری</p>
-                    <span className="text-[10px] text-zinc-400">تکمیل چرخه سفارش</span>
+                    <p className="text-xs font-bold text-[#3B0B14] dark:text-zinc-100">
+                      تحویل نهایی به مشتری
+                    </p>
+                    <span className="text-[10px] text-zinc-400">
+                      تکمیل چرخه سفارش
+                    </span>
                   </div>
                 </div>
               </div>
@@ -895,20 +1017,23 @@ export default function OrderDetailsPage() {
                 </>
               )}
 
-              {order.paymentStatus === "unpaid" && order.status !== "cancelled" && (
-                <Button
-                  variant="outline"
-                  size="default"
-                  onClick={() => {
-                    setTrackingCode(`CARD-${Math.floor(100000 + Math.random() * 900000)}`);
-                    setIsSettleModalOpen(true);
-                  }}
-                  className="w-full gap-2 border-emerald-500/40 text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-950/40"
-                >
-                  <CheckCheck size={16} />
-                  <span>تأیید واریز (کارت‌به‌کارت / اقساطی)</span>
-                </Button>
-              )}
+              {order.paymentStatus === "unpaid" &&
+                order.status !== "cancelled" && (
+                  <Button
+                    variant="outline"
+                    size="default"
+                    onClick={() => {
+                      setTrackingCode(
+                        `CARD-${Math.floor(100000 + Math.random() * 900000)}`,
+                      );
+                      setIsSettleModalOpen(true);
+                    }}
+                    className="w-full gap-2 border-emerald-500/40 text-emerald-700 hover:bg-emerald-50 dark:text-emerald-300 dark:hover:bg-emerald-950/40"
+                  >
+                    <CheckCheck size={16} />
+                    <span>تأیید واریز (کارت‌به‌کارت / اقساطی)</span>
+                  </Button>
+                )}
 
               {order.status === "paid" && (
                 <Button
@@ -940,19 +1065,31 @@ export default function OrderDetailsPage() {
             {/* Technical IDs Card */}
             <Card className="border-[#3B0B14]/12 bg-white/80 p-5 backdrop-blur-md dark:border-white/10 dark:bg-[#1C080E]/80 space-y-2 text-xs">
               <div className="flex justify-between py-1 border-b border-black/5 dark:border-white/5">
-                <span className="text-[#6E3A44] dark:text-zinc-400">شناسه سفارش:</span>
-                <span className="font-mono text-[11px] font-bold">{order.id}</span>
+                <span className="text-[#6E3A44] dark:text-zinc-400">
+                  شناسه سفارش:
+                </span>
+                <span className="font-mono text-[11px] font-bold">
+                  {order.id}
+                </span>
               </div>
               {order.user && (
                 <div className="flex justify-between py-1 border-b border-black/5 dark:border-white/5">
-                  <span className="text-[#6E3A44] dark:text-zinc-400">شناسه کاربر:</span>
-                  <span className="font-mono text-[11px] font-bold">{order.user}</span>
+                  <span className="text-[#6E3A44] dark:text-zinc-400">
+                    شناسه کاربر:
+                  </span>
+                  <span className="font-mono text-[11px] font-bold">
+                    {order.user}
+                  </span>
                 </div>
               )}
               {invoice && (
                 <div className="flex justify-between py-1">
-                  <span className="text-[#6E3A44] dark:text-zinc-400">شناسه فاکتور:</span>
-                  <span className="font-mono text-[11px] font-bold">{invoice.id}</span>
+                  <span className="text-[#6E3A44] dark:text-zinc-400">
+                    شناسه فاکتور:
+                  </span>
+                  <span className="font-mono text-[11px] font-bold">
+                    {invoice.id}
+                  </span>
                 </div>
               )}
             </Card>
@@ -973,7 +1110,8 @@ export default function OrderDetailsPage() {
                   تأیید واریز و ثبت خودکار تسویه مالی
                 </DialogTitle>
                 <DialogDescription className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-                  سفارش #{order.orderNumber || order.id.slice(0, 7)} به مبلغ {formatMoney(totalAmount)} تومان
+                  سفارش #{order.orderNumber || order.id.slice(0, 7)} به مبلغ{" "}
+                  {formatMoney(totalAmount)} تومان
                 </DialogDescription>
               </div>
             </div>
@@ -989,8 +1127,12 @@ export default function OrderDetailsPage() {
                 onChange={(e) => setSettlementMethod(e.target.value)}
                 className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9] p-3 text-xs font-bold text-[#3B0B14] outline-none dark:border-white/10 dark:bg-zinc-900/60 dark:text-zinc-100"
               >
-                <option value="card_to_card">کارت به کارت (واریز مستقیم)</option>
-                <option value="installment">فروش اقساطی / اعتباری (اسنپ‌پی/تارا)</option>
+                <option value="card_to_card">
+                  کارت به کارت (واریز مستقیم)
+                </option>
+                <option value="installment">
+                  فروش اقساطی / اعتباری (اسنپ‌پی/تارا)
+                </option>
                 <option value="cash">نقدی / تحویل حضوری در گالری</option>
                 <option value="online">درگاه بانکی</option>
               </select>
@@ -1023,7 +1165,8 @@ export default function OrderDetailsPage() {
             </div>
 
             <div className="rounded-2xl bg-emerald-500/10 p-3 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-[11px] leading-5">
-              با تایید این فرم، فاکتور سفارش به «پرداخت شده» تغییر وضعیت داده و رکورد تسویه در کالکشن settlements ثبت می‌گردد.
+              با تایید این فرم، فاکتور سفارش به «پرداخت شده» تغییر وضعیت داده و
+              رکورد تسویه در کالکشن settlements ثبت می‌گردد.
             </div>
           </div>
 

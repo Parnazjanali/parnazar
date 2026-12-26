@@ -8,11 +8,9 @@ export function getPbFileUrl(
   return `${base}/api/files/${collectionId}/${recordId}/${filename}`;
 }
 
-
 export function formatNumber(value: number): string {
   return new Intl.NumberFormat("fa-IR").format(value);
 }
-
 
 let globalRoundingUnit = 1000;
 
@@ -27,7 +25,7 @@ export function getGlobalRoundingUnit(): number {
 }
 
 export function roundPrice(price: number, unit?: number): number {
-  if (!price || isNaN(price)) return 0;
+  if (!price || Number.isNaN(price)) return 0;
   const effectiveUnit =
     typeof unit === "number" && Number.isFinite(unit) && unit >= 1
       ? unit
@@ -58,7 +56,18 @@ export function numberToWordsPersian(num: number): string {
     "هجده",
     "نوزده",
   ];
-  const tens = ["", "", "بیست", "سی", "چهل", "پنجاه", "شصت", "هفتاد", "هشتاد", "نود"];
+  const tens = [
+    "",
+    "",
+    "بیست",
+    "سی",
+    "چهل",
+    "پنجاه",
+    "شصت",
+    "هفتاد",
+    "هشتاد",
+    "نود",
+  ];
   const hundreds = [
     "",
     "یکصد",
@@ -106,5 +115,5 @@ export function numberToWordsPersian(num: number): string {
     groupIndex++;
   }
 
-  return (groups.length > 0 ? groups.join(" و ") : "صفر") + " تومان";
+  return `${groups.length > 0 ? groups.join(" و ") : "صفر"} تومان`;
 }

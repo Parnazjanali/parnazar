@@ -47,7 +47,9 @@ export async function recordAuditLogClient(input: ClientAuditLogInput) {
 
     // اگر کاربر ادمین لاگین است، مستقیماً رکورد PocketBase را می‌سازیم
     if (pb.authStore.isValid) {
-      return await pb.collection("audit_logs").create(payload, { requestKey: null });
+      return await pb
+        .collection("audit_logs")
+        .create(payload, { requestKey: null });
     }
 
     // در غیر این صورت به عنوان fallback به API بفرست
@@ -55,7 +57,9 @@ export async function recordAuditLogClient(input: ClientAuditLogInput) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...(pb.authStore.token ? { Authorization: `Bearer ${pb.authStore.token}` } : {}),
+        ...(pb.authStore.token
+          ? { Authorization: `Bearer ${pb.authStore.token}` }
+          : {}),
       },
       body: JSON.stringify(payload),
     });

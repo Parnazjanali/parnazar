@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
 import { X } from "lucide-react";
+import type React from "react";
+import { useState } from "react";
 import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
 import DashboardTopbar from "@/components/dashboard/DashboardTopbar";
 
@@ -54,9 +55,7 @@ export default function DashboardLayout({
         {/* بخش اصلی و تاپ‌بار با فاصله مناسب از سایدبار در حالت دسکتاپ */}
         <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden lg:mr-72 print:mr-0 print:w-full print:block">
           <div className="print:hidden">
-            <DashboardTopbar
-              onOpenSidebar={() => setMobileSidebarOpen(true)}
-            />
+            <DashboardTopbar onOpenSidebar={() => setMobileSidebarOpen(true)} />
           </div>
 
           <main className="mx-auto w-full max-w-[1600px] flex-1 p-4 sm:p-6 lg:p-8 print:p-0 print:m-0 print:max-w-none print:w-full">

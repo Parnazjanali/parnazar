@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { ChevronLeft, Leaf } from "lucide-react";
+import { useState } from "react";
 
 type FaqItem = {
   question: string;
@@ -12,7 +12,7 @@ const faqData: FaqItem[] = [
   {
     question: "قیمت کالا در پرنا زر چگونه محاسبه می‌شود؟",
     answer:
-      "قیمت تمامی محصولات بر اساس نرخ لحظه‌ای طلا و با فرمول رسمی صنف طلا محاسبه می‌شود: (قیمت طلا خام + اجرت ساخت) × وزن طلا + متعلقات و سنگ (در صورت وجود) + ۷٪ سود فروشنده + ۹٪ مالیات ارزش افزوده.",
+      "قیمت تمامی محصولات بر اساس نرخ لحظه‌ای طلا و نقره و با فرمول رسمی صنف محاسبه می‌شود: ارزش فلز خام (وزن × نرخ روز) + اجرت ساخت + ۷٪ سود فروشنده (بر ارزش خام و اجرت) + ۹٪ مالیات بر ارزش افزوده (فقط روی اجرت ساخت و سود فروشنده).",
   },
   {
     question: "محصولات پرنا زر دارای چه عیار و ضمانتی هستند؟",
@@ -44,7 +44,10 @@ export default function FAQPage() {
   };
 
   return (
-    <main dir="rtl" className="min-h-screen bg-[#FAF5EE] pt-36 lg:pt-44 pb-20 px-4 sm:px-6">
+    <main
+      dir="rtl"
+      className="min-h-screen bg-[#FAF5EE] pt-36 lg:pt-44 pb-20 px-4 sm:px-6"
+    >
       <section className="mx-auto max-w-4xl">
         <div className="text-center space-y-3 mb-12">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3B0B14]/5 px-4 py-1.5 text-xs font-bold text-[#6E1226]">
@@ -55,7 +58,8 @@ export default function FAQPage() {
             سوالات متداول
           </h1>
           <p className="text-xs sm:text-sm text-[#6E3A44] max-w-lg mx-auto">
-            هرآنچه درباره خرید آنلاین، محاسبه قیمت و ارسال محصولات پرنا زر باید بدانید.
+            هرآنچه درباره خرید آنلاین، محاسبه قیمت و ارسال محصولات پرنا زر باید
+            بدانید.
           </p>
         </div>
 

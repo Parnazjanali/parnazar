@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
+import { type FormEvent, useState } from "react";
 import { toast } from "sonner";
 
 export default function ContactForm() {
@@ -62,7 +62,10 @@ export default function ContactForm() {
       )}
 
       <div>
-        <label htmlFor="name" className="mb-2 block text-xs font-bold text-[#3B0B14]">
+        <label
+          htmlFor="name"
+          className="mb-2 block text-xs font-bold text-[#3B0B14]"
+        >
           نام و نام خانوادگی
         </label>
         <input
@@ -78,7 +81,10 @@ export default function ContactForm() {
       </div>
 
       <div>
-        <label htmlFor="phone" className="mb-2 block text-xs font-bold text-[#3B0B14]">
+        <label
+          htmlFor="phone"
+          className="mb-2 block text-xs font-bold text-[#3B0B14]"
+        >
           شماره تماس
         </label>
         <input
@@ -95,7 +101,10 @@ export default function ContactForm() {
       </div>
 
       <div>
-        <label htmlFor="message" className="mb-2 block text-xs font-bold text-[#3B0B14]">
+        <label
+          htmlFor="message"
+          className="mb-2 block text-xs font-bold text-[#3B0B14]"
+        >
           پیام شما
         </label>
         <textarea

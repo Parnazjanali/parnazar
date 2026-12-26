@@ -1,17 +1,17 @@
 import { NextResponse } from "next/server";
-import { getAdminPb } from "@/lib/pocketbase";
-import { verifyRequestAuth } from "@/lib/server-auth";
 import { createAuditLog } from "@/lib/audit-log";
 import {
-  GOLD_API_SOURCES_COLLECTION,
   ensureGoldApiSourcesCollection,
-  serializeGoldSource,
-  syncGoldRatesWithPb,
-  validateExternalApiUrl,
+  GOLD_API_SOURCES_COLLECTION,
   type GoldApiAuthType,
   type GoldApiProviderType,
   type GoldApiResponseMapping,
+  serializeGoldSource,
+  syncGoldRatesWithPb,
+  validateExternalApiUrl,
 } from "@/lib/gold-sync";
+import { getAdminPb } from "@/lib/pocketbase";
+import { verifyRequestAuth } from "@/lib/server-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,14 +33,14 @@ const ALLOWED_AUTH_TYPES = new Set<GoldApiAuthType>([
 
 export async function PATCH(
   request: Request,
-  context: { params: Promise<{ id: string }> }
+  context: { params: Promise<{ id: string }> },
 ) {
   try {
     const auth = await verifyRequestAuth(request);
-    if (!auth || !auth.isAdmin) {
+    if (!auth?.isAdmin) {
       return NextResponse.json(
         { success: false, message: "دسترسی غیرمجاز." },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -49,7 +49,7 @@ export async function PATCH(
     if (!sourceId || !/^[a-zA-Z0-9_-]{5,30}$/.test(sourceId)) {
       return NextResponse.json(
         { success: false, message: "شناسه منبع نامعتبر است." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -64,11 +64,14 @@ export async function PATCH(
     if (!existing) {
       return NextResponse.json(
         { success: false, message: "منبع API مورد نظر یافت نشد." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
-    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const body = (await request.json().catch(() => ({}))) as Record<
+      string,
+      unknown
+    >;
     const updateData: Record<string, unknown> = {};
 
     if (typeof body.name === "string") {
@@ -76,7 +79,7 @@ export async function PATCH(
       if (name.length < 2) {
         return NextResponse.json(
           { success: false, message: "نام نمایشی منبع نمی‌تواند خالی باشد." },
-          { status: 400 }
+          { status: 400 },
         );
       }
       updateData.name = name;
@@ -90,9 +93,12 @@ export async function PATCH(
         return NextResponse.json(
           {
             success: false,
-            message: urlErr instanceof Error ? urlErr.message : "آدرس API نامعتبر است.",
+            message:
+              urlErr instanceof Error
+                ? urlErr.message
+                : "آدرس API نامعتبر است.",
           },
-          { status: 400 }
+          { status: 400 },
         );
       }
       updateData.url = url;
@@ -103,7 +109,7 @@ export async function PATCH(
       if (!ALLOWED_PROVIDERS.has(providerType)) {
         return NextResponse.json(
           { success: false, message: "نوع مفسر API معتبر نیست." },
-          { status: 400 }
+          { status: 400 },
         );
       }
       updateData.providerType = providerType;
@@ -118,7 +124,7 @@ export async function PATCH(
       if (!ALLOWED_AUTH_TYPES.has(authType)) {
         return NextResponse.json(
           { success: false, message: "نوع احراز هویت معتبر نیست." },
-          { status: 400 }
+          { status: 400 },
         );
       }
       updateData.authType = authType;
@@ -130,7 +136,10 @@ export async function PATCH(
 
     if (body.clearApiKey === true) {
       updateData.apiKey = "";
-    } else if (typeof body.apiKey === "string" && body.apiKey.trim().length > 0) {
+    } else if (
+      typeof body.apiKey === "string" &&
+      body.apiKey.trim().length > 0
+    ) {
       updateData.apiKey = body.apiKey.trim();
     }
 
@@ -147,7 +156,8 @@ export async function PATCH(
       typeof body.responseMapping === "object" &&
       !Array.isArray(body.responseMapping)
     ) {
-      updateData.responseMapping = body.responseMapping as GoldApiResponseMapping;
+      updateData.responseMapping =
+        body.responseMapping as GoldApiResponseMapping;
     }
 
     if (typeof body.notes === "string") {
@@ -159,9 +169,10 @@ export async function PATCH(
         return NextResponse.json(
           {
             success: false,
-            message: "منبع فعال فعلی قابل غیرفعال‌سازی نیست؛ ابتدا منبع دیگری را فعال کنید.",
+            message:
+              "منبع فعال فعلی قابل غیرفعال‌سازی نیست؛ ابتدا منبع دیگری را فعال کنید.",
           },
-          { status: 400 }
+          { status: 400 },
         );
       }
       updateData.isEnabled = body.isEnabled;
@@ -173,7 +184,9 @@ export async function PATCH(
         .update(sourceId, updateData, { requestKey: null });
     }
 
-    const operatorName = String(auth.record.name || auth.record.email || "مدیر سیستم");
+    const operatorName = String(
+      auth.record.name || auth.record.email || "مدیر سیستم",
+    );
     const wantActivate = body.isActive === true || body.action === "activate";
     const wantSync = body.syncNow === true;
 
@@ -196,7 +209,7 @@ export async function PATCH(
                 ? `اتصال یا خواندن قیمت از این API ناموفق بود و منبع فعال تغییر نکرد: ${syncErr.message}`
                 : "دریافت قیمت از این API ناموفق بود.",
           },
-          { status: 502 }
+          { status: 502 },
         );
       }
     }
@@ -216,13 +229,17 @@ export async function PATCH(
 
       await adminPb
         .collection(GOLD_API_SOURCES_COLLECTION)
-        .update(sourceId, { isActive: true, isEnabled: true }, { requestKey: null });
+        .update(
+          sourceId,
+          { isActive: true, isEnabled: true },
+          { requestKey: null },
+        );
 
       void createAuditLog({
         category: "settings",
         title: `تغییر منبع فعال مظنه طلا به: ${String(updateData.name || existing.name)}`,
         description: `منبع دریافت قیمت لحظه‌ای طلا به «${String(
-          updateData.name || existing.name
+          updateData.name || existing.name,
         )}» تغییر یافت${wantSync ? " و نرخ‌ها بلافاصله بروزرسانی شدند." : "."}`,
         operator: operatorName,
         level: "warning",
@@ -240,28 +257,30 @@ export async function PATCH(
       message: wantActivate
         ? `منبع «${updated.name}» با موفقیت انتخاب${wantSync ? " و نرخ‌های سایت بروزرسانی" : ""} شد.`
         : "تنظیمات منبع API با موفقیت ذخیره شد.",
-      source: serializeGoldSource(updated as unknown as Record<string, unknown>),
+      source: serializeGoldSource(
+        updated as unknown as Record<string, unknown>,
+      ),
       syncResult,
     });
   } catch (error: unknown) {
     console.error("PATCH /api/admin/gold-sources/[id] error:", error);
     return NextResponse.json(
       { success: false, message: "خطا در ویرایش یا فعال‌سازی منبع API." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
 export async function DELETE(
   request: Request,
-  context: { params: Promise<{ id: string }> }
+  context: { params: Promise<{ id: string }> },
 ) {
   try {
     const auth = await verifyRequestAuth(request);
-    if (!auth || !auth.isAdmin) {
+    if (!auth?.isAdmin) {
       return NextResponse.json(
         { success: false, message: "دسترسی غیرمجاز." },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -270,7 +289,7 @@ export async function DELETE(
     if (!sourceId || !/^[a-zA-Z0-9_-]{5,30}$/.test(sourceId)) {
       return NextResponse.json(
         { success: false, message: "شناسه منبع نامعتبر است." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -285,7 +304,7 @@ export async function DELETE(
     if (!existing) {
       return NextResponse.json(
         { success: false, message: "منبع API مورد نظر یافت نشد." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -293,9 +312,10 @@ export async function DELETE(
       return NextResponse.json(
         {
           success: false,
-          message: "منبع فعال فعلی را نمی‌توانید حذف کنید؛ ابتدا یک API دیگر را انتخاب کنید.",
+          message:
+            "منبع فعال فعلی را نمی‌توانید حذف کنید؛ ابتدا یک API دیگر را انتخاب کنید.",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -303,7 +323,9 @@ export async function DELETE(
       .collection(GOLD_API_SOURCES_COLLECTION)
       .delete(sourceId, { requestKey: null });
 
-    const operatorName = String(auth.record.name || auth.record.email || "مدیر سیستم");
+    const operatorName = String(
+      auth.record.name || auth.record.email || "مدیر سیستم",
+    );
     void createAuditLog({
       category: "settings",
       title: `حذف منبع API مظنه طلا: ${existing.name}`,
@@ -322,7 +344,7 @@ export async function DELETE(
     console.error("DELETE /api/admin/gold-sources/[id] error:", error);
     return NextResponse.json(
       { success: false, message: "خطا در حذف منبع API." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

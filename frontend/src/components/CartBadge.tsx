@@ -15,7 +15,10 @@ export function CartBadge({ onClick, className }: CartBadgeProps) {
     <button
       type="button"
       onClick={onClick}
-      className={className ?? "relative inline-flex items-center justify-center rounded-full p-2 transition hover:bg-black/5"}
+      className={
+        className ??
+        "relative inline-flex items-center justify-center rounded-full p-2 transition hover:bg-black/5"
+      }
       aria-label="سبد خرید"
     >
       <ShoppingCart size={20} className="text-foreground" />

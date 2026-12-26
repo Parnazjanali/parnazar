@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { Gem } from "lucide-react";
+import Link from "next/link";
 
 export default function ProductNotFound() {
   return (

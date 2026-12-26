@@ -1,24 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { BellRing, Calendar, CreditCard, Loader2, Send, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import {
-  BellRing,
-  CreditCard,
-  X,
-  Sparkles,
-  Calendar,
-  Send,
-  Loader2,
-  CheckCircle2,
-} from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { pb } from "@/lib/pocketbase";
 import {
-  resolveOrderInstallmentWeights,
   isInstallmentDue,
-  formatGoldWeight,
+  resolveOrderInstallmentWeights,
 } from "@/lib/installment-utils";
+import { pb } from "@/lib/pocketbase";
 
 function formatPrice(num: number | string | undefined) {
   const n = Number(num);
@@ -69,9 +59,13 @@ export default function DueInstallmentModal() {
         let liveGoldRate = 26500000;
         let liveSilverRate = 350000;
         try {
-          const rates = await pb.collection("gold_rates").getFullList({ requestKey: null });
+          const rates = await pb
+            .collection("gold_rates")
+            .getFullList({ requestKey: null });
           const goldRecord = rates.find((r) => r.symbol === "IR_GOLD_18K");
-          const silverRecord = rates.find((r) => r.symbol === "IR_SILVER_925") || rates.find((r) => r.symbol === "IR_SILVER_999");
+          const silverRecord =
+            rates.find((r) => r.symbol === "IR_SILVER_925") ||
+            rates.find((r) => r.symbol === "IR_SILVER_999");
           if (goldRecord && Number(goldRecord.price) > 0) {
             liveGoldRate = Number(goldRecord.price);
           }
@@ -93,17 +87,24 @@ export default function DueInstallmentModal() {
           const installmentItem = items.find((it: any) => it.isInstallment);
           if (!installmentItem) continue;
 
-          const { totalWeight, shareWeight, currentInstallmentNum, isSilver } = resolveOrderInstallmentWeights(installmentItem);
+          const { totalWeight, shareWeight, currentInstallmentNum, isSilver } =
+            resolveOrderInstallmentWeights(installmentItem);
           if (currentInstallmentNum >= 3) continue; // اقساط تکمیل شده
 
-          const dueInfo = isInstallmentDue(order.created, currentInstallmentNum);
+          const dueInfo = isInstallmentDue(
+            order.created,
+            currentInstallmentNum,
+          );
 
           if (dueInfo.isDue) {
             const dismissKey = `parnazar_due_dismissed_${order.id}_${dueInfo.nextInstallmentNumber}`;
             const isDismissed = sessionStorage.getItem(dismissKey);
 
             if (!isDismissed) {
-              const qty = Math.max(1, Math.round(Number(installmentItem.quantity) || 1));
+              const qty = Math.max(
+                1,
+                Math.round(Number(installmentItem.quantity) || 1),
+              );
               const liveRate = isSilver ? liveSilverRate : liveGoldRate;
               const snapRate = Number(installmentItem.goldPricePerGram || 0);
               const snapPayable = Number(installmentItem.unitPayablePrice || 0);
@@ -122,7 +123,9 @@ export default function DueInstallmentModal() {
               setDueOrder({
                 orderId: order.id,
                 orderNumber: order.orderNumber || order.id,
-                productTitle: installmentItem.productTitle || (isSilver ? "سفارش نقره ۹۲۵" : "سفارش طلای ۱۸ عیار"),
+                productTitle:
+                  installmentItem.productTitle ||
+                  (isSilver ? "سفارش نقره ۹۲۵" : "سفارش طلای ۱۸ عیار"),
                 shareWeight,
                 totalWeight,
                 nextInstallmentNum: dueInfo.nextInstallmentNumber,
@@ -158,7 +161,7 @@ export default function DueInstallmentModal() {
   const handleDismiss = () => {
     sessionStorage.setItem(
       `parnazar_due_dismissed_${dueOrder.orderId}_${dueOrder.nextInstallmentNum}`,
-      "true"
+      "true",
     );
     setIsOpen(false);
   };
@@ -260,7 +263,9 @@ export default function DueInstallmentModal() {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#DFB76C]/25 text-[#9E782F] border border-[#DFB76C]/40">
-                {dueOrder.isSilver ? "طرح ۳ قسطه نقره پرنا زر" : "طرح اقساط طلایی پرنا زر"}
+                {dueOrder.isSilver
+                  ? "طرح ۳ قسطه نقره پرنا زر"
+                  : "طرح اقساط طلایی پرنا زر"}
               </span>
               <span className="text-[10px] font-bold text-[#6E1226] bg-[#6E1226]/10 px-2 py-0.5 rounded-full">
                 سر هر برج
@@ -276,7 +281,9 @@ export default function DueInstallmentModal() {
         <div className="rounded-2xl bg-[#FAF5EE] p-4 border border-[#3B0B14]/10 space-y-2.5 text-xs">
           <div className="flex justify-between items-center border-b border-[#3B0B14]/10 pb-2">
             <span className="text-[#6E3A44] font-medium">سفارش مربوطه:</span>
-            <span className="font-bold text-[#3B0B14]">#{dueOrder.orderNumber}</span>
+            <span className="font-bold text-[#3B0B14]">
+              #{dueOrder.orderNumber}
+            </span>
           </div>
 
           <div className="flex justify-between items-center border-b border-[#3B0B14]/10 pb-2">
@@ -287,14 +294,19 @@ export default function DueInstallmentModal() {
           </div>
 
           <div className="flex justify-between items-center border-b border-[#3B0B14]/10 pb-2">
-            <span className="text-[#6E3A44] font-medium">وزن سهمی این قسط:</span>
+            <span className="text-[#6E3A44] font-medium">
+              وزن سهمی این قسط:
+            </span>
             <strong className="font-mono font-black text-[#3B0B14]">
-              {dueOrder.shareWeight.toFixed(2)} گرم {dueOrder.isSilver ? "نقره ۹۲۵" : "طلای ۱۸ عیار"}
+              {dueOrder.shareWeight.toFixed(2)} گرم{" "}
+              {dueOrder.isSilver ? "نقره ۹۲۵" : "طلای ۱۸ عیار"}
             </strong>
           </div>
 
           <div className="flex justify-between items-center border-b border-[#3B0B14]/10 pb-2">
-            <span className="text-[#6E3A44] font-medium">موعد سررسید ماهانه:</span>
+            <span className="text-[#6E3A44] font-medium">
+              موعد سررسید ماهانه:
+            </span>
             <span className="font-bold text-[#6E1226] flex items-center gap-1">
               <Calendar size={13} />
               {dueOrder.dueDateShamsi}
@@ -304,7 +316,9 @@ export default function DueInstallmentModal() {
 
           <div className="flex justify-between items-center pt-1 text-sm">
             <span className="font-black text-[#3B0B14]">
-              {dueOrder.isSilver ? "مبلغ قسط به نرخ روز نقره:" : "مبلغ قسط به نرخ زنده روز طلا:"}
+              {dueOrder.isSilver
+                ? "مبلغ قسط به نرخ روز نقره:"
+                : "مبلغ قسط به نرخ زنده روز طلا:"}
             </span>
             <strong className="font-mono font-black text-base text-[#6E1226]">
               {formatPrice(dueOrder.calculatedAmount)}
@@ -313,7 +327,9 @@ export default function DueInstallmentModal() {
         </div>
 
         <p className="text-[11px] text-[#6E3A44] leading-relaxed">
-          🔒 مطابق با مقررات گالری پرنا زر، اقساط سر هر برج با نرخ همان روز {dueOrder.isSilver ? "نقره" : "طلا"} در بازار تسویه می‌شوند و پس از پرداخت قسط سوم، فاکتور رسمی قطعی برای شما صادر می‌گردد.
+          🔒 مطابق با مقررات گالری پرنا زر، اقساط سر هر برج با نرخ همان روز{" "}
+          {dueOrder.isSilver ? "نقره" : "طلا"} در بازار تسویه می‌شوند و پس از
+          پرداخت قسط سوم، فاکتور رسمی قطعی برای شما صادر می‌گردد.
         </p>
 
         {/* دکمه‌های عملیاتی */}
@@ -332,7 +348,10 @@ export default function DueInstallmentModal() {
             ) : (
               <>
                 <CreditCard size={16} />
-                <span>پرداخت آنلاین قسط {dueOrder.nextInstallmentNum} با قیمت روز {dueOrder.isSilver ? "نقره" : "طلا"}</span>
+                <span>
+                  پرداخت آنلاین قسط {dueOrder.nextInstallmentNum} با قیمت روز{" "}
+                  {dueOrder.isSilver ? "نقره" : "طلا"}
+                </span>
               </>
             )}
           </button>
@@ -352,7 +371,11 @@ export default function DueInstallmentModal() {
               disabled={isSendingSms}
               className="h-10 rounded-xl bg-[#DFB76C]/15 border border-[#DFB76C]/35 hover:bg-[#DFB76C]/25 text-[#9E782F] text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
-              {isSendingSms ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
+              {isSendingSms ? (
+                <Loader2 size={13} className="animate-spin" />
+              ) : (
+                <Send size={13} />
+              )}
               <span>ارسال پیامک یادآوری</span>
             </button>
           </div>

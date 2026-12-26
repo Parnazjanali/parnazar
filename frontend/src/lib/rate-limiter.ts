@@ -41,8 +41,10 @@ export function getClientIp(request: Request): string {
 export function checkRateLimit(
   key: string,
   maxRequests: number,
-  windowMs: number
-): { allowed: true; remaining: number } | { allowed: false; retryAfterSec: number } {
+  windowMs: number,
+):
+  | { allowed: true; remaining: number }
+  | { allowed: false; retryAfterSec: number } {
   const now = Date.now();
   pruneBuckets(now);
 
@@ -53,12 +55,18 @@ export function checkRateLimit(
   }
 
   if (existing.count >= maxRequests) {
-    const retryAfterSec = Math.max(1, Math.ceil((existing.resetAt - now) / 1000));
+    const retryAfterSec = Math.max(
+      1,
+      Math.ceil((existing.resetAt - now) / 1000),
+    );
     return { allowed: false, retryAfterSec };
   }
 
   existing.count += 1;
-  return { allowed: true, remaining: Math.max(0, maxRequests - existing.count) };
+  return {
+    allowed: true,
+    remaining: Math.max(0, maxRequests - existing.count),
+  };
 }
 
 export function resetRateLimit(key: string): void {

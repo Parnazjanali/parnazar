@@ -1,42 +1,39 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
-import Link from "next/link";
 import {
+  Award,
   Briefcase,
-  Plus,
-  Trash2,
-  Edit3,
-  Search,
-  Filter,
-  Users,
+  Building,
   CheckCircle2,
   Clock3,
-  XCircle,
-  FileText,
+  Coins,
   Download,
+  Edit3,
   ExternalLink,
-  Phone,
+  Eye,
+  FileText,
+  Layers,
   Mail,
   MapPin,
-  Building,
-  Coins,
+  Phone,
+  Plus,
   RefreshCw,
-  Eye,
   Save,
-  X,
-  AlertCircle,
+  Search,
   Sparkles,
-  Award,
-  Layers,
+  Trash2,
+  Users,
+  X,
 } from "lucide-react";
+import type React from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { pb } from "@/lib/pocketbase";
-import { recordAuditLogClient } from "@/lib/audit-client";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { recordAuditLogClient } from "@/lib/audit-client";
+import { pb } from "@/lib/pocketbase";
 import { cn } from "@/lib/utils";
 
 /* =========================================================
@@ -60,7 +57,8 @@ export interface JobPosition {
   updated?: string;
 }
 
-export type ApplicationStatus = "new" | "reviewed" | "interview" | "hired" | "rejected";
+export type ApplicationStatus =
+  "new" | "reviewed" | "interview" | "hired" | "rejected";
 
 export interface JobApplication {
   id: string;
@@ -81,42 +79,60 @@ export interface JobApplication {
 
 const statusConfig: Record<
   ApplicationStatus,
-  { label: string; badgeVariant: "secondary" | "gold" | "crimson" | "success" | "outline" | "default"; bgClass: string; textClass: string }
+  {
+    label: string;
+    badgeVariant:
+      | "secondary"
+      | "gold"
+      | "crimson"
+      | "success"
+      | "outline"
+      | "default";
+    bgClass: string;
+    textClass: string;
+  }
 > = {
   new: {
     label: "جدید / بررسی نشده",
     badgeVariant: "secondary",
-    bgClass: "bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900",
+    bgClass:
+      "bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900",
     textClass: "text-blue-700 dark:text-blue-300",
   },
   reviewed: {
     label: "بررسی اولیه شده",
     badgeVariant: "outline",
-    bgClass: "bg-purple-50 dark:bg-purple-950/40 border-purple-200 dark:border-purple-900",
+    bgClass:
+      "bg-purple-50 dark:bg-purple-950/40 border-purple-200 dark:border-purple-900",
     textClass: "text-purple-700 dark:text-purple-300",
   },
   interview: {
     label: "دعوت به مصاحبه",
     badgeVariant: "gold",
-    bgClass: "bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900",
+    bgClass:
+      "bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900",
     textClass: "text-amber-800 dark:text-[#DFB76C]",
   },
   hired: {
     label: "استخدام و تأیید نهایی",
     badgeVariant: "success",
-    bgClass: "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900",
+    bgClass:
+      "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900",
     textClass: "text-emerald-700 dark:text-emerald-300",
   },
   rejected: {
     label: "عدم پذیرش / رد شده",
     badgeVariant: "crimson",
-    bgClass: "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900",
+    bgClass:
+      "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900",
     textClass: "text-rose-700 dark:text-rose-300",
   },
 };
 
 export default function DashboardCareersPage() {
-  const [activeTab, setActiveTab] = useState<"positions" | "applications">("positions");
+  const [activeTab, setActiveTab] = useState<"positions" | "applications">(
+    "positions",
+  );
   const [loading, setLoading] = useState(true);
   const [positions, setPositions] = useState<JobPosition[]>([]);
   const [applications, setApplications] = useState<JobApplication[]>([]);
@@ -128,7 +144,9 @@ export default function DashboardCareersPage() {
 
   // وضعیت مودال موقعیت شغلی (افزودن / ویرایش)
   const [isPositionModalOpen, setIsPositionModalOpen] = useState(false);
-  const [editingPosition, setEditingPosition] = useState<JobPosition | null>(null);
+  const [editingPosition, setEditingPosition] = useState<JobPosition | null>(
+    null,
+  );
   const [savingPosition, setSavingPosition] = useState(false);
   const [positionForm, setPositionForm] = useState({
     title: "",
@@ -147,7 +165,8 @@ export default function DashboardCareersPage() {
   // وضعیت مودال جزئیات رزومه و یادداشت مصاحبه
   const [selectedApp, setSelectedApp] = useState<JobApplication | null>(null);
   const [appAdminNotes, setAppAdminNotes] = useState("");
-  const [appCurrentStatus, setAppCurrentStatus] = useState<ApplicationStatus>("new");
+  const [appCurrentStatus, setAppCurrentStatus] =
+    useState<ApplicationStatus>("new");
   const [savingAppNote, setSavingAppNote] = useState(false);
 
   // واکشی داده‌ها
@@ -157,29 +176,35 @@ export default function DashboardCareersPage() {
 
       // ۱. دریافت موقعیت‌های شغلی با سورت بر اساس sort_order
       try {
-        const posList = await pb.collection("job_positions").getFullList<JobPosition>({
-          sort: "-sort_order",
-          requestKey: null,
-        });
+        const posList = await pb
+          .collection("job_positions")
+          .getFullList<JobPosition>({
+            sort: "-sort_order",
+            requestKey: null,
+          });
         console.log("✅ Positions loaded:", posList);
         setPositions(posList);
       } catch (posErr: any) {
         console.error("❌ Error fetching job_positions:", posErr);
-        toast.error("خطا در دریافت فرصت‌های شغلی: " + (posErr?.message || ""));
+        toast.error(`خطا در دریافت فرصت‌های شغلی: ${posErr?.message || ""}`);
       }
 
       // ۲. دریافت رزومه‌ها به صورت مجزا تا خطای آن مانع نمایش شغل‌ها نشود
       try {
-        const appList = await pb.collection("job_applications").getFullList<JobApplication>({
-          requestKey: null,
-        });
+        const appList = await pb
+          .collection("job_applications")
+          .getFullList<JobApplication>({
+            requestKey: null,
+          });
         console.log("✅ Applications loaded:", appList);
         setApplications(appList);
       } catch (appErr: any) {
-        console.warn("⚠️ job_applications not loaded yet or empty:", appErr?.message);
+        console.warn(
+          "⚠️ job_applications not loaded yet or empty:",
+          appErr?.message,
+        );
         setApplications([]);
       }
-
     } catch (err) {
       console.error("Fetch data error:", err);
     } finally {
@@ -188,7 +213,7 @@ export default function DashboardCareersPage() {
   };
   useEffect(() => {
     void fetchData();
-  }, []);
+  }, [fetchData]);
 
   // باز کردن فرم ساخت موقعیت شغلی جدید
   const openNewPositionModal = () => {
@@ -204,7 +229,7 @@ export default function DashboardCareersPage() {
       requirements: "",
       benefits: "بیمه تأمین اجتماعی، پاداش عملکرد، محیط کاری حرفه‌ای",
       is_active: true,
-      sort_order: (positions.length + 1),
+      sort_order: positions.length + 1,
     });
     setIsPositionModalOpen(true);
   };
@@ -240,8 +265,12 @@ export default function DashboardCareersPage() {
       setSavingPosition(true);
       if (editingPosition) {
         // به‌روزرسانی
-        await pb.collection("job_positions").update(editingPosition.id, positionForm);
-        toast.success(`موقعیت شغلی «${positionForm.title}» با موفقیت ویرایش شد.`);
+        await pb
+          .collection("job_positions")
+          .update(editingPosition.id, positionForm);
+        toast.success(
+          `موقعیت شغلی «${positionForm.title}» با موفقیت ویرایش شد.`,
+        );
 
         void recordAuditLogClient({
           category: "settings",
@@ -253,8 +282,12 @@ export default function DashboardCareersPage() {
         });
       } else {
         // ایجاد جدید
-        const created = await pb.collection("job_positions").create(positionForm);
-        toast.success(`موقعیت شغلی «${positionForm.title}» با موفقیت افزوده شد.`);
+        const created = await pb
+          .collection("job_positions")
+          .create(positionForm);
+        toast.success(
+          `موقعیت شغلی «${positionForm.title}» با موفقیت افزوده شد.`,
+        );
 
         void recordAuditLogClient({
           category: "settings",
@@ -280,14 +313,16 @@ export default function DashboardCareersPage() {
   const handleTogglePositionActive = async (pos: JobPosition) => {
     try {
       const newStatus = !pos.is_active;
-      await pb.collection("job_positions").update(pos.id, { is_active: newStatus });
+      await pb
+        .collection("job_positions")
+        .update(pos.id, { is_active: newStatus });
       setPositions((prev) =>
-        prev.map((p) => (p.id === pos.id ? { ...p, is_active: newStatus } : p))
+        prev.map((p) => (p.id === pos.id ? { ...p, is_active: newStatus } : p)),
       );
       toast.success(
         newStatus
           ? `آگهی «${pos.title}» فعال شد.`
-          : `آگهی «${pos.title}» به وضعیت غیرفعال درآمد.`
+          : `آگهی «${pos.title}» به وضعیت غیرفعال درآمد.`,
       );
     } catch {
       toast.error("خطا در تغییر وضعیت موقعیت شغلی");
@@ -297,7 +332,7 @@ export default function DashboardCareersPage() {
   // حذف موقعیت شغلی
   const handleDeletePosition = async (pos: JobPosition) => {
     const confirmed = window.confirm(
-      `آیا از حذف موقعیت شغلی «${pos.title}» اطمینان دارید؟`
+      `آیا از حذف موقعیت شغلی «${pos.title}» اطمینان دارید؟`,
     );
     if (!confirmed) return;
 
@@ -341,8 +376,8 @@ export default function DashboardCareersPage() {
         prev.map((a) =>
           a.id === selectedApp.id
             ? { ...a, status: appCurrentStatus, admin_notes: appAdminNotes }
-            : a
-        )
+            : a,
+        ),
       );
 
       toast.success("وضعیت و یادداشت مصاحبه کارجو ذخیره شد.");
@@ -355,11 +390,16 @@ export default function DashboardCareersPage() {
   };
 
   // تغییر سریع وضعیت یک رزومه در جدول
-  const handleQuickStatusChange = async (appId: string, newStatus: ApplicationStatus) => {
+  const handleQuickStatusChange = async (
+    appId: string,
+    newStatus: ApplicationStatus,
+  ) => {
     try {
-      await pb.collection("job_applications").update(appId, { status: newStatus });
+      await pb
+        .collection("job_applications")
+        .update(appId, { status: newStatus });
       setApplications((prev) =>
-        prev.map((a) => (a.id === appId ? { ...a, status: newStatus } : a))
+        prev.map((a) => (a.id === appId ? { ...a, status: newStatus } : a)),
       );
       toast.success("وضعیت رزومه تغییر یافت.");
     } catch {
@@ -370,7 +410,7 @@ export default function DashboardCareersPage() {
   // حذف رزومه
   const handleDeleteApplication = async (app: JobApplication) => {
     const confirmed = window.confirm(
-      `آیا از حذف درخواست همکاری «${app.full_name}» اطمینان دارید؟`
+      `آیا از حذف درخواست همکاری «${app.full_name}» اطمینان دارید؟`,
     );
     if (!confirmed) return;
 
@@ -388,7 +428,10 @@ export default function DashboardCareersPage() {
     return applications.filter((app) => {
       // فیلتر بر اساس عنوان شغل
       if (selectedJobFilter !== "all") {
-        if (app.job_id !== selectedJobFilter && app.job_title !== selectedJobFilter) {
+        if (
+          app.job_id !== selectedJobFilter &&
+          app.job_title !== selectedJobFilter
+        ) {
           return false;
         }
       }
@@ -419,8 +462,12 @@ export default function DashboardCareersPage() {
     const totalPositions = positions.length;
     const activePositions = positions.filter((p) => p.is_active).length;
     const totalApps = applications.length;
-    const newApps = applications.filter((a) => a.status === "new" || !a.status).length;
-    const interviewApps = applications.filter((a) => a.status === "interview").length;
+    const newApps = applications.filter(
+      (a) => a.status === "new" || !a.status,
+    ).length;
+    const interviewApps = applications.filter(
+      (a) => a.status === "interview",
+    ).length;
     const hiredApps = applications.filter((a) => a.status === "hired").length;
 
     return {
@@ -434,7 +481,10 @@ export default function DashboardCareersPage() {
   }, [positions, applications]);
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 pb-16 font-sans text-[#3B0B14] dark:text-zinc-100" dir="rtl">
+    <div
+      className="max-w-7xl mx-auto space-y-6 pb-16 font-sans text-[#3B0B14] dark:text-zinc-100"
+      dir="rtl"
+    >
       {/* هدر صفحه */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-3xl border border-[#3B0B14]/12 bg-white/80 p-5 shadow-xs backdrop-blur-md dark:border-white/10 dark:bg-[#1C080E]/80 sm:p-6">
         <div className="flex items-center gap-3.5">
@@ -454,7 +504,8 @@ export default function DashboardCareersPage() {
               فرصت‌های شغلی و درخواست‌های همکاری
             </h1>
             <p className="mt-0.5 text-xs text-[#6E3A44] dark:text-zinc-400">
-              تعریف موقعیت‌های شغلی گالری، بررسی رزومه‌های ارسالی کارجویان و فرآیند مصاحبه
+              تعریف موقعیت‌های شغلی گالری، بررسی رزومه‌های ارسالی کارجویان و
+              فرآیند مصاحبه
             </p>
           </div>
         </div>
@@ -467,7 +518,12 @@ export default function DashboardCareersPage() {
             disabled={loading}
             className="gap-2 text-xs cursor-pointer border-[#3B0B14]/20 dark:border-white/15"
           >
-            <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin text-[#8B142D]")} />
+            <RefreshCw
+              className={cn(
+                "h-3.5 w-3.5",
+                loading && "animate-spin text-[#8B142D]",
+              )}
+            />
             <span>بروزرسانی</span>
           </Button>
 
@@ -486,7 +542,9 @@ export default function DashboardCareersPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Card className="border-[#3B0B14]/12 bg-white/90 p-4 dark:border-white/10 dark:bg-[#1C080E]/90">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">آگهی‌های فعال</span>
+            <span className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
+              آگهی‌های فعال
+            </span>
             <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40">
               <CheckCircle2 size={16} />
             </div>
@@ -495,13 +553,17 @@ export default function DashboardCareersPage() {
             <span className="font-mono text-2xl font-black text-[#3B0B14] dark:text-white">
               {stats.activePositions}
             </span>
-            <span className="text-xs text-[#6E3A44] dark:text-zinc-400">از {stats.totalPositions} موقعیت</span>
+            <span className="text-xs text-[#6E3A44] dark:text-zinc-400">
+              از {stats.totalPositions} موقعیت
+            </span>
           </div>
         </Card>
 
         <Card className="border-[#3B0B14]/12 bg-white/90 p-4 dark:border-white/10 dark:bg-[#1C080E]/90">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">کل رزومه‌های دریافتی</span>
+            <span className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
+              کل رزومه‌های دریافتی
+            </span>
             <div className="p-2 rounded-xl bg-[#8B142D]/10 text-[#8B142D] dark:bg-[#8B142D]/20 dark:text-[#DFB76C]">
               <Users size={16} />
             </div>
@@ -510,13 +572,17 @@ export default function DashboardCareersPage() {
             <span className="font-mono text-2xl font-black text-[#3B0B14] dark:text-white">
               {stats.totalApps}
             </span>
-            <span className="text-xs text-[#6E3A44] dark:text-zinc-400">متقاضی</span>
+            <span className="text-xs text-[#6E3A44] dark:text-zinc-400">
+              متقاضی
+            </span>
           </div>
         </Card>
 
         <Card className="border-[#3B0B14]/12 bg-white/90 p-4 dark:border-white/10 dark:bg-[#1C080E]/90">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">رزومه‌های جدید</span>
+            <span className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
+              رزومه‌های جدید
+            </span>
             <div className="p-2 rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/40">
               <Clock3 size={16} />
             </div>
@@ -525,13 +591,17 @@ export default function DashboardCareersPage() {
             <span className="font-mono text-2xl font-black text-blue-600 dark:text-blue-400">
               {stats.newApps}
             </span>
-            <span className="text-xs text-[#6E3A44] dark:text-zinc-400">نیاز به بررسی</span>
+            <span className="text-xs text-[#6E3A44] dark:text-zinc-400">
+              نیاز به بررسی
+            </span>
           </div>
         </Card>
 
         <Card className="border-[#3B0B14]/12 bg-white/90 p-4 dark:border-white/10 dark:bg-[#1C080E]/90">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">دعوت به مصاحبه</span>
+            <span className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
+              دعوت به مصاحبه
+            </span>
             <div className="p-2 rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/40">
               <Sparkles size={16} />
             </div>
@@ -540,7 +610,9 @@ export default function DashboardCareersPage() {
             <span className="font-mono text-2xl font-black text-[#8B142D] dark:text-[#DFB76C]">
               {stats.interviewApps}
             </span>
-            <span className="text-xs text-[#6E3A44] dark:text-zinc-400">کارجو در فرآیند</span>
+            <span className="text-xs text-[#6E3A44] dark:text-zinc-400">
+              کارجو در فرآیند
+            </span>
           </div>
         </Card>
       </div>
@@ -554,7 +626,7 @@ export default function DashboardCareersPage() {
             "flex items-center gap-2 pb-3 px-2 text-xs font-black transition cursor-pointer border-b-2 -mb-px",
             activeTab === "positions"
               ? "border-[#8B142D] text-[#8B142D] dark:border-[#DFB76C] dark:text-[#DFB76C]"
-              : "border-transparent text-[#6E3A44] hover:text-[#3B0B14] dark:text-zinc-400 dark:hover:text-zinc-200"
+              : "border-transparent text-[#6E3A44] hover:text-[#3B0B14] dark:text-zinc-400 dark:hover:text-zinc-200",
           )}
         >
           <Layers size={16} />
@@ -568,13 +640,16 @@ export default function DashboardCareersPage() {
             "flex items-center gap-2 pb-3 px-2 text-xs font-black transition cursor-pointer border-b-2 -mb-px",
             activeTab === "applications"
               ? "border-[#8B142D] text-[#8B142D] dark:border-[#DFB76C] dark:text-[#DFB76C]"
-              : "border-transparent text-[#6E3A44] hover:text-[#3B0B14] dark:text-zinc-400 dark:hover:text-zinc-200"
+              : "border-transparent text-[#6E3A44] hover:text-[#3B0B14] dark:text-zinc-400 dark:hover:text-zinc-200",
           )}
         >
           <Users size={16} />
           <span>درخواست‌ها و رزومه‌ها ({applications.length})</span>
           {stats.newApps > 0 && (
-            <Badge variant="crimson" className="text-[10px] py-0 px-1.5 font-mono">
+            <Badge
+              variant="crimson"
+              className="text-[10px] py-0 px-1.5 font-mono"
+            >
               {stats.newApps} جدید
             </Badge>
           )}
@@ -595,7 +670,8 @@ export default function DashboardCareersPage() {
                 هنوز موقعیت شغلی ثبت نشده است
               </h3>
               <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400 max-w-sm mx-auto">
-                با ایجاد اولین موقعیت شغلی، کارجویان می‌توانند از طریق وب‌سایت رزومه و اطلاعات خود را ارسال کنند.
+                با ایجاد اولین موقعیت شغلی، کارجویان می‌توانند از طریق وب‌سایت
+                رزومه و اطلاعات خود را ارسال کنند.
               </p>
               <Button
                 onClick={openNewPositionModal}
@@ -609,7 +685,7 @@ export default function DashboardCareersPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {positions.map((pos) => {
                 const appCount = applications.filter(
-                  (a) => a.job_id === pos.id || a.job_title === pos.title
+                  (a) => a.job_id === pos.id || a.job_title === pos.title,
                 ).length;
 
                 return (
@@ -619,7 +695,7 @@ export default function DashboardCareersPage() {
                       "p-5 transition-all border shadow-xs backdrop-blur-md",
                       pos.is_active
                         ? "border-[#3B0B14]/15 bg-white/95 dark:border-white/10 dark:bg-[#1C080E]/95"
-                        : "border-zinc-200 bg-zinc-50/80 opacity-75 dark:border-white/5 dark:bg-zinc-900/40"
+                        : "border-zinc-200 bg-zinc-50/80 opacity-75 dark:border-white/5 dark:bg-zinc-900/40",
                     )}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -668,23 +744,45 @@ export default function DashboardCareersPage() {
                     {/* مشخصات موقعیت شغلی */}
                     <div className="mt-4 grid grid-cols-2 gap-2 text-[11px] text-[#6E3A44] dark:text-zinc-300 pt-3 border-t border-[#3B0B14]/10 dark:border-white/10">
                       <div className="flex items-center gap-1.5">
-                        <Building size={13} className="text-[#8B142D] dark:text-[#DFB76C]" />
-                        <span>نوع همکاری: <strong>{pos.employment_type || "تمام‌وقت"}</strong></span>
+                        <Building
+                          size={13}
+                          className="text-[#8B142D] dark:text-[#DFB76C]"
+                        />
+                        <span>
+                          نوع همکاری:{" "}
+                          <strong>{pos.employment_type || "تمام‌وقت"}</strong>
+                        </span>
                       </div>
 
                       <div className="flex items-center gap-1.5">
-                        <MapPin size={13} className="text-[#8B142D] dark:text-[#DFB76C]" />
-                        <span>محل کار: <strong>{pos.location || "تهران"}</strong></span>
+                        <MapPin
+                          size={13}
+                          className="text-[#8B142D] dark:text-[#DFB76C]"
+                        />
+                        <span>
+                          محل کار: <strong>{pos.location || "تهران"}</strong>
+                        </span>
                       </div>
 
                       <div className="flex items-center gap-1.5">
-                        <Coins size={13} className="text-[#8B142D] dark:text-[#DFB76C]" />
-                        <span>حقوق: <strong>{pos.salary_range || "توافقی"}</strong></span>
+                        <Coins
+                          size={13}
+                          className="text-[#8B142D] dark:text-[#DFB76C]"
+                        />
+                        <span>
+                          حقوق: <strong>{pos.salary_range || "توافقی"}</strong>
+                        </span>
                       </div>
 
                       <div className="flex items-center gap-1.5">
-                        <Award size={13} className="text-[#8B142D] dark:text-[#DFB76C]" />
-                        <span>سابقه: <strong>{pos.experience_level || "مهم نیست"}</strong></span>
+                        <Award
+                          size={13}
+                          className="text-[#8B142D] dark:text-[#DFB76C]"
+                        />
+                        <span>
+                          سابقه:{" "}
+                          <strong>{pos.experience_level || "مهم نیست"}</strong>
+                        </span>
                       </div>
                     </div>
 
@@ -706,7 +804,9 @@ export default function DashboardCareersPage() {
                       >
                         <Users size={14} />
                         <span>{appCount} رزومه دریافت شده</span>
-                        <span className="text-[10px] text-zinc-400">← مشاهده</span>
+                        <span className="text-[10px] text-zinc-400">
+                          ← مشاهده
+                        </span>
                       </button>
 
                       <div className="flex items-center gap-2">
@@ -739,7 +839,10 @@ export default function DashboardCareersPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {/* جستجو */}
               <div className="relative">
-                <Search size={15} className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+                <Search
+                  size={15}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400"
+                />
                 <Input
                   type="text"
                   placeholder="جستجوی نام کارجو، شماره یا ایمیل..."
@@ -791,7 +894,8 @@ export default function DashboardCareersPage() {
                 هیچ درخواستی با این مشخصات یافت نشد
               </h3>
               <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-                می‌توانید فیلترها را ریست کنید یا منتظر ارسال رزومه از سمت کارجویان باشید.
+                می‌توانید فیلترها را ریست کنید یا منتظر ارسال رزومه از سمت
+                کارجویان باشید.
               </p>
             </Card>
           ) : (
@@ -811,8 +915,11 @@ export default function DashboardCareersPage() {
 
                 <tbody className="divide-y divide-[#3B0B14]/10 dark:divide-white/10">
                   {filteredApplications.map((app) => {
-                    const currentCfg = statusConfig[app.status || "new"] || statusConfig.new;
-                    const resumeUrl = app.resume ? pb.files.getUrl(app, app.resume) : null;
+                    const currentCfg =
+                      statusConfig[app.status || "new"] || statusConfig.new;
+                    const resumeUrl = app.resume
+                      ? pb.files.getUrl(app, app.resume)
+                      : null;
 
                     return (
                       <tr
@@ -833,7 +940,10 @@ export default function DashboardCareersPage() {
                         </td>
 
                         <td className="p-3.5">
-                          <Badge variant="outline" className="text-[11px] font-bold">
+                          <Badge
+                            variant="outline"
+                            className="text-[11px] font-bold"
+                          >
                             {app.job_title}
                           </Badge>
                         </td>
@@ -859,12 +969,15 @@ export default function DashboardCareersPage() {
                           <select
                             value={app.status || "new"}
                             onChange={(e) =>
-                              handleQuickStatusChange(app.id, e.target.value as ApplicationStatus)
+                              handleQuickStatusChange(
+                                app.id,
+                                e.target.value as ApplicationStatus,
+                              )
                             }
                             className={cn(
                               "rounded-xl border px-2.5 py-1 text-xs font-black outline-none cursor-pointer",
                               currentCfg.bgClass,
-                              currentCfg.textClass
+                              currentCfg.textClass,
                             )}
                           >
                             <option value="new">جدید</option>
@@ -898,7 +1011,9 @@ export default function DashboardCareersPage() {
                               <span>لینک نمونه‌کار</span>
                             </a>
                           ) : (
-                            <span className="text-[11px] text-zinc-400">بدون فایل</span>
+                            <span className="text-[11px] text-zinc-400">
+                              بدون فایل
+                            </span>
                           )}
                         </td>
 
@@ -943,7 +1058,9 @@ export default function DashboardCareersPage() {
               <div className="flex items-center gap-2">
                 <Briefcase className="h-5 w-5 text-[#8B142D] dark:text-[#DFB76C]" />
                 <h3 className="text-base font-black text-[#3B0B14] dark:text-zinc-100">
-                  {editingPosition ? "ویرایش موقعیت شغلی" : "تعریف موقعیت شغلی جدید"}
+                  {editingPosition
+                    ? "ویرایش موقعیت شغلی"
+                    : "تعریف موقعیت شغلی جدید"}
                 </h3>
               </div>
               <button
@@ -955,7 +1072,10 @@ export default function DashboardCareersPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSavePosition} className="mt-5 space-y-4 text-xs">
+            <form
+              onSubmit={handleSavePosition}
+              className="mt-5 space-y-4 text-xs"
+            >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="font-bold text-[#6E3A44] dark:text-zinc-300">
@@ -966,27 +1086,46 @@ export default function DashboardCareersPage() {
                     required
                     placeholder="مثال: طراح طلا و جواهرات، فروشنده حضوری..."
                     value={positionForm.title}
-                    onChange={(e) => setPositionForm({ ...positionForm, title: e.target.value })}
+                    onChange={(e) =>
+                      setPositionForm({
+                        ...positionForm,
+                        title: e.target.value,
+                      })
+                    }
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="font-bold text-[#6E3A44] dark:text-zinc-300">دپارتمان / بخش:</label>
+                  <label className="font-bold text-[#6E3A44] dark:text-zinc-300">
+                    دپارتمان / بخش:
+                  </label>
                   <Input
                     type="text"
                     placeholder="مثال: طراحی و تولید، فروش، مارکتینگ..."
                     value={positionForm.department}
-                    onChange={(e) => setPositionForm({ ...positionForm, department: e.target.value })}
+                    onChange={(e) =>
+                      setPositionForm({
+                        ...positionForm,
+                        department: e.target.value,
+                      })
+                    }
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1.5">
-                  <label className="font-bold text-[#6E3A44] dark:text-zinc-300">نوع همکاری:</label>
+                  <label className="font-bold text-[#6E3A44] dark:text-zinc-300">
+                    نوع همکاری:
+                  </label>
                   <select
                     value={positionForm.employment_type}
-                    onChange={(e) => setPositionForm({ ...positionForm, employment_type: e.target.value })}
+                    onChange={(e) =>
+                      setPositionForm({
+                        ...positionForm,
+                        employment_type: e.target.value,
+                      })
+                    }
                     className="w-full h-10 rounded-2xl border border-[#3B0B14]/15 bg-white px-3 text-xs font-bold outline-none dark:border-white/10 dark:bg-[#140508] dark:text-zinc-100"
                   >
                     <option value="تمام‌وقت">تمام‌وقت</option>
@@ -998,76 +1137,125 @@ export default function DashboardCareersPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="font-bold text-[#6E3A44] dark:text-zinc-300">محل کار / شعبه:</label>
+                  <label className="font-bold text-[#6E3A44] dark:text-zinc-300">
+                    محل کار / شعبه:
+                  </label>
                   <Input
                     type="text"
                     value={positionForm.location}
-                    onChange={(e) => setPositionForm({ ...positionForm, location: e.target.value })}
+                    onChange={(e) =>
+                      setPositionForm({
+                        ...positionForm,
+                        location: e.target.value,
+                      })
+                    }
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="font-bold text-[#6E3A44] dark:text-zinc-300">بازه حقوق پیشنهادی:</label>
+                  <label className="font-bold text-[#6E3A44] dark:text-zinc-300">
+                    بازه حقوق پیشنهادی:
+                  </label>
                   <Input
                     type="text"
                     placeholder="توافقی، ۲۰ تا ۳۰ میلیون تومان..."
                     value={positionForm.salary_range}
-                    onChange={(e) => setPositionForm({ ...positionForm, salary_range: e.target.value })}
+                    onChange={(e) =>
+                      setPositionForm({
+                        ...positionForm,
+                        salary_range: e.target.value,
+                      })
+                    }
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="font-bold text-[#6E3A44] dark:text-zinc-300">سابقه کار مورد نیاز:</label>
+                  <label className="font-bold text-[#6E3A44] dark:text-zinc-300">
+                    سابقه کار مورد نیاز:
+                  </label>
                   <Input
                     type="text"
                     placeholder="مثال: حداقل ۲ سال سابقه مرتبط..."
                     value={positionForm.experience_level}
-                    onChange={(e) => setPositionForm({ ...positionForm, experience_level: e.target.value })}
+                    onChange={(e) =>
+                      setPositionForm({
+                        ...positionForm,
+                        experience_level: e.target.value,
+                      })
+                    }
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="font-bold text-[#6E3A44] dark:text-zinc-300">ترتیب نمایش (اولویت):</label>
+                  <label className="font-bold text-[#6E3A44] dark:text-zinc-300">
+                    ترتیب نمایش (اولویت):
+                  </label>
                   <Input
                     type="number"
                     value={positionForm.sort_order}
-                    onChange={(e) => setPositionForm({ ...positionForm, sort_order: Number(e.target.value) })}
+                    onChange={(e) =>
+                      setPositionForm({
+                        ...positionForm,
+                        sort_order: Number(e.target.value),
+                      })
+                    }
                     className="font-mono"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="font-bold text-[#6E3A44] dark:text-zinc-300">شرح وظایف و موقعیت شغلی:</label>
+                <label className="font-bold text-[#6E3A44] dark:text-zinc-300">
+                  شرح وظایف و موقعیت شغلی:
+                </label>
                 <textarea
                   rows={3}
                   placeholder="توضیحاتی در مورد نقش، وظایف روزمره و مسئولیت‌های کارجو..."
                   value={positionForm.description}
-                  onChange={(e) => setPositionForm({ ...positionForm, description: e.target.value })}
+                  onChange={(e) =>
+                    setPositionForm({
+                      ...positionForm,
+                      description: e.target.value,
+                    })
+                  }
                   className="w-full rounded-2xl border border-[#3B0B14]/15 bg-white p-3 text-xs font-bold outline-none dark:border-white/10 dark:bg-[#140508] dark:text-zinc-100"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="font-bold text-[#6E3A44] dark:text-zinc-300">شرایط احراز و مهارت‌های مورد نیاز:</label>
+                <label className="font-bold text-[#6E3A44] dark:text-zinc-300">
+                  شرایط احراز و مهارت‌های مورد نیاز:
+                </label>
                 <textarea
                   rows={2}
                   placeholder="مهارت‌های فنی، نرم‌افزارهای مورد نیاز، توانمندی‌های فردی..."
                   value={positionForm.requirements}
-                  onChange={(e) => setPositionForm({ ...positionForm, requirements: e.target.value })}
+                  onChange={(e) =>
+                    setPositionForm({
+                      ...positionForm,
+                      requirements: e.target.value,
+                    })
+                  }
                   className="w-full rounded-2xl border border-[#3B0B14]/15 bg-white p-3 text-xs font-bold outline-none dark:border-white/10 dark:bg-[#140508] dark:text-zinc-100"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="font-bold text-[#6E3A44] dark:text-zinc-300">مزایا و تسهیلات رفاهی:</label>
+                <label className="font-bold text-[#6E3A44] dark:text-zinc-300">
+                  مزایا و تسهیلات رفاهی:
+                </label>
                 <Input
                   type="text"
                   placeholder="بیمه، پاداش، ناهار، وام، هدایای مناسبتی..."
                   value={positionForm.benefits}
-                  onChange={(e) => setPositionForm({ ...positionForm, benefits: e.target.value })}
+                  onChange={(e) =>
+                    setPositionForm({
+                      ...positionForm,
+                      benefits: e.target.value,
+                    })
+                  }
                 />
               </div>
 
@@ -1076,10 +1264,17 @@ export default function DashboardCareersPage() {
                   <input
                     type="checkbox"
                     checked={positionForm.is_active}
-                    onChange={(e) => setPositionForm({ ...positionForm, is_active: e.target.checked })}
+                    onChange={(e) =>
+                      setPositionForm({
+                        ...positionForm,
+                        is_active: e.target.checked,
+                      })
+                    }
                     className="rounded accent-[#8B142D] h-4 w-4 cursor-pointer"
                   />
-                  <span>این موقعیت شغلی فعال باشد و در وب‌سایت نمایش داده شود.</span>
+                  <span>
+                    این موقعیت شغلی فعال باشد و در وب‌سایت نمایش داده شود.
+                  </span>
                 </label>
               </div>
 
@@ -1100,7 +1295,9 @@ export default function DashboardCareersPage() {
                   className="gap-2 bg-[#3B0B14] hover:bg-[#8B142D] text-white dark:bg-[#8B142D] cursor-pointer"
                 >
                   <Save size={16} />
-                  <span>{savingPosition ? "در حال ثبت..." : "ذخیره موقعیت شغلی"}</span>
+                  <span>
+                    {savingPosition ? "در حال ثبت..." : "ذخیره موقعیت شغلی"}
+                  </span>
                 </Button>
               </div>
             </form>
@@ -1133,30 +1330,47 @@ export default function DashboardCareersPage() {
             {/* مشخصات هویتی و تماسی */}
             <div className="grid grid-cols-2 gap-3 rounded-2xl bg-[#FDF8F9] p-4 text-xs dark:bg-zinc-900/60 border border-[#3B0B14]/10 dark:border-white/10">
               <div>
-                <span className="text-[#6E3A44] dark:text-zinc-400">موقعیت درخواستی: </span>
-                <span className="font-black text-[#8B142D] dark:text-[#DFB76C]">{selectedApp.job_title}</span>
+                <span className="text-[#6E3A44] dark:text-zinc-400">
+                  موقعیت درخواستی:{" "}
+                </span>
+                <span className="font-black text-[#8B142D] dark:text-[#DFB76C]">
+                  {selectedApp.job_title}
+                </span>
               </div>
 
               <div>
-                <span className="text-[#6E3A44] dark:text-zinc-400">سابقه کار: </span>
-                <span className="font-bold text-[#3B0B14] dark:text-zinc-100">{selectedApp.experience_years || "ذکر نشده"}</span>
+                <span className="text-[#6E3A44] dark:text-zinc-400">
+                  سابقه کار:{" "}
+                </span>
+                <span className="font-bold text-[#3B0B14] dark:text-zinc-100">
+                  {selectedApp.experience_years || "ذکر نشده"}
+                </span>
               </div>
 
               <div className="flex items-center gap-1.5">
                 <Phone size={13} className="text-[#8B142D]" />
-                <span className="font-mono font-bold text-[#3B0B14] dark:text-zinc-100" dir="ltr">{selectedApp.phone}</span>
+                <span
+                  className="font-mono font-bold text-[#3B0B14] dark:text-zinc-100"
+                  dir="ltr"
+                >
+                  {selectedApp.phone}
+                </span>
               </div>
 
               <div className="flex items-center gap-1.5">
                 <Mail size={13} className="text-[#8B142D]" />
-                <span className="font-mono text-[#3B0B14] dark:text-zinc-100">{selectedApp.email || "—"}</span>
+                <span className="font-mono text-[#3B0B14] dark:text-zinc-100">
+                  {selectedApp.email || "—"}
+                </span>
               </div>
             </div>
 
             {/* انگیزه نامه و متن پیام کارجو */}
             {selectedApp.message && (
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#6E3A44] dark:text-zinc-300">متن پیام و معرفی کارجو:</label>
+                <label className="text-xs font-bold text-[#6E3A44] dark:text-zinc-300">
+                  متن پیام و معرفی کارجو:
+                </label>
                 <div className="p-3.5 rounded-2xl border border-[#3B0B14]/10 bg-white dark:bg-[#140508] dark:border-white/10 text-xs leading-6 text-[#3B0B14] dark:text-zinc-200">
                   {selectedApp.message}
                 </div>
@@ -1166,7 +1380,9 @@ export default function DashboardCareersPage() {
             {/* لینک پورتفولیو / نمونه‌کار */}
             {selectedApp.portfolio_link && (
               <div className="flex items-center justify-between p-3 rounded-2xl border border-sky-200 bg-sky-50/70 dark:bg-sky-950/30 dark:border-sky-900/50 text-xs">
-                <span className="font-bold text-sky-900 dark:text-sky-200">لینک نمونه‌کار / گیت‌هاب / پورتفولیو:</span>
+                <span className="font-bold text-sky-900 dark:text-sky-200">
+                  لینک نمونه‌کار / گیت‌هاب / پورتفولیو:
+                </span>
                 <a
                   href={selectedApp.portfolio_link}
                   target="_blank"
@@ -1183,7 +1399,10 @@ export default function DashboardCareersPage() {
             {selectedApp.resume && (
               <div className="flex items-center justify-between p-3 rounded-2xl border border-[#DFB76C]/40 bg-[#DFB76C]/10 text-xs">
                 <div className="flex items-center gap-2 font-bold text-[#3B0B14] dark:text-zinc-100">
-                  <FileText size={16} className="text-[#8B142D] dark:text-[#DFB76C]" />
+                  <FileText
+                    size={16}
+                    className="text-[#8B142D] dark:text-[#DFB76C]"
+                  />
                   <span>فایل رزومه ضمیمه‌شده</span>
                 </div>
                 <a
@@ -1201,15 +1420,21 @@ export default function DashboardCareersPage() {
 
             {/* تغییر وضعیت رزومه */}
             <div className="space-y-1.5 pt-2 border-t border-[#3B0B14]/10 dark:border-white/10">
-              <label className="text-xs font-bold text-[#6E3A44] dark:text-zinc-300">وضعیت فرآیند استخدام:</label>
+              <label className="text-xs font-bold text-[#6E3A44] dark:text-zinc-300">
+                وضعیت فرآیند استخدام:
+              </label>
               <select
                 value={appCurrentStatus}
-                onChange={(e) => setAppCurrentStatus(e.target.value as ApplicationStatus)}
+                onChange={(e) =>
+                  setAppCurrentStatus(e.target.value as ApplicationStatus)
+                }
                 className="w-full h-10 rounded-2xl border border-[#3B0B14]/15 bg-white px-3 text-xs font-bold outline-none dark:border-white/10 dark:bg-[#140508] dark:text-zinc-100"
               >
                 <option value="new">جدید / بررسی نشده</option>
                 <option value="reviewed">بررسی اولیه شده</option>
-                <option value="interview">دعوت به مصاحبه حضوری یا آنلاین</option>
+                <option value="interview">
+                  دعوت به مصاحبه حضوری یا آنلاین
+                </option>
                 <option value="hired">استخدام و تأیید نهایی</option>
                 <option value="rejected">عدم پذیرش / رد شده</option>
               </select>
@@ -1246,7 +1471,9 @@ export default function DashboardCareersPage() {
                 className="gap-2 bg-[#3B0B14] hover:bg-[#8B142D] text-white dark:bg-[#8B142D] cursor-pointer"
               >
                 <Save size={16} />
-                <span>{savingAppNote ? "در حال ذخیره..." : "ذخیره وضعیت و یادداشت"}</span>
+                <span>
+                  {savingAppNote ? "در حال ذخیره..." : "ذخیره وضعیت و یادداشت"}
+                </span>
               </Button>
             </div>
           </div>

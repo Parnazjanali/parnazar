@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import { extractTokenFromCookieString, verifyPbToken } from "@/lib/server-auth";
 
 export async function middleware(request: NextRequest) {
@@ -14,7 +14,7 @@ export async function middleware(request: NextRequest) {
 
     if (token) {
       const verified = await verifyPbToken(token);
-      if (verified && verified.isAdmin) {
+      if (verified?.isAdmin) {
         isValidAdmin = true;
       }
     }

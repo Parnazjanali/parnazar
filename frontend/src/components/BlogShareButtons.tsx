@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { Share2, Link as LinkIcon, Check, MessageCircle, Send } from "lucide-react";
+import { Check, Link as LinkIcon, MessageCircle, Send } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 interface BlogShareButtonsProps {
@@ -9,7 +9,10 @@ interface BlogShareButtonsProps {
   url: string;
 }
 
-export default function BlogShareButtons({ title, url }: BlogShareButtonsProps) {
+export default function BlogShareButtons({
+  title,
+  url,
+}: BlogShareButtonsProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopyLink = async () => {
@@ -49,7 +52,10 @@ export default function BlogShareButtons({ title, url }: BlogShareButtonsProps) 
           </>
         ) : (
           <>
-            <LinkIcon size={14} className="text-[#6E1226] dark:text-[#DFB76C]" />
+            <LinkIcon
+              size={14}
+              className="text-[#6E1226] dark:text-[#DFB76C]"
+            />
             <span>کپی لینک</span>
           </>
         )}

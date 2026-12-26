@@ -1,22 +1,22 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useEffect, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Camera,
   Check,
+  CreditCard,
   Loader2,
+  Lock,
   Mail,
   Phone,
   Save,
+  ShieldCheck,
   User,
   X,
-  CreditCard,
-  Lock,
-  ShieldCheck,
 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { type ChangeEvent, type FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { pb } from "@/lib/pocketbase";
@@ -46,23 +46,31 @@ export function checkIranianNationalCode(code: string): boolean {
     sum += parseInt(code.charAt(i), 10) * (10 - i);
   }
   const remainder = sum % 11;
-  return (remainder < 2 && check === remainder) || (remainder >= 2 && check === 11 - remainder);
+  return (
+    (remainder < 2 && check === remainder) ||
+    (remainder >= 2 && check === 11 - remainder)
+  );
 }
 
 // ساختار اعتبارسنجی با Zod
 const profileValidationSchema = z.object({
-  name: z.string().trim().min(2, { message: "نام و نام خانوادگی باید حداقل ۲ کاراکتر باشد." }),
+  name: z
+    .string()
+    .trim()
+    .min(2, { message: "نام و نام خانوادگی باید حداقل ۲ کاراکتر باشد." }),
   phone: z
     .string()
     .trim()
     .refine((val) => val === "" || /^09\d{9}$/.test(val), {
-      message: "شماره تماس باید دقیقاً ۱۱ رقم و با ۰۹ شروع شود (مثال: 09123456789).",
+      message:
+        "شماره تماس باید دقیقاً ۱۱ رقم و با ۰۹ شروع شود (مثال: 09123456789).",
     }),
   nationalId: z
     .string()
     .trim()
     .refine((val) => val === "" || checkIranianNationalCode(val), {
-      message: "کد ملی وارد شده ۱۰ رقمی معتبر نمی‌باشد (خطای الگوریتم هویت ملی).",
+      message:
+        "کد ملی وارد شده ۱۰ رقمی معتبر نمی‌باشد (خطای الگوریتم هویت ملی).",
     }),
 });
 
@@ -81,10 +89,6 @@ export default function EditAccountPage() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    loadUser();
-  }, []);
 
   const loadUser = () => {
     try {
@@ -106,7 +110,10 @@ export default function EditAccountPage() {
       setIsNationalIdLocked(Boolean(cleanSavedNationalId));
 
       // در صورتی که کد ملی قبلاً ثبت شده باشد، قفل می‌شود و کاربر دیگر نمی‌تواند آن را تغییر دهد
-      if (cleanSavedNationalId && checkIranianNationalCode(cleanSavedNationalId)) {
+      if (
+        cleanSavedNationalId &&
+        checkIranianNationalCode(cleanSavedNationalId)
+      ) {
         setIsNationalIdLocked(true);
       } else {
         setIsNationalIdLocked(false);
@@ -116,7 +123,7 @@ export default function EditAccountPage() {
         setAvatarPreview(
           pb.files.getURL(record as never, record.avatar, {
             thumb: "300x300",
-          })
+          }),
         );
       } else {
         setAvatarPreview("");
@@ -128,6 +135,10 @@ export default function EditAccountPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadUser();
+  }, []);
 
   const handleAvatarChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -148,7 +159,7 @@ export default function EditAccountPage() {
 
     setAvatarFile(file);
     setAvatarPreview((prev) => {
-      if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
+      if (prev?.startsWith("blob:")) URL.revokeObjectURL(prev);
       return URL.createObjectURL(file);
     });
   };
@@ -156,7 +167,7 @@ export default function EditAccountPage() {
   const removeSelectedAvatar = () => {
     setAvatarFile(null);
     setAvatarPreview((prev) => {
-      if (prev && prev.startsWith("blob:")) URL.revokeObjectURL(prev);
+      if (prev?.startsWith("blob:")) URL.revokeObjectURL(prev);
       return "";
     });
 
@@ -164,7 +175,7 @@ export default function EditAccountPage() {
       setAvatarPreview(
         pb.files.getURL(user as never, user.avatar, {
           thumb: "300x300",
-        })
+        }),
       );
     } else {
       setAvatarPreview("");
@@ -181,7 +192,9 @@ export default function EditAccountPage() {
     }
 
     // مقدار نهایی کد ملی: اگر قبلاً قفل شده، مقدار ثبت‌شده قبلی؛ در غیر این صورت مقدار واردشده جدید
-    const effectiveNationalId = isNationalIdLocked ? (user.nationalId || "") : nationalId.trim();
+    const effectiveNationalId = isNationalIdLocked
+      ? user.nationalId || ""
+      : nationalId.trim();
 
     // اعتبارسنجی دقیق فرم با کتابخانه Zod
     const validationResult = profileValidationSchema.safeParse({
@@ -227,7 +240,7 @@ export default function EditAccountPage() {
         setAvatarPreview(
           pb.files.getURL(updatedUser as never, updatedUser.avatar, {
             thumb: "300x300",
-          })
+          }),
         );
       }
 
@@ -245,10 +258,13 @@ export default function EditAccountPage() {
 
       if (typeof error === "object" && error !== null && "response" in error) {
         const pbError = error as {
-          response?: { message?: string; data?: Record<string, { message?: string }> };
+          response?: {
+            message?: string;
+            data?: Record<string, { message?: string }>;
+          };
         };
         const firstErr = Object.values(pbError.response?.data || {}).find(
-          (f) => f?.message
+          (f) => f?.message,
         );
         if (firstErr?.message) message = firstErr.message;
         else if (pbError.response?.message) message = pbError.response.message;
@@ -286,7 +302,6 @@ export default function EditAccountPage() {
       className="min-h-screen pb-24 pt-36 lg:pt-42 px-4 sm:px-6 lg:px-8 font-sans bg-[#FAF5EE] text-[#3B0B14]"
     >
       <div className="mx-auto w-full max-w-4xl">
-        
         {/* هدر صفحه */}
         <div className="mb-7">
           <Link
@@ -308,7 +323,6 @@ export default function EditAccountPage() {
 
         <form onSubmit={handleSubmit}>
           <div className="grid gap-6 md:grid-cols-[260px_1fr]">
-            
             {/* بخش آواتار */}
             <section className="h-fit rounded-3xl border border-[#DFB76C]/30 bg-white p-6 shadow-xs">
               <div className="flex flex-col items-center">
@@ -321,7 +335,11 @@ export default function EditAccountPage() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <User size={52} strokeWidth={1.5} className="text-[#3B0B14]" />
+                      <User
+                        size={52}
+                        strokeWidth={1.5}
+                        className="text-[#3B0B14]"
+                      />
                     )}
                   </div>
 
@@ -383,11 +401,17 @@ export default function EditAccountPage() {
               <div className="space-y-4">
                 {/* نام و نام خانوادگی */}
                 <div>
-                  <label htmlFor="name" className="mb-2 block text-xs font-bold text-[#3B0B14]">
+                  <label
+                    htmlFor="name"
+                    className="mb-2 block text-xs font-bold text-[#3B0B14]"
+                  >
                     نام و نام خانوادگی <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
-                    <User size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#6E1226]" />
+                    <User
+                      size={18}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#6E1226]"
+                    />
                     <input
                       id="name"
                       type="text"
@@ -401,11 +425,17 @@ export default function EditAccountPage() {
 
                 {/* ایمیل (غیرقابل تغییر) */}
                 <div>
-                  <label htmlFor="email" className="mb-2 block text-xs font-bold text-[#3B0B14]">
+                  <label
+                    htmlFor="email"
+                    className="mb-2 block text-xs font-bold text-[#3B0B14]"
+                  >
                     ایمیل (شناسه کاربری)
                   </label>
                   <div className="relative">
-                    <Mail size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#6E3A44]" />
+                    <Mail
+                      size={18}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#6E3A44]"
+                    />
                     <input
                       id="email"
                       type="email"
@@ -423,7 +453,10 @@ export default function EditAccountPage() {
                 {/* شماره موبایل - محدود شده به دقیقاً حداکثر ۱۱ رقم */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <label htmlFor="phone" className="block text-xs font-bold text-[#3B0B14]">
+                    <label
+                      htmlFor="phone"
+                      className="block text-xs font-bold text-[#3B0B14]"
+                    >
                       شماره موبایل
                     </label>
                     <span className="text-[10px] text-[#6E3A44] font-mono">
@@ -431,28 +464,37 @@ export default function EditAccountPage() {
                     </span>
                   </div>
                   <div className="relative">
-                    <Phone size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#6E1226]" />
+                    <Phone
+                      size={18}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#6E1226]"
+                    />
                     <input
                       id="phone"
                       type="tel"
                       maxLength={11}
                       inputMode="numeric"
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 11))}
+                      onChange={(e) =>
+                        setPhone(e.target.value.replace(/\D/g, "").slice(0, 11))
+                      }
                       placeholder="09120000000"
                       dir="ltr"
                       className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] py-3 pl-4 pr-12 text-right text-sm text-[#3B0B14] outline-none transition focus:border-[#6E1226] font-medium font-mono"
                     />
                   </div>
                   <p className="mt-1 text-[11px] text-[#6E3A44]/70">
-                    شماره موبایل جهت هماهنگی ارسال سفارش‌ها و یادآور اقساط (۱۱ رقم با پیش‌شماره ۰۹).
+                    شماره موبایل جهت هماهنگی ارسال سفارش‌ها و یادآور اقساط (۱۱
+                    رقم با پیش‌شماره ۰۹).
                   </p>
                 </div>
 
                 {/* کد ملی با اعتبارسنجی Zod و امکان قفل شدن */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <label htmlFor="nationalId" className="block text-xs font-bold text-[#3B0B14]">
+                    <label
+                      htmlFor="nationalId"
+                      className="block text-xs font-bold text-[#3B0B14]"
+                    >
                       کد ملی
                     </label>
                     {isNationalIdLocked && (
@@ -464,9 +506,15 @@ export default function EditAccountPage() {
                   </div>
                   <div className="relative">
                     {isNationalIdLocked ? (
-                      <Lock size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-emerald-700" />
+                      <Lock
+                        size={18}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-emerald-700"
+                      />
                     ) : (
-                      <CreditCard size={18} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#6E1226]" />
+                      <CreditCard
+                        size={18}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-[#6E1226]"
+                      />
                     )}
                     <input
                       id="nationalId"
@@ -476,7 +524,11 @@ export default function EditAccountPage() {
                       disabled={isNationalIdLocked}
                       readOnly={isNationalIdLocked}
                       value={nationalId}
-                      onChange={(e) => setNationalId(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                      onChange={(e) =>
+                        setNationalId(
+                          e.target.value.replace(/\D/g, "").slice(0, 10),
+                        )
+                      }
                       placeholder="۱۰ رقم بدون خط تیره"
                       dir="ltr"
                       className={`w-full rounded-2xl border py-3 pl-4 pr-12 text-right text-sm outline-none transition font-medium font-mono ${
@@ -488,11 +540,13 @@ export default function EditAccountPage() {
                   </div>
                   {isNationalIdLocked ? (
                     <p className="mt-1 text-[11px] text-emerald-800 font-medium">
-                      کد ملی شما با موفقیت تایید و احراز شده و جهت رعایت الزامات قانونی اتحادیه طلا غیرقابل تغییر است.
+                      کد ملی شما با موفقیت تایید و احراز شده و جهت رعایت الزامات
+                      قانونی اتحادیه طلا غیرقابل تغییر است.
                     </p>
                   ) : (
                     <p className="mt-1 text-[11px] text-[#6E3A44]/70">
-                      کد ملی جهت صدور فاکتور رسمی اتحادیه طلا الزامی است و با الگوریتم ملی صحت‌سنجی می‌شود. پس از ثبت، قفل خواهد شد.
+                      کد ملی جهت صدور فاکتور رسمی اتحادیه طلا الزامی است و با
+                      الگوریتم ملی صحت‌سنجی می‌شود. پس از ثبت، قفل خواهد شد.
                     </p>
                   )}
                 </div>

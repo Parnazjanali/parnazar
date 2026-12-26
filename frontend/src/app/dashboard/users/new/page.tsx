@@ -1,13 +1,20 @@
 "use client";
 
-import React, { useState } from "react";
+import { ArrowRight, Loader2, Save, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Loader2, Save, UserPlus } from "lucide-react";
+import type React from "react";
+import { useState } from "react";
 import { toast } from "sonner";
-import { pb } from "@/lib/pocketbase";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { pb } from "@/lib/pocketbase";
 
 export default function NewDashboardUserPage() {
   const router = useRouter();
@@ -51,7 +58,9 @@ export default function NewDashboardUserPage() {
       toast.success(data.message || "مشتری جدید با موفقیت ثبت شد.");
       router.push("/dashboard/users");
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "خطا در ثبت مشتری جدید.");
+      toast.error(
+        err instanceof Error ? err.message : "خطا در ثبت مشتری جدید.",
+      );
     } finally {
       setSaving(false);
     }
@@ -143,7 +152,9 @@ export default function NewDashboardUserPage() {
                   dir="ltr"
                   maxLength={10}
                   value={form.nationalId}
-                  onChange={(e) => setForm({ ...form, nationalId: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, nationalId: e.target.value })
+                  }
                   placeholder="0012345678"
                   className="w-full rounded-xl border border-[#3B0B14]/15 bg-white px-3.5 py-2.5 text-left font-mono outline-none focus:border-[#8B142D] dark:border-white/15 dark:bg-[#140508]"
                 />
@@ -159,7 +170,9 @@ export default function NewDashboardUserPage() {
                   minLength={8}
                   dir="ltr"
                   value={form.password}
-                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, password: e.target.value })
+                  }
                   placeholder="••••••••"
                   className="w-full rounded-xl border border-[#3B0B14]/15 bg-white px-3.5 py-2.5 text-left font-mono outline-none focus:border-[#8B142D] dark:border-white/15 dark:bg-[#140508]"
                 />
@@ -172,7 +185,10 @@ export default function NewDashboardUserPage() {
                 <select
                   value={form.role}
                   onChange={(e) =>
-                    setForm({ ...form, role: e.target.value === "admin" ? "admin" : "user" })
+                    setForm({
+                      ...form,
+                      role: e.target.value === "admin" ? "admin" : "user",
+                    })
                   }
                   className="w-full rounded-xl border border-[#3B0B14]/15 bg-white px-3.5 py-2.5 outline-none focus:border-[#8B142D] dark:border-white/15 dark:bg-[#140508]"
                 >
@@ -191,7 +207,11 @@ export default function NewDashboardUserPage() {
                 disabled={saving}
                 className="gap-2 bg-[#3B0B14] text-white hover:bg-[#8B142D] dark:bg-[#DFB76C] dark:text-[#140508]"
               >
-                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                {saving ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
                 <span>{saving ? "در حال ثبت..." : "ثبت پرونده مشتری"}</span>
               </Button>
             </div>

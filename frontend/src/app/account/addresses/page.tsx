@@ -1,25 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {
+  ArrowRight,
+  Check,
+  Loader2,
+  Mail,
+  Map,
+  MapPin,
+  Pencil,
+  Phone,
+  Plus,
+  Power,
+  Star,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { ClientResponseError } from "pocketbase";
-import {
-  MapPin,
-  Plus,
-  Pencil,
-  Trash2,
-  Check,
-  X,
-  Star,
-  Power,
-  Loader2,
-  User,
-  Phone,
-  Map,
-  Mail,
-  ArrowRight,
-  Sparkles,
-} from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { pb } from "@/lib/pocketbase";
 
@@ -81,7 +79,7 @@ export default function AddressesPage() {
 
   useEffect(() => {
     loadAddresses();
-  }, []);
+  }, [loadAddresses]);
 
   async function loadAddresses() {
     try {
@@ -94,13 +92,11 @@ export default function AddressesPage() {
 
       const userId = pb.authStore.model.id;
 
-      const result = await pb
-        .collection("addresses")
-        .getFullList<Address>({
-          filter: `user = "${userId}"`,
-          sort: "-isDefault,-created",
-          requestKey: null,
-        });
+      const result = await pb.collection("addresses").getFullList<Address>({
+        filter: `user = "${userId}"`,
+        sort: "-isDefault,-created",
+        requestKey: null,
+      });
 
       setAddresses(result);
     } catch (error) {
@@ -146,7 +142,7 @@ export default function AddressesPage() {
 
   function updateForm<K extends keyof AddressForm>(
     key: K,
-    value: AddressForm[K]
+    value: AddressForm[K],
   ) {
     setForm((prev) => ({
       ...prev,
@@ -198,21 +194,21 @@ export default function AddressesPage() {
 
   async function makeOtherAddressesNotDefault(
     userId: string,
-    exceptId?: string
+    exceptId?: string,
   ) {
     const currentDefaults = addresses.filter(
       (address) =>
-        address.user === userId &&
-        address.isDefault &&
-        address.id !== exceptId
+        address.user === userId && address.isDefault && address.id !== exceptId,
     );
 
     for (const address of currentDefaults) {
-      await pb.collection("addresses").update<Address>(
-        address.id,
-        { isDefault: false },
-        { requestKey: null }
-      );
+      await pb
+        .collection("addresses")
+        .update<Address>(
+          address.id,
+          { isDefault: false },
+          { requestKey: null },
+        );
     }
   }
 
@@ -262,18 +258,16 @@ export default function AddressesPage() {
                 ? updated
                 : shouldBeDefault
                   ? { ...address, isDefault: false }
-                  : address
+                  : address,
             )
-            .sort((a, b) => Number(b.isDefault) - Number(a.isDefault))
+            .sort((a, b) => Number(b.isDefault) - Number(a.isDefault)),
         );
 
         toast.success("آدرس با موفقیت ویرایش شد.");
       } else {
-        const created = await pb
-          .collection("addresses")
-          .create<Address>(data, {
-            requestKey: null,
-          });
+        const created = await pb.collection("addresses").create<Address>(data, {
+          requestKey: null,
+        });
 
         setAddresses((prev) => {
           const updated = shouldBeDefault
@@ -284,7 +278,7 @@ export default function AddressesPage() {
             : prev;
 
           return [created, ...updated].sort(
-            (a, b) => Number(b.isDefault) - Number(a.isDefault)
+            (a, b) => Number(b.isDefault) - Number(a.isDefault),
           );
         });
 
@@ -298,7 +292,7 @@ export default function AddressesPage() {
         toast.error(
           error.response?.message ||
             error.message ||
-            "ذخیره آدرس با خطا مواجه شد."
+            "ذخیره آدرس با خطا مواجه شد.",
         );
         return;
       }
@@ -310,7 +304,7 @@ export default function AddressesPage() {
 
   async function handleDelete(address: Address) {
     const confirmed = window.confirm(
-      `آیا از حذف آدرس «${address.title}» مطمئن هستید؟`
+      `آیا از حذف آدرس «${address.title}» مطمئن هستید؟`,
     );
 
     if (!confirmed) return;
@@ -326,16 +320,18 @@ export default function AddressesPage() {
 
       if (address.isDefault && remaining.length > 0) {
         const nextDefault = remaining[0];
-        await pb.collection("addresses").update<Address>(
-          nextDefault.id,
-          { isDefault: true },
-          { requestKey: null }
-        );
+        await pb
+          .collection("addresses")
+          .update<Address>(
+            nextDefault.id,
+            { isDefault: true },
+            { requestKey: null },
+          );
 
         setAddresses((prev) =>
           prev.map((item) =>
-            item.id === nextDefault.id ? { ...item, isDefault: true } : item
-          )
+            item.id === nextDefault.id ? { ...item, isDefault: true } : item,
+          ),
         );
       }
 
@@ -363,18 +359,14 @@ export default function AddressesPage() {
 
       const updated = await pb
         .collection("addresses")
-        .update<Address>(
-          address.id,
-          { isDefault: true },
-          { requestKey: null }
-        );
+        .update<Address>(address.id, { isDefault: true }, { requestKey: null });
 
       setAddresses((prev) =>
         prev
           .map((item) =>
-            item.id === updated.id ? updated : { ...item, isDefault: false }
+            item.id === updated.id ? updated : { ...item, isDefault: false },
           )
-          .sort((a, b) => Number(b.isDefault) - Number(a.isDefault))
+          .sort((a, b) => Number(b.isDefault) - Number(a.isDefault)),
       );
 
       toast.success("آدرس پیش‌فرض تغییر کرد.");
@@ -394,16 +386,14 @@ export default function AddressesPage() {
         .update<Address>(
           address.id,
           { isActive: !address.isActive },
-          { requestKey: null }
+          { requestKey: null },
         );
 
       setAddresses((prev) =>
-        prev.map((item) => (item.id === updated.id ? updated : item))
+        prev.map((item) => (item.id === updated.id ? updated : item)),
       );
 
-      toast.success(
-        updated.isActive ? "آدرس فعال شد." : "آدرس غیرفعال شد."
-      );
+      toast.success(updated.isActive ? "آدرس فعال شد." : "آدرس غیرفعال شد.");
     } catch (error) {
       console.error("Toggle active address error:", error);
       toast.error("تغییر وضعیت آدرس با خطا مواجه شد.");
@@ -434,7 +424,6 @@ export default function AddressesPage() {
       className="min-h-screen pb-24 pt-36 lg:pt-42 px-4 sm:px-6 lg:px-8 font-sans bg-[#FAF5EE] text-[#3B0B14]"
     >
       <div className="mx-auto w-full max-w-4xl">
-        
         {/* بازگشت به حساب */}
         <div className="mb-6">
           <button
@@ -483,7 +472,8 @@ export default function AddressesPage() {
             </h2>
 
             <p className="text-xs sm:text-sm text-[#6E3A44] max-w-sm mx-auto mb-6 leading-6">
-              برای تسریع در ثبت سفارش، اولین نشانی تحویل مرسولات خود را اضافه کنید.
+              برای تسریع در ثبت سفارش، اولین نشانی تحویل مرسولات خود را اضافه
+              کنید.
             </p>
 
             <button
@@ -582,7 +572,9 @@ export default function AddressesPage() {
                 <div className="mt-4 pt-4 border-t border-[#3B0B14]/10 grid gap-2.5 text-xs sm:text-sm text-[#6E3A44]">
                   <div className="flex items-start gap-2.5">
                     <Map size={16} className="text-[#6E1226] shrink-0 mt-0.5" />
-                    <span>{address.province}، {address.city}، {address.address}</span>
+                    <span>
+                      {address.province}، {address.city}، {address.address}
+                    </span>
                   </div>
 
                   {address.postalCode && (
@@ -669,7 +661,9 @@ export default function AddressesPage() {
                   </label>
                   <input
                     value={form.recipientName}
-                    onChange={(e) => updateForm("recipientName", e.target.value)}
+                    onChange={(e) =>
+                      updateForm("recipientName", e.target.value)
+                    }
                     placeholder="نام و نام خانوادگی"
                     className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] py-3 px-4 text-xs sm:text-sm text-[#3B0B14] outline-none focus:border-[#6E1226] font-medium"
                   />
@@ -688,7 +682,12 @@ export default function AddressesPage() {
                     value={form.recipientPhone}
                     maxLength={11}
                     inputMode="numeric"
-                    onChange={(e) => updateForm("recipientPhone", e.target.value.replace(/\D/g, "").slice(0, 11))}
+                    onChange={(e) =>
+                      updateForm(
+                        "recipientPhone",
+                        e.target.value.replace(/\D/g, "").slice(0, 11),
+                      )
+                    }
                     placeholder="09120000000"
                     dir="ltr"
                     className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] py-3 px-4 text-xs sm:text-sm text-[#3B0B14] outline-none focus:border-[#6E1226] text-right font-medium font-mono"
@@ -735,13 +734,19 @@ export default function AddressesPage() {
                   value={form.postalCode}
                   maxLength={10}
                   inputMode="numeric"
-                  onChange={(e) => updateForm("postalCode", e.target.value.replace(/\D/g, "").slice(0, 10))}
+                  onChange={(e) =>
+                    updateForm(
+                      "postalCode",
+                      e.target.value.replace(/\D/g, "").slice(0, 10),
+                    )
+                  }
                   placeholder="۱۰ رقم بدون خط تیره"
                   dir="ltr"
                   className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] py-3 px-4 text-xs sm:text-sm text-[#3B0B14] outline-none focus:border-[#6E1226] text-right font-medium font-mono"
                 />
                 <p className="mt-1 text-[11px] text-[#6E3A44]/70">
-                  کد پستی ۱۰ رقمی جهت درج در بارنامه و بیمه پیشتاز طلا الزامی است.
+                  کد پستی ۱۰ رقمی جهت درج در بارنامه و بیمه پیشتاز طلا الزامی
+                  است.
                 </p>
               </div>
 

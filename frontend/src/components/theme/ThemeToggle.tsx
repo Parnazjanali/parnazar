@@ -59,15 +59,9 @@ export default function ThemeToggle() {
       type="button"
       onClick={handleToggleTheme}
       aria-label={
-        theme === "dark"
-          ? "تغییر به حالت روشن"
-          : "تغییر به حالت تاریک"
+        theme === "dark" ? "تغییر به حالت روشن" : "تغییر به حالت تاریک"
       }
-      title={
-        theme === "dark"
-          ? "تغییر به حالت روشن"
-          : "تغییر به حالت تاریک"
-      }
+      title={theme === "dark" ? "تغییر به حالت روشن" : "تغییر به حالت تاریک"}
       className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-[#E7D7A8] bg-white text-[#7C5E14] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#FBF6EA] hover:shadow-md dark:border-zinc-700 dark:bg-zinc-900 dark:text-[#E7D7A8] dark:hover:bg-zinc-800"
     >
       <Sun

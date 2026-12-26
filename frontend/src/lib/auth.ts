@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
-import { AuthUserData } from "@/types/user";
 import { extractTokenFromCookieString, verifyPbToken } from "@/lib/server-auth";
+import type { AuthUserData } from "@/types/user";
 
 export async function getServerUser(): Promise<AuthUserData> {
   const cookieStore = await cookies();
@@ -26,7 +26,9 @@ export async function getServerUser(): Promise<AuthUserData> {
     name: String(record.name || record.username || "کاربر گرامی"),
     phone: record.phone ? String(record.phone) : null,
     email: record.email ? String(record.email) : null,
-    role: verified.isAdmin ? "admin" : ((record.role as "admin" | "user") || "user"),
+    role: verified.isAdmin
+      ? "admin"
+      : (record.role as "admin" | "user") || "user",
     avatar: record.avatar ? String(record.avatar) : null,
   };
 }

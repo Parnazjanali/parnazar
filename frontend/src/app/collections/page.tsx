@@ -1,22 +1,37 @@
-import Link from "next/link";
-import Image from "next/image";
+import {
+  ChevronLeft,
+  CreditCard,
+  Gem,
+  Scale,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 import type { Metadata } from "next";
-import { Sparkles, ArrowLeft, Gem, ShieldCheck, Scale, CreditCard, ChevronLeft } from "lucide-react";
+import Link from "next/link";
 import pb from "@/lib/pocketbase";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "کالکشن‌های اختصاصی طلا | گالری طلا پرنا زر",
-  description: "مجموعه‌های انحصاری و داستانی طلای دست‌ساز ۱۸ عیار پرنا زر («نسیما»، «صحرا»، «دلبر»، «آرونا»، «سرو»)؛ مثل زر بدرخش با الهام از فرهنگ اصیل ایرانی.",
+  description:
+    "مجموعه‌های انحصاری و داستانی طلای دست‌ساز ۱۸ عیار پرنا زر («نسیما»، «صحرا»، «دلبر»، «آرونا»، «سرو»)؛ مثل زر بدرخش با الهام از فرهنگ اصیل ایرانی.",
   alternates: {
     canonical: "/collections",
   },
   openGraph: {
     title: "کالکشن‌های اختصاصی طلا | گالری طلا پرنا زر",
-    description: "مجموعه‌های انحصاری و داستانی طلای دست‌ساز پرنا زر با شرایط پرداخت در ۳ قسط ماهانه بدون سود.",
+    description:
+      "مجموعه‌های انحصاری و داستانی طلای دست‌ساز پرنا زر با قیمت شفاف لحظه‌ای و فاکتور رسمی معتبر.",
     url: "https://parnazar.ir/collections",
-    images: [{ url: "/banner.webp", width: 1200, height: 630, alt: "کالکشن‌های اختصاصی پرنا زر" }],
+    images: [
+      {
+        url: "/banner.webp",
+        width: 1200,
+        height: 630,
+        alt: "کالکشن‌های اختصاصی پرنا زر",
+      },
+    ],
   },
 };
 
@@ -34,7 +49,7 @@ type ExclusiveCollection = {
 
 export default async function CollectionsPage() {
   let collections: ExclusiveCollection[] = [];
-  let productCountMap: Record<string, number> = {};
+  const productCountMap: Record<string, number> = {};
 
   try {
     const [cols, prods] = await Promise.all([
@@ -42,18 +57,21 @@ export default async function CollectionsPage() {
         sort: "sort_order",
         requestKey: null,
       }),
-      pb.collection("products").getFullList<{ id: string; collection_slug?: string }>({
-        fields: "id,collection_slug",
-        filter: 'isactive != false && collection_slug != ""',
-        requestKey: null,
-      }),
+      pb
+        .collection("products")
+        .getFullList<{ id: string; collection_slug?: string }>({
+          fields: "id,collection_slug",
+          filter: 'isactive != false && collection_slug != ""',
+          requestKey: null,
+        }),
     ]);
 
     collections = cols;
 
     for (const p of prods) {
       if (p.collection_slug) {
-        productCountMap[p.collection_slug] = (productCountMap[p.collection_slug] || 0) + 1;
+        productCountMap[p.collection_slug] =
+          (productCountMap[p.collection_slug] || 0) + 1;
       }
     }
   } catch (error) {
@@ -68,7 +86,8 @@ export default async function CollectionsPage() {
         title: "کالکشن نسیما",
         slug: "nasima",
         subtitle: "لطافت باد ملایم و انحناهای طلایی",
-        description: "ترکیب انحناهای ارگانیک و درخشش طلای ۱۸ عیار با الهام از نسیم بهاری بر شاخه‌های سرو.",
+        description:
+          "ترکیب انحناهای ارگانیک و درخشش طلای ۱۸ عیار با الهام از نسیم بهاری بر شاخه‌های سرو.",
         image: "/banner.webp",
         featured: true,
       },
@@ -77,7 +96,8 @@ export default async function CollectionsPage() {
         title: "کالکشن صحرا",
         slug: "sahra",
         subtitle: "گرما، شکوه و وسعت بیکران افق",
-        description: "بافت‌های طلایی مات و خطوط مواج الهام‌گرفته از تپه‌های ماسه‌ای کویر.",
+        description:
+          "بافت‌های طلایی مات و خطوط مواج الهام‌گرفته از تپه‌های ماسه‌ای کویر.",
         image: "/header.webp",
         featured: true,
       },
@@ -85,7 +105,7 @@ export default async function CollectionsPage() {
         id: "delbar",
         title: "کالکشن دلبر",
         slug: "delbar",
-        subtitle: "عناوین ظریف، عاشقانه و مینیمال",
+        subtitle: "طراحی‌های ظریف، عاشقانه و مینیمال",
         description: "قطعات سبک، احساسی و مناسب استفاده روزمره و هدیه‌های خاص.",
         image: "/gold.webp",
         featured: true,
@@ -95,7 +115,8 @@ export default async function CollectionsPage() {
         title: "کالکشن آرونا",
         slug: "arona",
         subtitle: "شکوه سنگ‌های اصیل و زرگری کلاسیک",
-        description: "هم‌نشینی یاقوت، زمرد و مروارید با طلای ۱۸ عیار و مخراج‌کاری فاخر.",
+        description:
+          "هم‌نشینی یاقوت، زمرد و مروارید با طلای ۱۸ عیار و مخراج‌کاری فاخر.",
         image: "/banner.webp",
         featured: true,
       },
@@ -155,7 +176,6 @@ export default async function CollectionsPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionsJsonLd) }}
       />
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-        
         {/* Hero Section */}
         <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
           <div className="inline-flex items-center gap-2 rounded-full bg-[#6E1226]/10 dark:bg-[#DFB76C]/15 px-4 py-1.5 text-xs font-black text-[#6E1226] dark:text-[#DFB76C] mb-4 border border-[#6E1226]/20">
@@ -168,7 +188,8 @@ export default async function CollectionsPage() {
           </h1>
 
           <p className="text-sm sm:text-base leading-relaxed text-[#6E3A44] dark:text-zinc-400 font-medium">
-            هر کالکشن در پرنا زر، تجسم یک روایت داستانی و هنری است؛ زاده‌ی پیوند طلای ۱۸ عیار استاندارد، خطوط ارگانیک و مهارت استادانه زرگران ایرانی.
+            هر کالکشن در پرنا زر، تجسم یک روایت داستانی و هنری است؛ زاده‌ی پیوند
+            طلای ۱۸ عیار استاندارد، خطوط ارگانیک و مهارت استادانه زرگران ایرانی.
           </p>
 
           <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -183,8 +204,8 @@ export default async function CollectionsPage() {
 
         {/* Collections Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
-          {collections.map((col, idx) => {
-            const count = productCountMap[col.slug] || (idx === 0 ? 4 : idx === 1 ? 3 : idx === 2 ? 3 : 2);
+          {collections.map((col) => {
+            const count = productCountMap[col.slug] ?? 0;
             return (
               <article
                 key={col.id}
@@ -203,7 +224,9 @@ export default async function CollectionsPage() {
                     {/* Top Badges */}
                     <div className="absolute top-3.5 right-3.5 flex items-center gap-2">
                       <span className="rounded-full bg-[#3B0B14]/90 backdrop-blur-md px-3 py-1 text-[11px] font-black text-white shadow-xs">
-                        {count.toLocaleString("fa-IR")} اثر فاخر
+                        {count > 0
+                          ? `${count.toLocaleString("fa-IR")} اثر فاخر`
+                          : "به‌زودی"}
                       </span>
                     </div>
 
@@ -237,8 +260,11 @@ export default async function CollectionsPage() {
                 {/* Footer Action */}
                 <div className="border-t border-[#3B0B14]/10 dark:border-white/10 pt-4 flex items-center justify-between">
                   <span className="text-[11px] font-bold text-[#6E3A44] dark:text-zinc-400 flex items-center gap-1.5">
-                    <CreditCard size={14} className="text-[#6E1226] dark:text-[#DFB76C]" />
-                    <span>۳ قسط با قیمت روز</span>
+                    <ShieldCheck
+                      size={14}
+                      className="text-[#6E1226] dark:text-[#DFB76C]"
+                    />
+                    <span>فاکتور رسمی و ضمانت عیار</span>
                   </span>
 
                   <Link
@@ -266,7 +292,8 @@ export default async function CollectionsPage() {
                   طلای ۱۸ عیار استاندارد
                 </h4>
                 <p className="text-xs text-[#6E3A44] dark:text-zinc-400 leading-relaxed">
-                  تمامی قطعات دارای کد رهگیری اتحادیه و عیار استاندارد ۷۵۰ با فاکتور رسمی سیستمی می‌باشند.
+                  تمامی قطعات دارای کد رهگیری اتحادیه و عیار استاندارد ۷۵۰ با
+                  فاکتور رسمی سیستمی می‌باشند.
                 </p>
               </div>
             </div>
@@ -277,10 +304,11 @@ export default async function CollectionsPage() {
               </div>
               <div>
                 <h4 className="text-sm font-black text-[#3B0B14] dark:text-zinc-100 mb-1">
-                  ۳ قسط طلایی با قیمت روز
+                  قیمت شفاف و لحظه‌ای
                 </h4>
                 <p className="text-xs text-[#6E3A44] dark:text-zinc-400 leading-relaxed">
-                  خرید آسان و بدون سود؛ پرداخت قسط اول هنگام ثبت سفارش و تسویه اقساط آتی بر مبنای نرخ روز طلا.
+                  محاسبه دقیق و شفاف قیمت بر اساس نرخ لحظه‌ای طلا و نقره بدون
+                  هیچ‌گونه هزینه پنهان.
                 </p>
               </div>
             </div>
@@ -294,7 +322,8 @@ export default async function CollectionsPage() {
                   طراحی دست‌ساز و اصیل
                 </h4>
                 <p className="text-xs text-[#6E3A44] dark:text-zinc-400 leading-relaxed">
-                  ترکیب هنر سنتی زرگری با فرم‌های ارگانیک مدرن توسط طراحان پرنا زر.
+                  ترکیب هنر سنتی زرگری با فرم‌های ارگانیک مدرن توسط طراحان پرنا
+                  زر.
                 </p>
               </div>
             </div>
@@ -308,13 +337,13 @@ export default async function CollectionsPage() {
                   ارسال بیمه‌شده سراسر کشور
                 </h4>
                 <p className="text-xs text-[#6E3A44] dark:text-zinc-400 leading-relaxed">
-                  تحویل در بسته‌بندی هاردباکس لوکس به همراه شناسنامه اختصاصی و بیمه معتبر پستی.
+                  تحویل در بسته‌بندی هاردباکس لوکس به همراه شناسنامه اختصاصی و
+                  بیمه معتبر پستی.
                 </p>
               </div>
             </div>
           </div>
         </div>
-
       </div>
     </main>
   );

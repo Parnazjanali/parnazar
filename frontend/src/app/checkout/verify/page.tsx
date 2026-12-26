@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState, useRef, Suspense } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
-import { CheckCircle2, XCircle, Loader2, PackageCheck } from "lucide-react";
+import { CheckCircle2, Loader2, PackageCheck, XCircle } from "lucide-react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { pb } from "@/lib/pocketbase";
 
@@ -11,7 +11,9 @@ function VerifyPaymentContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { clearCart } = useCart();
-  const [status, setStatus] = useState<"loading" | "success" | "failed">("loading");
+  const [status, setStatus] = useState<"loading" | "success" | "failed">(
+    "loading",
+  );
 
   const hasExecutedRef = useRef(false);
 
@@ -67,7 +69,9 @@ function VerifyPaymentContent() {
 
           if (installmentNumberParam) {
             setTimeout(() => {
-              router.replace(`/account/orders/${orderIdParam}/installments?paid=${installmentNumberParam}`);
+              router.replace(
+                `/account/orders/${orderIdParam}/installments?paid=${installmentNumberParam}`,
+              );
             }, 1500);
           } else {
             setTimeout(() => {
@@ -90,10 +94,21 @@ function VerifyPaymentContent() {
     }
 
     verifyOrder();
-  }, [orderIdParam, installmentNumberParam, statusParam, authority, zarinpalStatus, router, clearCart]);
+  }, [
+    orderIdParam,
+    installmentNumberParam,
+    statusParam,
+    authority,
+    zarinpalStatus,
+    router,
+    clearCart,
+  ]);
 
   return (
-    <main dir="rtl" className="min-h-screen flex items-center justify-center bg-[#FAF5EE] px-4 pt-28 pb-16 font-sans text-[#3B0B14]">
+    <main
+      dir="rtl"
+      className="min-h-screen flex items-center justify-center bg-[#FAF5EE] px-4 pt-28 pb-16 font-sans text-[#3B0B14]"
+    >
       <div className="w-full max-w-md rounded-3xl border border-[#3B0B14]/15 bg-white p-8 text-center shadow-xs space-y-6">
         <div className="flex justify-center mb-2">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#3B0B14] text-white shadow-md">
@@ -103,18 +118,28 @@ function VerifyPaymentContent() {
 
         {status === "loading" && (
           <div className="space-y-4 py-6">
-            <Loader2 size={40} className="animate-spin text-[#6E1226] mx-auto" />
-            <h2 className="text-base font-black text-[#3B0B14]">در حال بررسی وضعیت پرداخت...</h2>
-            <p className="text-xs text-[#6E3A44]">لطفاً تا تایید نهایی تراکنش از شبکه بانکی صبور باشید.</p>
+            <Loader2
+              size={40}
+              className="animate-spin text-[#6E1226] mx-auto"
+            />
+            <h2 className="text-base font-black text-[#3B0B14]">
+              در حال بررسی وضعیت پرداخت...
+            </h2>
+            <p className="text-xs text-[#6E3A44]">
+              لطفاً تا تایید نهایی تراکنش از شبکه بانکی صبور باشید.
+            </p>
           </div>
         )}
 
         {status === "success" && (
           <div className="space-y-4 py-2">
             <CheckCircle2 size={50} className="text-emerald-600 mx-auto" />
-            <h2 className="text-lg font-black text-[#3B0B14]">پرداخت با موفقیت انجام شد!</h2>
+            <h2 className="text-lg font-black text-[#3B0B14]">
+              پرداخت با موفقیت انجام شد!
+            </h2>
             <p className="text-xs text-[#6E3A44] leading-6">
-              سفارش شما در پرنا زر ثبت شد. مثل زر بدرخش ✨ در حال انتقال به صفحه سفارش‌های من...
+              سفارش شما در پرنا زر ثبت شد. مثل زر بدرخش ✨ در حال انتقال به صفحه
+              سفارش‌های من...
             </p>
             <div className="pt-2">
               <Link
@@ -130,7 +155,9 @@ function VerifyPaymentContent() {
         {status === "failed" && (
           <div className="space-y-4 py-2">
             <XCircle size={50} className="text-red-600 mx-auto" />
-            <h2 className="text-lg font-black text-red-700">پرداخت ناموفق یا لغو شد</h2>
+            <h2 className="text-lg font-black text-red-700">
+              پرداخت ناموفق یا لغو شد
+            </h2>
             <p className="text-xs text-[#6E3A44] leading-6">
               تراکنش توسط شما لغو گردید یا خطایی در درگاه بانکی رخ داد.
             </p>
@@ -163,7 +190,10 @@ export default function VerifyPaymentPage() {
   return (
     <Suspense
       fallback={
-        <main dir="rtl" className="min-h-screen flex items-center justify-center bg-[#FAF5EE] px-4 pt-28 pb-16">
+        <main
+          dir="rtl"
+          className="min-h-screen flex items-center justify-center bg-[#FAF5EE] px-4 pt-28 pb-16"
+        >
           <Loader2 size={36} className="animate-spin text-[#6E1226]" />
         </main>
       }

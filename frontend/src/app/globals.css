@@ -1,38 +1,43 @@
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 /* 1. معرفی فونت دوران (نسخه با اعداد فارسی - woff2) */
 @font-face {
-  font-family: 'Doran';
-  src: url('/fonts/DoranPro/Doran FaNum/Webfonts/fonts/woff2/DoranFaNum-Light.woff2') format('woff2');
+  font-family: "Doran";
+  src: url("/fonts/DoranPro/Doran FaNum/Webfonts/fonts/woff2/DoranFaNum-Light.woff2")
+    format("woff2");
   font-weight: 300;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Doran';
-  src: url('/fonts/DoranPro/Doran FaNum/Webfonts/fonts/woff2/DoranFaNum-Regular.woff2') format('woff2');
+  font-family: "Doran";
+  src: url("/fonts/DoranPro/Doran FaNum/Webfonts/fonts/woff2/DoranFaNum-Regular.woff2")
+    format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Doran';
-  src: url('/fonts/DoranPro/Doran FaNum/Webfonts/fonts/woff2/DoranFaNum-Medium.woff2') format('woff2');
+  font-family: "Doran";
+  src: url("/fonts/DoranPro/Doran FaNum/Webfonts/fonts/woff2/DoranFaNum-Medium.woff2")
+    format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Doran';
-  src: url('/fonts/DoranPro/Doran FaNum/Webfonts/fonts/woff2/DoranFaNum-Bold.woff2') format('woff2');
+  font-family: "Doran";
+  src: url("/fonts/DoranPro/Doran FaNum/Webfonts/fonts/woff2/DoranFaNum-Bold.woff2")
+    format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Doran';
-  src: url('/fonts/DoranPro/Doran FaNum/Webfonts/fonts/woff2/DoranFaNum-ExtraBold.woff2') format('woff2');
+  font-family: "Doran";
+  src: url("/fonts/DoranPro/Doran FaNum/Webfonts/fonts/woff2/DoranFaNum-ExtraBold.woff2")
+    format("woff2");
   font-weight: 800;
   font-style: normal;
   font-display: swap;
@@ -40,37 +45,41 @@
 
 /* 2. معرفی فونت ایران سنس (IRANSans) */
 @font-face {
-  font-family: 'IRANSans';
-  src: url('/fonts/IRANSans/woff2/IRANSansWeb_Light.woff2') format('woff2'),
-       url('/fonts/IRANSans/woff/IRANSansWeb_Light.woff') format('woff'),
-       url('/fonts/IRANSans/ttf/IRANSansWeb_Light.ttf') format('truetype');
+  font-family: "IRANSans";
+  src:
+    url("/fonts/IRANSans/woff2/IRANSansWeb_Light.woff2") format("woff2"),
+    url("/fonts/IRANSans/woff/IRANSansWeb_Light.woff") format("woff"),
+    url("/fonts/IRANSans/ttf/IRANSansWeb_Light.ttf") format("truetype");
   font-weight: 300;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'IRANSans';
-  src: url('/fonts/IRANSans/woff2/IRANSansWeb.woff2') format('woff2'),
-       url('/fonts/IRANSans/woff/IRANSansWeb.woff') format('woff'),
-       url('/fonts/IRANSans/ttf/IRANSansWeb.ttf') format('truetype');
+  font-family: "IRANSans";
+  src:
+    url("/fonts/IRANSans/woff2/IRANSansWeb.woff2") format("woff2"),
+    url("/fonts/IRANSans/woff/IRANSansWeb.woff") format("woff"),
+    url("/fonts/IRANSans/ttf/IRANSansWeb.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'IRANSans';
-  src: url('/fonts/IRANSans/woff2/IRANSansWeb_Medium.woff2') format('woff2'),
-       url('/fonts/IRANSans/woff/IRANSansWeb_Medium.woff') format('woff'),
-       url('/fonts/IRANSans/ttf/IRANSansWeb_Medium.ttf') format('truetype');
+  font-family: "IRANSans";
+  src:
+    url("/fonts/IRANSans/woff2/IRANSansWeb_Medium.woff2") format("woff2"),
+    url("/fonts/IRANSans/woff/IRANSansWeb_Medium.woff") format("woff"),
+    url("/fonts/IRANSans/ttf/IRANSansWeb_Medium.ttf") format("truetype");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'IRANSans';
-  src: url('/fonts/IRANSans/woff2/IRANSansWeb_Bold.woff2') format('woff2'),
-       url('/fonts/IRANSans/woff/IRANSansWeb_Bold.woff') format('woff'),
-       url('/fonts/IRANSans/ttf/IRANSansWeb_Bold.ttf') format('truetype');
+  font-family: "IRANSans";
+  src:
+    url("/fonts/IRANSans/woff2/IRANSansWeb_Bold.woff2") format("woff2"),
+    url("/fonts/IRANSans/woff/IRANSansWeb_Bold.woff") format("woff"),
+    url("/fonts/IRANSans/ttf/IRANSansWeb_Bold.ttf") format("truetype");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -78,41 +87,47 @@
 
 /* 3. معرفی فونت ایران یکان (IRANYekan) با اعداد فارسی */
 @font-face {
-  font-family: 'IRANYekan';
-  src: url('/fonts/IRANYekan/woff/iranyekanweblightfanum.woff') format('woff'),
-       url('/fonts/IRANYekan/ttf/iranyekanweblightfanum.ttf') format('truetype');
+  font-family: "IRANYekan";
+  src:
+    url("/fonts/IRANYekan/woff/iranyekanweblightfanum.woff") format("woff"),
+    url("/fonts/IRANYekan/ttf/iranyekanweblightfanum.ttf") format("truetype");
   font-weight: 300;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'IRANYekan';
-  src: url('/fonts/IRANYekan/woff/iranyekanwebregularfanum.woff') format('woff'),
-       url('/fonts/IRANYekan/ttf/iranyekanwebregularfanum.ttf') format('truetype');
+  font-family: "IRANYekan";
+  src:
+    url("/fonts/IRANYekan/woff/iranyekanwebregularfanum.woff") format("woff"),
+    url("/fonts/IRANYekan/ttf/iranyekanwebregularfanum.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'IRANYekan';
-  src: url('/fonts/IRANYekan/woff/iranyekanwebmediumfanum.woff') format('woff'),
-       url('/fonts/IRANYekan/ttf/iranyekanwebmediumfanum.ttf') format('truetype');
+  font-family: "IRANYekan";
+  src:
+    url("/fonts/IRANYekan/woff/iranyekanwebmediumfanum.woff") format("woff"),
+    url("/fonts/IRANYekan/ttf/iranyekanwebmediumfanum.ttf") format("truetype");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'IRANYekan';
-  src: url('/fonts/IRANYekan/woff/iranyekanwebboldfanum.woff') format('woff'),
-       url('/fonts/IRANYekan/ttf/iranyekanwebboldfanum.ttf') format('truetype');
+  font-family: "IRANYekan";
+  src:
+    url("/fonts/IRANYekan/woff/iranyekanwebboldfanum.woff") format("woff"),
+    url("/fonts/IRANYekan/ttf/iranyekanwebboldfanum.ttf") format("truetype");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'IRANYekan';
-  src: url('/fonts/IRANYekan/woff/iranyekanwebextraboldfanum.woff') format('woff'),
-       url('/fonts/IRANYekan/ttf/iranyekanwebextraboldfanum.ttf') format('truetype');
+  font-family: "IRANYekan";
+  src:
+    url("/fonts/IRANYekan/woff/iranyekanwebextraboldfanum.woff") format("woff"),
+    url("/fonts/IRANYekan/ttf/iranyekanwebextraboldfanum.ttf")
+    format("truetype");
   font-weight: 800;
   font-style: normal;
   font-display: swap;
@@ -121,31 +136,31 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #FAF8F5; /* سفید مرواریدی لوکس جهت جلوگیری از شوک کنتراست */
-  --foreground: #3B0B14; /* یاقوت سرخ عمیق / مخملی برای بیشترین وضوح و اصالت */
-  --card: #FFFFFF;
-  --card-foreground: #3B0B14;
-  --popover: #FFFFFF;
-  --popover-foreground: #3B0B14;
-  --primary: #580F1F; /* لعل سرخ عمیق */
-  --primary-foreground: #FFFFFF;
-  --secondary: #FDF8F9; /* سفید با هاله‌ای ملایم از یاقوت برای تفکیک سطوح */
-  --secondary-foreground: #3B0B14;
-  --muted: #FDF8F9;
-  --muted-foreground: #6E3A44; /* رنگ مخملی مات برای متن‌های فرعی */
-  --accent: #FBF4F5;
-  --accent-foreground: #3B0B14;
-  --destructive: #DC2626;
-  --destructive-foreground: #FFFFFF;
+  --background: #faf8f5; /* سفید مرواریدی لوکس جهت جلوگیری از شوک کنتراست */
+  --foreground: #3b0b14; /* یاقوت سرخ عمیق / مخملی برای بیشترین وضوح و اصالت */
+  --card: #ffffff;
+  --card-foreground: #3b0b14;
+  --popover: #ffffff;
+  --popover-foreground: #3b0b14;
+  --primary: #580f1f; /* لعل سرخ عمیق */
+  --primary-foreground: #ffffff;
+  --secondary: #fdf8f9; /* سفید با هاله‌ای ملایم از یاقوت برای تفکیک سطوح */
+  --secondary-foreground: #3b0b14;
+  --muted: #fdf8f9;
+  --muted-foreground: #6e3a44; /* رنگ مخملی مات برای متن‌های فرعی */
+  --accent: #fbf4f5;
+  --accent-foreground: #3b0b14;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
   --border: rgba(88, 15, 31, 0.12);
   --input: rgba(88, 15, 31, 0.14);
-  --ring: #580F1F;
+  --ring: #580f1f;
   --radius: 1rem;
-  
-  --font-doran: 'Doran', Tahoma, sans-serif;
-  --font-iransans: 'IRANSans', Tahoma, sans-serif;
-  --font-iranyekan: 'IRANYekan', Tahoma, sans-serif;
-  --font-vazir: 'Vazirmatn', Tahoma, sans-serif;
+
+  --font-doran: "Doran", Tahoma, sans-serif;
+  --font-iransans: "IRANSans", Tahoma, sans-serif;
+  --font-iranyekan: "IRANYekan", Tahoma, sans-serif;
+  --font-vazir: "Vazirmatn", Tahoma, sans-serif;
   --font-heading: var(--font-doran);
   --font-body: var(--font-iransans);
   --font-print: var(--font-iransans);
@@ -157,24 +172,24 @@
 
 html.dark {
   --background: #140508;
-  --foreground: #FDF8F9;
-  --card: #1C080E;
-  --card-foreground: #FDF8F9;
-  --popover: #1C080E;
-  --popover-foreground: #FDF8F9;
-  --primary: #DFB76C;
+  --foreground: #fdf8f9;
+  --card: #1c080e;
+  --card-foreground: #fdf8f9;
+  --popover: #1c080e;
+  --popover-foreground: #fdf8f9;
+  --primary: #dfb76c;
   --primary-foreground: #140508;
-  --secondary: #240B13;
-  --secondary-foreground: #FDF8F9;
-  --muted: #240B13;
-  --muted-foreground: #A8828A;
-  --accent: #2A0E16;
-  --accent-foreground: #FDF8F9;
-  --destructive: #EF4444;
-  --destructive-foreground: #FFFFFF;
+  --secondary: #240b13;
+  --secondary-foreground: #fdf8f9;
+  --muted: #240b13;
+  --muted-foreground: #a8828a;
+  --accent: #2a0e16;
+  --accent-foreground: #fdf8f9;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
   --border: rgba(255, 255, 255, 0.1);
   --input: rgba(255, 255, 255, 0.12);
-  --ring: #DFB76C;
+  --ring: #dfb76c;
   color-scheme: dark;
 }
 
@@ -208,17 +223,17 @@ html.dark {
   --font-heading: var(--font-heading);
 
   /* پالت رنگی هویت سه‌گانه پرنا زر */
-  --color-cream: #FFFFFF;
-  --color-cream-deep: #FDF8F9;
-  --color-paper: #FFFFFF;
-  --color-gold: #C5A059;
-  --color-gold-light: #DFB76C;
-  --color-gold-pale: #F3E5C2;
-  --color-gold-deep: #9E782F;
-  --color-ink: #3B0B14;        /* یاقوت سرخ بسیار عمیق / مخملی */
-  --color-ink-soft: #6E3A44;   /* سرخ لعل ملایم برای متن‌های فرعی */
-  --color-accent-red: #8B142D; /* یاقوت سرخ درخشان (Deep Ruby) */
-  --color-line: rgba(88, 15, 31, 0.10);
+  --color-cream: #ffffff;
+  --color-cream-deep: #fdf8f9;
+  --color-paper: #ffffff;
+  --color-gold: #c5a059;
+  --color-gold-light: #dfb76c;
+  --color-gold-pale: #f3e5c2;
+  --color-gold-deep: #9e782f;
+  --color-ink: #3b0b14; /* یاقوت سرخ بسیار عمیق / مخملی */
+  --color-ink-soft: #6e3a44; /* سرخ لعل ملایم برای متن‌های فرعی */
+  --color-accent-red: #8b142d; /* یاقوت سرخ درخشان (Deep Ruby) */
+  --color-line: rgba(88, 15, 31, 0.1);
 }
 
 /* =========================================================
@@ -237,27 +252,57 @@ body {
   color: var(--foreground);
   font-family: var(--font-body, var(--font-iransans));
   font-size: var(--font-body-size, 14px);
-  transition: background-color 300ms ease, color 300ms ease;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
   -webkit-font-smoothing: antialiased;
 }
 
 /* تضمین تبعیت کلیه تگ‌های متنی، لینک‌ها، دکمه‌ها و فیلدها از فونت انتخابی */
-p, span, a, label, li, td, th, input, select, textarea, button {
+p,
+span,
+a,
+label,
+li,
+td,
+th,
+input,
+select,
+textarea,
+button {
   font-family: inherit;
 }
 
 /* سربرگ‌ها و عنوان‌ها در تمام سایت از فونت سربرگ پیروی می‌کنند */
-h1, h2, h3, h4, h5, h6, .font-heading {
-  font-family: var(--font-heading, var(--font-doran)) !important;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-heading {
+  font-family: var(--font-heading, var(--font-doran));
 }
 
 /* فقط عنوان‌هایی که کلاس سایز اختصاصی (text-*) ندارند از مقیاس پیش‌فرض پیروی می‌کنند */
-:where(h1):not([class*="text-"]) { font-size: calc(2.25rem * var(--font-heading-scale, 1)); }
-:where(h2):not([class*="text-"]) { font-size: calc(1.75rem * var(--font-heading-scale, 1)); }
-:where(h3):not([class*="text-"]) { font-size: calc(1.35rem * var(--font-heading-scale, 1)); }
-:where(h4):not([class*="text-"]) { font-size: calc(1.15rem * var(--font-heading-scale, 1)); }
-:where(h5):not([class*="text-"]) { font-size: calc(1rem * var(--font-heading-scale, 1)); }
-:where(h6):not([class*="text-"]) { font-size: calc(0.875rem * var(--font-heading-scale, 1)); }
+:where(h1):not([class*="text-"]) {
+  font-size: calc(2.25rem * var(--font-heading-scale, 1));
+}
+:where(h2):not([class*="text-"]) {
+  font-size: calc(1.75rem * var(--font-heading-scale, 1));
+}
+:where(h3):not([class*="text-"]) {
+  font-size: calc(1.35rem * var(--font-heading-scale, 1));
+}
+:where(h4):not([class*="text-"]) {
+  font-size: calc(1.15rem * var(--font-heading-scale, 1));
+}
+:where(h5):not([class*="text-"]) {
+  font-size: calc(1rem * var(--font-heading-scale, 1));
+}
+:where(h6):not([class*="text-"]) {
+  font-size: calc(0.875rem * var(--font-heading-scale, 1));
+}
 
 /* اصلاح خطای سینتکس: تبدیل خط فاصله به ستاره برای ریست درست باکس */
 * {
@@ -282,8 +327,8 @@ select:not(:disabled) {
 }
 
 ::selection {
-  background: #580F1F;
-  color: #FFFFFF;
+  background: #580f1f;
+  color: #ffffff;
 }
 
 /* =========================================================
@@ -302,13 +347,18 @@ select:not(:disabled) {
   padding: 11px 16px;
   border-radius: 14px;
   color: #ffffff;
-  background: linear-gradient(135deg, #3B0B14 0%, #580F1F 100%);
-  box-shadow: 0 6px 14px rgba(88, 15, 31, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  background: linear-gradient(135deg, #3b0b14 0%, #580f1f 100%);
+  box-shadow:
+    0 6px 14px rgba(88, 15, 31, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
   font-size: 14px;
   font-weight: 800;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 220ms ease, background 220ms ease, box-shadow 220ms ease;
+  transition:
+    transform 220ms ease,
+    background 220ms ease,
+    box-shadow 220ms ease;
 }
 
 .add-to-cart-button::before,
@@ -322,7 +372,12 @@ select:not(:disabled) {
   z-index: 0;
   pointer-events: none;
   transform: skewX(-20deg);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
   transition: left 500ms ease;
 }
 
@@ -335,8 +390,11 @@ select:not(:disabled) {
 .add-to-cart-button:hover,
 .view-details-button:hover {
   transform: translateY(-3px) scale(1.025);
-  background: linear-gradient(135deg, #580F1F 0%, #8B142D 100%);
-  box-shadow: 0 0 0 1px rgba(88, 15, 31, 0.3), 0 8px 18px rgba(88, 15, 31, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  background: linear-gradient(135deg, #580f1f 0%, #8b142d 100%);
+  box-shadow:
+    0 0 0 1px rgba(88, 15, 31, 0.3),
+    0 8px 18px rgba(88, 15, 31, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .add-to-cart-button:hover::before,
@@ -358,42 +416,50 @@ select:not(:disabled) {
 
 /* --- vibefarsi:text-reveal --- */
 @keyframes wipe-in {
-  from { clip-path: inset(0 0 0 100%); transform: translateY(0.35em); opacity: 0; }
-  to { clip-path: inset(0 0 0 0); transform: translateY(0); opacity: 1; }
+  from {
+    clip-path: inset(0 0 0 100%);
+    transform: translateY(0.35em);
+    opacity: 0;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 /* --- vibefarsi:text-reveal-end --- */
 
 /* کلاس‌های کمکی فونت */
 .font-doran {
-  font-family: var(--font-doran) !important;
+  font-family: var(--font-doran);
 }
 
 .font-iransans {
-  font-family: var(--font-iransans) !important;
+  font-family: var(--font-iransans);
 }
 
 .font-iranyekan {
-  font-family: var(--font-iranyekan) !important;
+  font-family: var(--font-iranyekan);
 }
 
 .font-vazir {
-  font-family: var(--font-vazir) !important;
+  font-family: var(--font-vazir);
 }
 
 .font-sans {
-  font-family: var(--font-body, var(--font-iransans)) !important;
+  font-family: var(--font-body, var(--font-iransans));
 }
 
 .font-heading {
-  font-family: var(--font-heading, var(--font-doran)) !important;
+  font-family: var(--font-heading, var(--font-doran));
 }
 
 .font-body {
-  font-family: var(--font-body, var(--font-iransans)) !important;
+  font-family: var(--font-body, var(--font-iransans));
 }
 
 .font-print {
-  font-family: var(--font-print, var(--font-iransans)) !important;
+  font-family: var(--font-print, var(--font-iransans));
 }
 
 .font-mono {
@@ -401,19 +467,35 @@ select:not(:disabled) {
 }
 
 @media print {
-  html, body {
-    font-size: var(--font-print-size, 11px) !important;
-    background-color: #ffffff !important;
-    color: #000000 !important;
+  html,
+  body {
+    font-size: var(--font-print-size, 11px);
+    background-color: #ffffff;
+    color: #000000;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
-    font-family: var(--font-print, 'IRANSans', sans-serif) !important;
+    font-family: var(--font-print, "IRANSans", sans-serif);
   }
-  *, .print-font, table, th, td, p, span, div, h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-print, 'IRANSans', sans-serif) !important;
+  *,
+  .print-font,
+  table,
+  th,
+  td,
+  p,
+  span,
+  div,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-print, "IRANSans", sans-serif);
   }
-  table, th, td {
-    font-size: var(--font-print-size, 11px) !important;
+  table,
+  th,
+  td {
+    font-size: var(--font-print-size, 11px);
   }
   @page {
     size: A4;

@@ -32,7 +32,7 @@ async function dispatchSmsGateway(
   auditTitle: string,
   auditDescription: string,
   metadata: Record<string, unknown>,
-  options?: { redactMessageInAudit?: boolean }
+  options?: { redactMessageInAudit?: boolean },
 ): Promise<SmsResult> {
   const apiKey = process.env.SMS_API_KEY || process.env.KAVENEGAR_API_KEY;
   const senderNumber = process.env.SMS_SENDER || "10008585";
@@ -66,7 +66,9 @@ async function dispatchSmsGateway(
     const safeConsoleMsg = options?.redactMessageInAudit
       ? "[SMS Verification Code Redacted]"
       : smsMessage;
-    console.log(`[SMS Panel - ParnaZar Dev] Sending to ${phone}: ${safeConsoleMsg}`);
+    console.log(
+      `[SMS Panel - ParnaZar Dev] Sending to ${phone}: ${safeConsoleMsg}`,
+    );
   }
 
   // ثبت در جدول لاگ‌های سیستم بدون ذخیره کد محرمانه یا متن پیامک تایید
@@ -88,7 +90,7 @@ async function dispatchSmsGateway(
         level: "info",
         metadata: auditMetadata,
       },
-      { requestKey: null }
+      { requestKey: null },
     );
   } catch {
     // خطای لاگ مانع جریان اصلی نمی‌شود
@@ -114,7 +116,9 @@ async function dispatchSmsGateway(
 /**
  * سامانه ارسال پیامک یادآوری موعد پرداخت اقساط (پنل پیامکی پرنا زر)
  */
-export async function sendInstallmentReminderSms(params: SendSmsParams): Promise<SmsResult> {
+export async function sendInstallmentReminderSms(
+  params: SendSmsParams,
+): Promise<SmsResult> {
   const {
     phone,
     customerName = "مشتری گرامی",
@@ -155,7 +159,13 @@ ${link}
     smsMessage,
     `ارسال پیامک یادآوری قسط ${installmentNumber} به ${phone}`,
     `پیامک یادآوری موعد قسط ${installmentNumber} برای سفارش #${orderNumber} (${metalLabel}) به وزن ${formattedWeight} به شماره ${phone} ثبت شد.`,
-    { orderNumber, installmentNumber, amount, shareWeight, metal: isSilver ? "silver" : "gold" }
+    {
+      orderNumber,
+      installmentNumber,
+      amount,
+      shareWeight,
+      metal: isSilver ? "silver" : "gold",
+    },
   );
 }
 
@@ -163,7 +173,7 @@ ${link}
  * ارسال کد تایید پیامکی ۵ رقمی برای ورود یا بازیابی رمز عبور
  */
 export async function sendVerificationCodeSms(
-  params: SendVerificationSmsParams
+  params: SendVerificationSmsParams,
 ): Promise<SmsResult> {
   const { phone, code, customerName = "کاربر گرامی", purpose } = params;
 
@@ -191,6 +201,6 @@ ${customerName} عزیز،
     `ارسال پیامک کد ${actionLabel} به ${phone}`,
     `کد تایید پیامکی برای ${actionLabel} به شماره ${phone} ارسال شد.`,
     { purpose, codePreview: "*****" },
-    { redactMessageInAudit: true }
+    { redactMessageInAudit: true },
   );
 }

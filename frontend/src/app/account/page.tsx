@@ -1,25 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
-  User,
-  Package,
-  MapPin,
-  Heart,
-  LogOut,
-  ShieldCheck,
   ChevronLeft,
   Clock,
-  ShoppingBag,
   ExternalLink,
+  Heart,
+  LogOut,
+  MapPin,
+  Package,
+  ShieldCheck,
+  ShoppingBag,
   Sparkles,
+  User,
 } from "lucide-react";
-import { pb } from "@/lib/pocketbase";
-import { performClientLogout } from "@/lib/client-session";
-import Cookies from "js-cookie";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { performClientLogout } from "@/lib/client-session";
+import { pb } from "@/lib/pocketbase";
 
 interface UserProfile {
   id: string;
@@ -146,43 +145,45 @@ export default function AccountPage() {
           const userId = model.id;
 
           const records = await pb.collection("orders").getList(1, 5, {
-            filter: `user = "${userId}"`,
+            filter: `user = "${userId}" && status != "cancelled"`,
             sort: "-created",
             requestKey: null,
           });
 
-          const normalizedOrders: OrderRecord[] = records.items.map((record) => {
-            const rawRecord = record as unknown as Record<string, unknown>;
-            const totalValue =
-              typeof rawRecord.totalAmount === "number"
-                ? rawRecord.totalAmount
-                : typeof rawRecord.total === "number"
-                ? rawRecord.total
-                : Number(rawRecord.totalAmount || rawRecord.total || 0);
+          const normalizedOrders: OrderRecord[] = records.items.map(
+            (record) => {
+              const rawRecord = record as unknown as Record<string, unknown>;
+              const totalValue =
+                typeof rawRecord.totalAmount === "number"
+                  ? rawRecord.totalAmount
+                  : typeof rawRecord.total === "number"
+                    ? rawRecord.total
+                    : Number(rawRecord.totalAmount || rawRecord.total || 0);
 
-            return {
-              id: record.id,
-              orderNumber:
-                typeof rawRecord.orderNumber === "string"
-                  ? rawRecord.orderNumber
-                  : typeof rawRecord.order_number === "string"
-                  ? rawRecord.order_number
-                  : record.id,
-              status:
-                typeof rawRecord.status === "string"
-                  ? rawRecord.status
-                  : undefined,
-              total: Number.isFinite(totalValue) ? totalValue : undefined,
-              created:
-                typeof rawRecord.created === "string"
-                  ? rawRecord.created
-                  : undefined,
-              productTitle:
-                typeof rawRecord.productTitle === "string"
-                  ? rawRecord.productTitle
-                  : undefined,
-            };
-          });
+              return {
+                id: record.id,
+                orderNumber:
+                  typeof rawRecord.orderNumber === "string"
+                    ? rawRecord.orderNumber
+                    : typeof rawRecord.order_number === "string"
+                      ? rawRecord.order_number
+                      : record.id,
+                status:
+                  typeof rawRecord.status === "string"
+                    ? rawRecord.status
+                    : undefined,
+                total: Number.isFinite(totalValue) ? totalValue : undefined,
+                created:
+                  typeof rawRecord.created === "string"
+                    ? rawRecord.created
+                    : undefined,
+                productTitle:
+                  typeof rawRecord.productTitle === "string"
+                    ? rawRecord.productTitle
+                    : undefined,
+              };
+            },
+          );
 
           setOrders(normalizedOrders);
         } catch (orderError) {
@@ -231,7 +232,6 @@ export default function AccountPage() {
       dir="rtl"
     >
       <div className="max-w-5xl mx-auto space-y-6">
-        
         {/* بنر خوش‌آمدگویی ظریف */}
         <div className="p-6 sm:p-8 rounded-3xl border border-[#3B0B14]/15 bg-white shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
           <div className="absolute -left-10 -bottom-10 w-40 h-40 rounded-full bg-[#6E1226]/5 pointer-events-none blur-xl" />
@@ -258,13 +258,19 @@ export default function AccountPage() {
                 )}
               </div>
 
-              <p className="text-xs sm:text-sm mt-1.5 text-[#6E3A44] font-medium" dir="ltr">
+              <p
+                className="text-xs sm:text-sm mt-1.5 text-[#6E3A44] font-medium"
+                dir="ltr"
+              >
                 {user.email}
               </p>
 
               <div className="flex flex-wrap items-center gap-2.5 mt-2 text-xs">
                 {user.phone && (
-                  <span className="font-mono text-[#3B0B14] font-bold text-[11px] bg-[#FAF5EE] px-2 py-0.5 rounded-md border border-[#3B0B14]/10" dir="ltr">
+                  <span
+                    className="font-mono text-[#3B0B14] font-bold text-[11px] bg-[#FAF5EE] px-2 py-0.5 rounded-md border border-[#3B0B14]/10"
+                    dir="ltr"
+                  >
                     {user.phone}
                   </span>
                 )}
@@ -317,8 +323,12 @@ export default function AccountPage() {
               <Package size={20} />
             </div>
             <div>
-              <p className="font-extrabold text-sm text-[#3B0B14]">سفارش‌های من</p>
-              <p className="text-xs text-[#6E3A44] mt-0.5">پیگیری و سوابق خریدها</p>
+              <p className="font-extrabold text-sm text-[#3B0B14]">
+                سفارش‌های من
+              </p>
+              <p className="text-xs text-[#6E3A44] mt-0.5">
+                پیگیری و سوابق خریدها
+              </p>
             </div>
           </Link>
 
@@ -330,8 +340,12 @@ export default function AccountPage() {
               <MapPin size={20} />
             </div>
             <div>
-              <p className="font-extrabold text-sm text-[#3B0B14]">آدرس‌های من</p>
-              <p className="text-xs text-[#6E3A44] mt-0.5">مدیریت نشانی ارسال</p>
+              <p className="font-extrabold text-sm text-[#3B0B14]">
+                آدرس‌های من
+              </p>
+              <p className="text-xs text-[#6E3A44] mt-0.5">
+                مدیریت نشانی ارسال
+              </p>
             </div>
           </Link>
 
@@ -343,8 +357,12 @@ export default function AccountPage() {
               <Heart size={20} />
             </div>
             <div>
-              <p className="font-extrabold text-sm text-[#3B0B14]">کالکشن‌های ویژه</p>
-              <p className="text-xs text-[#6E3A44] mt-0.5">مشاهده دست‌ساخته‌های پرنا زر</p>
+              <p className="font-extrabold text-sm text-[#3B0B14]">
+                کالکشن‌های ویژه
+              </p>
+              <p className="text-xs text-[#6E3A44] mt-0.5">
+                مشاهده دست‌ساخته‌های پرنا زر
+              </p>
             </div>
           </Link>
 
@@ -356,8 +374,12 @@ export default function AccountPage() {
               <User size={20} />
             </div>
             <div>
-              <p className="font-extrabold text-sm text-[#3B0B14]">اطلاعات فردی</p>
-              <p className="text-xs text-[#6E3A44] mt-0.5">ویرایش اطلاعات حساب</p>
+              <p className="font-extrabold text-sm text-[#3B0B14]">
+                اطلاعات فردی
+              </p>
+              <p className="text-xs text-[#6E3A44] mt-0.5">
+                ویرایش اطلاعات حساب
+              </p>
             </div>
           </Link>
         </div>
@@ -399,7 +421,8 @@ export default function AccountPage() {
               </h3>
 
               <p className="text-sm text-[#6E3A44] max-w-sm leading-7">
-                وقتی اولین خریدتان را از پرنا زر ثبت کنید، سفارش شما در این قسمت به صورت تفکیک‌شده نمایش داده می‌شود.
+                وقتی اولین خریدتان را از پرنا زر ثبت کنید، سفارش شما در این قسمت
+                به صورت تفکیک‌شده نمایش داده می‌شود.
               </p>
 
               <Link
@@ -426,15 +449,17 @@ export default function AccountPage() {
                       {order.status && (
                         <span
                           className={`text-xs px-2.5 py-0.5 rounded-lg font-semibold border ${getStatusClass(
-                            order.status
+                            order.status,
                           )}`}
                         >
                           {getStatusLabel(
-                            ((order as any).paymentStatus === "unpaid" || order.status === "pending") &&
+                            ((order as any).paymentStatus === "unpaid" ||
+                              order.status === "pending") &&
                               order.created &&
-                              Date.now() - new Date(order.created).getTime() > 15 * 60 * 1000
+                              Date.now() - new Date(order.created).getTime() >
+                                15 * 60 * 1000
                               ? "cancelled"
-                              : order.status
+                              : order.status,
                           )}
                         </span>
                       )}

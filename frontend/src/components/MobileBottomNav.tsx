@@ -1,9 +1,9 @@
 "use client";
 
+import { Home, LayoutGrid, ShieldCheck, ShoppingBag, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Home, LayoutGrid, ShoppingBag, User, ShieldCheck } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { pb } from "@/lib/pocketbase";
 
@@ -24,8 +24,8 @@ export default function MobileBottomNav() {
           model.collectionName === "_superusers" ||
             model.isAdmin === true ||
             ["admin", "superadmin", "administrator"].includes(
-              model.role?.toLowerCase()
-            )
+              model.role?.toLowerCase(),
+            ),
         );
         setIsAdmin(admin);
       } else {
@@ -43,10 +43,10 @@ export default function MobileBottomNav() {
   const userHref = !isMounted
     ? "/account"
     : isAuthenticated
-    ? isAdmin
-      ? "/dashboard"
-      : "/account"
-    : "/login";
+      ? isAdmin
+        ? "/dashboard"
+        : "/account"
+      : "/login";
 
   // بررسی وضعیت فعال بودن هر تب
   const isHomeActive = pathname === "/";
@@ -91,10 +91,10 @@ export default function MobileBottomNav() {
       label: !isMounted
         ? "اطلاعات کاربری"
         : isAuthenticated
-        ? isAdmin
-          ? "پنل مدیریت"
-          : "اطلاعات کاربری"
-        : "ورود / حساب",
+          ? isAdmin
+            ? "پنل مدیریت"
+            : "اطلاعات کاربری"
+          : "ورود / حساب",
       icon: isMounted && isAdmin ? ShieldCheck : User,
       isActive: isUserActive,
       badge: 0,

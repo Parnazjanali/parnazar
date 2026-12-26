@@ -33,10 +33,12 @@ function getSigningSecret(): string {
   if (!globalStore.__parnaSmsSigningSecret) {
     if (process.env.NODE_ENV === "production") {
       console.warn(
-        "⚠️ هشدار امنیتی: متغیر SMS_SIGNING_SECRET تنظیم نشده است؛ از کلید تصادفی موقت فرآیند استفاده می‌شود."
+        "⚠️ هشدار امنیتی: متغیر SMS_SIGNING_SECRET تنظیم نشده است؛ از کلید تصادفی موقت فرآیند استفاده می‌شود.",
       );
     }
-    globalStore.__parnaSmsSigningSecret = crypto.randomBytes(32).toString("hex");
+    globalStore.__parnaSmsSigningSecret = crypto
+      .randomBytes(32)
+      .toString("hex");
   }
 
   return globalStore.__parnaSmsSigningSecret;
@@ -70,13 +72,13 @@ export function normalizeIranPhone(rawInput: string): string | null {
     .trim();
 
   if (cleaned.startsWith("+98")) {
-    cleaned = "0" + cleaned.slice(3);
+    cleaned = `0${cleaned.slice(3)}`;
   } else if (cleaned.startsWith("0098")) {
-    cleaned = "0" + cleaned.slice(4);
+    cleaned = `0${cleaned.slice(4)}`;
   } else if (cleaned.startsWith("98") && cleaned.length === 12) {
-    cleaned = "0" + cleaned.slice(2);
+    cleaned = `0${cleaned.slice(2)}`;
   } else if (cleaned.startsWith("9") && cleaned.length === 10) {
-    cleaned = "0" + cleaned;
+    cleaned = `0${cleaned}`;
   }
 
   if (!/^09\d{9}$/.test(cleaned)) {
@@ -103,7 +105,7 @@ function makeKey(phone: string, purpose: SmsAuthPurpose): string {
 
 export function issueSmsCode(
   phone: string,
-  purpose: SmsAuthPurpose
+  purpose: SmsAuthPurpose,
 ): { ok: true; code: string } | { ok: false; retryAfterSec: number } {
   const now = Date.now();
   pruneCodeStore(now);
@@ -111,7 +113,9 @@ export function issueSmsCode(
   const existing = codeStore.get(key);
 
   if (existing && now - existing.lastSentAt < COOLDOWN_MS) {
-    const retryAfterSec = Math.ceil((COOLDOWN_MS - (now - existing.lastSentAt)) / 1000);
+    const retryAfterSec = Math.ceil(
+      (COOLDOWN_MS - (now - existing.lastSentAt)) / 1000,
+    );
     return { ok: false, retryAfterSec };
   }
 
@@ -129,16 +133,19 @@ export function issueSmsCode(
 export function verifySmsCode(
   phone: string,
   purpose: SmsAuthPurpose,
-  rawCode: string
+  rawCode: string,
 ): { valid: true } | { valid: false; message: string } {
   const key = makeKey(phone, purpose);
   const entry = codeStore.get(key);
-  const code = normalizeDigits(String(rawCode || "")).replace(/\s/g, "").trim();
+  const code = normalizeDigits(String(rawCode || ""))
+    .replace(/\s/g, "")
+    .trim();
 
   if (!entry) {
     return {
       valid: false,
-      message: "کد تایید پیامکی یافت نشد یا منقضی شده است. لطفاً درخواست کد جدید بدهید.",
+      message:
+        "کد تایید پیامکی یافت نشد یا منقضی شده است. لطفاً درخواست کد جدید بدهید.",
     };
   }
 
@@ -146,7 +153,8 @@ export function verifySmsCode(
     codeStore.delete(key);
     return {
       valid: false,
-      message: "مهلت ۵ دقیقه‌ای کد تایید به پایان رسیده است. لطفاً کد جدید دریافت کنید.",
+      message:
+        "مهلت ۵ دقیقه‌ای کد تایید به پایان رسیده است. لطفاً کد جدید دریافت کنید.",
     };
   }
 
@@ -154,7 +162,8 @@ export function verifySmsCode(
     codeStore.delete(key);
     return {
       valid: false,
-      message: "تعداد تلاش‌های ناموفق بیش از حد مجاز بوده است. لطفاً کد جدید دریافت کنید.",
+      message:
+        "تعداد تلاش‌های ناموفق بیش از حد مجاز بوده است. لطفاً کد جدید دریافت کنید.",
     };
   }
 
@@ -188,7 +197,7 @@ export function verifySmsCode(
 export async function findUsersByPhone(
   adminPb: PocketBase,
   normalizedPhone: string,
-  limit = 5
+  limit = 5,
 ) {
   const withoutZero = normalizedPhone.slice(1); // 912...
   const variants = [
@@ -212,12 +221,17 @@ export async function findUsersByPhone(
   }
 }
 
-export async function findUserByPhone(adminPb: PocketBase, normalizedPhone: string) {
+export async function findUserByPhone(
+  adminPb: PocketBase,
+  normalizedPhone: string,
+) {
   const users = await findUsersByPhone(adminPb, normalizedPhone, 1);
   return users[0] || null;
 }
 
-export function isUserAdminRecord(record: Record<string, unknown> | null | undefined): boolean {
+export function isUserAdminRecord(
+  record: Record<string, unknown> | null | undefined,
+): boolean {
   if (!record) return false;
   const role = String(record.role || "").toLowerCase();
   return Boolean(
@@ -225,6 +239,6 @@ export function isUserAdminRecord(record: Record<string, unknown> | null | undef
       record.isAdmin === true ||
       role === "admin" ||
       role === "superadmin" ||
-      role === "administrator"
+      role === "administrator",
   );
 }

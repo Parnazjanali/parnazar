@@ -1,16 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import PocketBase from "pocketbase";
 
 const pocketBaseUrl =
   process.env.NEXT_PUBLIC_POCKETBASE_URL || "http://127.0.0.1:8090";
 
 type LogCategory =
-  | "price"
-  | "order"
-  | "stock"
-  | "auth"
-  | "settings"
-  | "invoice";
+  "price" | "order" | "stock" | "auth" | "settings" | "invoice";
 
 type LogLevel = "info" | "warning" | "error";
 
@@ -58,9 +53,7 @@ async function authenticateAdmin(request: NextRequest) {
   userPb.authStore.save(token, null);
 
   try {
-    const authResult = await userPb
-      .collection("users")
-      .authRefresh();
+    const authResult = await userPb.collection("users").authRefresh();
 
     const user = authResult.record;
 
@@ -100,15 +93,9 @@ async function getSuperuserPb() {
   try {
     await adminPb
       .collection("_superusers")
-      .authWithPassword(
-        superadminEmail,
-        superadminPassword,
-      );
+      .authWithPassword(superadminEmail, superadminPassword);
   } catch {
-    await adminPb.admins.authWithPassword(
-      superadminEmail,
-      superadminPassword,
-    );
+    await adminPb.admins.authWithPassword(superadminEmail, superadminPassword);
   }
 
   return adminPb;
@@ -127,16 +114,10 @@ export async function GET(request: NextRequest) {
 
     const searchParams = request.nextUrl.searchParams;
 
-    const page = Math.max(
-      Number(searchParams.get("page") || "1"),
-      1,
-    );
+    const page = Math.max(Number(searchParams.get("page") || "1"), 1);
 
     const perPage = Math.min(
-      Math.max(
-        Number(searchParams.get("perPage") || "50"),
-        1,
-      ),
+      Math.max(Number(searchParams.get("perPage") || "50"), 1),
       100,
     );
 
@@ -150,9 +131,7 @@ export async function GET(request: NextRequest) {
     }
 
     if (search.trim()) {
-      const safeSearch = search
-        .replace(/\\/g, "\\\\")
-        .replace(/"/g, '\\"');
+      const safeSearch = search.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 
       filters.push(
         `(title ~ "${safeSearch}" || description ~ "${safeSearch}" || operator ~ "${safeSearch}" || logCode ~ "${safeSearch}")`,
@@ -163,10 +142,7 @@ export async function GET(request: NextRequest) {
       .collection("audit_logs")
       .getList(page, perPage, {
         sort: "-created",
-        filter:
-          filters.length > 0
-            ? filters.join(" && ")
-            : undefined,
+        filter: filters.length > 0 ? filters.join(" && ") : undefined,
       });
 
     return NextResponse.json({
@@ -180,10 +156,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("GET admin logs error:", error);
 
-    if (
-      error instanceof Error &&
-      error.message === "AUTH_REQUIRED"
-    ) {
+    if (error instanceof Error && error.message === "AUTH_REQUIRED") {
       return NextResponse.json(
         {
           success: false,
@@ -193,10 +166,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    if (
-      error instanceof Error &&
-      error.message === "AUTH_INVALID"
-    ) {
+    if (error instanceof Error && error.message === "AUTH_INVALID") {
       return NextResponse.json(
         {
           success: false,
@@ -206,10 +176,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    if (
-      error instanceof Error &&
-      error.message === "ADMIN_REQUIRED"
-    ) {
+    if (error instanceof Error && error.message === "ADMIN_REQUIRED") {
       return NextResponse.json(
         {
           success: false,
@@ -284,11 +251,7 @@ export async function POST(request: NextRequest) {
       "invoice",
     ];
 
-    const validLevels: LogLevel[] = [
-      "info",
-      "warning",
-      "error",
-    ];
+    const validLevels: LogLevel[] = ["info", "warning", "error"];
 
     if (!validCategories.includes(body.category)) {
       return NextResponse.json(
@@ -324,18 +287,14 @@ export async function POST(request: NextRequest) {
 
     const adminPb = await getSuperuserPb();
 
-    const lastLog = await adminPb
-      .collection("audit_logs")
-      .getList(1, 1, {
-        sort: "-created",
-      });
+    const lastLog = await adminPb.collection("audit_logs").getList(1, 1, {
+      sort: "-created",
+    });
 
     let nextNumber = 1;
 
     if (lastLog.items.length > 0) {
-      const lastCode = String(
-        lastLog.items[0].logCode || "",
-      );
+      const lastCode = String(lastLog.items[0].logCode || "");
 
       const match = lastCode.match(/LOG-(\d+)/);
 
@@ -348,27 +307,20 @@ export async function POST(request: NextRequest) {
 
     const ipAddress = getClientIp(request);
 
-    const record = await adminPb
-      .collection("audit_logs")
-      .create({
-        logCode,
-        category: body.category,
-        title: body.title.trim(),
-        description:
-          typeof body.description === "string"
-            ? body.description.trim()
-            : "",
-        operator:
-          currentUser.name?.trim() ||
-          currentUser.email ||
-          "ادمین",
-        operatorId: currentUser.id,
-        ipAddress,
-        level,
-        targetId: body.targetId || "",
-        targetType: body.targetType || "",
-        metadata: body.metadata || {},
-      });
+    const record = await adminPb.collection("audit_logs").create({
+      logCode,
+      category: body.category,
+      title: body.title.trim(),
+      description:
+        typeof body.description === "string" ? body.description.trim() : "",
+      operator: currentUser.name?.trim() || currentUser.email || "ادمین",
+      operatorId: currentUser.id,
+      ipAddress,
+      level,
+      targetId: body.targetId || "",
+      targetType: body.targetType || "",
+      metadata: body.metadata || {},
+    });
 
     return NextResponse.json(
       {
@@ -381,10 +333,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("POST admin logs error:", error);
 
-    if (
-      error instanceof Error &&
-      error.message === "AUTH_REQUIRED"
-    ) {
+    if (error instanceof Error && error.message === "AUTH_REQUIRED") {
       return NextResponse.json(
         {
           success: false,
@@ -394,10 +343,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (
-      error instanceof Error &&
-      error.message === "AUTH_INVALID"
-    ) {
+    if (error instanceof Error && error.message === "AUTH_INVALID") {
       return NextResponse.json(
         {
           success: false,
@@ -407,10 +353,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (
-      error instanceof Error &&
-      error.message === "ADMIN_REQUIRED"
-    ) {
+    if (error instanceof Error && error.message === "ADMIN_REQUIRED") {
       return NextResponse.json(
         {
           success: false,

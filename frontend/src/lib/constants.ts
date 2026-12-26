@@ -33,5 +33,9 @@ export const COLOR_OPTIONS: {
   { key: "yellow", label: "طلای زرد", hex: "#EAB308" },
   { key: "white", label: "طلای سفید", hex: "#E2E8F0" },
   { key: "rose", label: "رزگلد", hex: "#FB7185" },
-  { key: "mixed", label: "دو رنگ / ترکیبی", hex: "linear-gradient(45deg, #EAB308, #E2E8F0)" },
+  {
+    key: "mixed",
+    label: "دو رنگ / ترکیبی",
+    hex: "linear-gradient(45deg, #EAB308, #E2E8F0)",
+  },
 ];

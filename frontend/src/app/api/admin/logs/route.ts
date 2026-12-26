@@ -1,11 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import { getAdminPb } from "@/lib/pocketbase";
 import { verifyRequestAuth } from "@/lib/server-auth";
 
-const jsonResponse = (
-  data: unknown,
-  status = 200,
-) => {
+const jsonResponse = (data: unknown, status = 200) => {
   return NextResponse.json(data, {
     status,
     headers: {
@@ -22,8 +19,7 @@ export async function GET(request: NextRequest) {
       return jsonResponse(
         {
           success: false,
-          message:
-            "نشست کاربری معتبر نیست. لطفاً دوباره وارد شوید.",
+          message: "نشست کاربری معتبر نیست. لطفاً دوباره وارد شوید.",
         },
         401,
       );
@@ -33,8 +29,7 @@ export async function GET(request: NextRequest) {
       return jsonResponse(
         {
           success: false,
-          message:
-            "شما دسترسی مشاهده لاگ‌های سیستم را ندارید.",
+          message: "شما دسترسی مشاهده لاگ‌های سیستم را ندارید.",
         },
         403,
       );
@@ -48,25 +43,15 @@ export async function GET(request: NextRequest) {
      * -----------------------------------------
      */
 
-    const { searchParams } =
-      new URL(request.url);
+    const { searchParams } = new URL(request.url);
 
-    const pageParam = Number(
-      searchParams.get("page") || "1",
-    );
+    const pageParam = Number(searchParams.get("page") || "1");
 
-    const perPageParam = Number(
-      searchParams.get("perPage") || "100",
-    );
+    const perPageParam = Number(searchParams.get("perPage") || "100");
 
-    const category = (
-      searchParams.get("category") ||
-      "all"
-    ).trim();
+    const category = (searchParams.get("category") || "all").trim();
 
-    const search = (
-      searchParams.get("search") || ""
-    ).trim();
+    const search = (searchParams.get("search") || "").trim();
 
     /*
      * -----------------------------------------
@@ -75,18 +60,11 @@ export async function GET(request: NextRequest) {
      */
 
     const page =
-      Number.isFinite(pageParam) &&
-      pageParam > 0
-        ? Math.floor(pageParam)
-        : 1;
+      Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam) : 1;
 
     const perPage =
-      Number.isFinite(perPageParam) &&
-      perPageParam > 0
-        ? Math.min(
-            Math.floor(perPageParam),
-            200,
-          )
+      Number.isFinite(perPageParam) && perPageParam > 0
+        ? Math.min(Math.floor(perPageParam), 200)
         : 100;
 
     /*
@@ -110,13 +88,8 @@ export async function GET(request: NextRequest) {
      * Category filter
      */
 
-    if (
-      category !== "all" &&
-      validCategories.includes(category)
-    ) {
-      filters.push(
-        `category = "${category}"`,
-      );
+    if (category !== "all" && validCategories.includes(category)) {
+      filters.push(`category = "${category}"`);
     }
 
     /*
@@ -124,10 +97,7 @@ export async function GET(request: NextRequest) {
      */
 
     if (search) {
-      const escapedSearch =
-        search
-          .replace(/\\/g, "\\\\")
-          .replace(/"/g, '\\"');
+      const escapedSearch = search.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 
       filters.push(
         `(${[
@@ -140,10 +110,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const filter =
-      filters.length > 0
-        ? filters.join(" && ")
-        : "";
+    const filter = filters.length > 0 ? filters.join(" && ") : "";
 
     /*
      * -----------------------------------------
@@ -151,17 +118,10 @@ export async function GET(request: NextRequest) {
      * -----------------------------------------
      */
 
-    const result =
-      await pb
-        .collection("audit_logs")
-        .getList(
-          page,
-          perPage,
-          {
-            filter,
-            sort: "-created",
-          },
-        );
+    const result = await pb.collection("audit_logs").getList(page, perPage, {
+      filter,
+      sort: "-created",
+    });
 
     /*
      * -----------------------------------------
@@ -169,78 +129,46 @@ export async function GET(request: NextRequest) {
      * -----------------------------------------
      */
 
-    const items =
-      result.items.map((record) => {
-        return {
-          id: record.id,
+    const items = result.items.map((record) => {
+      return {
+        id: record.id,
 
-          collectionId:
-            record.collectionId,
+        collectionId: record.collectionId,
 
-          collectionName:
-            record.collectionName,
+        collectionName: record.collectionName,
 
-          created:
-            record.created,
+        created: record.created,
 
-          updated:
-            record.updated,
+        updated: record.updated,
 
-          logCode: String(
-            record.logCode ?? "",
-          ),
+        logCode: String(record.logCode ?? ""),
 
-          category: String(
-            record.category ??
-              "settings",
-          ),
+        category: String(record.category ?? "settings"),
 
-          title: String(
-            record.title ?? "",
-          ),
+        title: String(record.title ?? ""),
 
-          description: String(
-            record.description ?? "",
-          ),
+        description: String(record.description ?? ""),
 
-          operator: String(
-            record.operator ?? "",
-          ),
+        operator: String(record.operator ?? ""),
 
-          operatorId: String(
-            record.operatorId ?? "",
-          ),
+        operatorId: String(record.operatorId ?? ""),
 
-          ipAddress: String(
-            record.ipAddress ?? "",
-          ),
+        ipAddress: String(record.ipAddress ?? ""),
 
-          timestamp: String(
-            record.timestamp ??
-              record.created ??
-              "",
-          ),
+        timestamp: String(record.timestamp ?? record.created ?? ""),
 
-          level: String(
-            record.level ?? "info",
-          ),
+        level: String(record.level ?? "info"),
 
-          targetId: String(
-            record.targetId ?? "",
-          ),
+        targetId: String(record.targetId ?? ""),
 
-          targetType: String(
-            record.targetType ?? "",
-          ),
+        targetType: String(record.targetType ?? ""),
 
-          metadata:
-            record.metadata &&
-            typeof record.metadata ===
-              "object"
-              ? record.metadata
-              : {},
-        };
-      });
+        metadata:
+          record.metadata && typeof record.metadata === "object"
+            ? record.metadata
+            : {},
+      };
+    });
 
     /*
      * -----------------------------------------
@@ -255,28 +183,19 @@ export async function GET(request: NextRequest) {
 
       page: result.page,
 
-      perPage:
-        result.perPage,
+      perPage: result.perPage,
 
-      totalItems:
-        result.totalItems,
+      totalItems: result.totalItems,
 
-      totalPages:
-        result.totalPages,
+      totalPages: result.totalPages,
     });
   } catch (error) {
-    console.error(
-      "GET /api/admin/logs error:",
-      error,
-    );
+    console.error("GET /api/admin/logs error:", error);
 
-    let message =
-      "خطا در دریافت لاگ‌های سیستم.";
+    let message = "خطا در دریافت لاگ‌های سیستم.";
 
     if (error instanceof Error) {
-      message =
-        error.message ||
-        message;
+      message = error.message || message;
     }
 
     return jsonResponse(

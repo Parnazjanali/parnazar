@@ -1,19 +1,18 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
-import Link from "next/link";
 import {
-  Search,
-  Clock,
-  Calendar,
-  User,
   ArrowLeft,
-  Sparkles,
   BookOpen,
-  Eye,
-  Tag,
+  Calendar,
   ChevronLeft,
+  Clock,
+  Eye,
+  Search,
+  Sparkles,
+  User,
 } from "lucide-react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
 
 export interface BlogPost {
   id: string;
@@ -58,7 +57,7 @@ export default function BlogList({ posts }: BlogListProps) {
         !q ||
         post.title.toLowerCase().includes(q) ||
         post.excerpt.toLowerCase().includes(q) ||
-        (post.tags && post.tags.toLowerCase().includes(q));
+        post.tags?.toLowerCase().includes(q);
 
       return matchCat && matchSearch;
     });
@@ -71,7 +70,11 @@ export default function BlogList({ posts }: BlogListProps) {
 
   // مقالات معمولی (بدون تکرار مقاله ویژه اگر در فیلتر "همه" باشد و جستجو خالی باشد)
   const regularPosts = useMemo(() => {
-    if (activeCategory === "همه مقالات" && !searchQuery.trim() && featuredPost) {
+    if (
+      activeCategory === "همه مقالات" &&
+      !searchQuery.trim() &&
+      featuredPost
+    ) {
       return filteredPosts.filter((p) => p.id !== featuredPost.id);
     }
     return filteredPosts;
@@ -79,10 +82,8 @@ export default function BlogList({ posts }: BlogListProps) {
 
   return (
     <div className="space-y-10">
-      
       {/* نوار جستجو و فیلتر دسته‌بندی‌ها */}
       <div className="flex flex-col md:flex-row gap-4 items-center justify-between pb-2 border-b border-[#DFB76C]/20">
-        
         {/* دکمه‌های فیلتر دسته‌بندی */}
         <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 scrollbar-none">
           {categories.map((cat) => {
@@ -139,102 +140,111 @@ export default function BlogList({ posts }: BlogListProps) {
             </button>
           )}
         </div>
-
       </div>
 
       {/* مقاله ویژه (Featured Post Spotlight) */}
-      {featuredPost && activeCategory === "همه مقالات" && !searchQuery.trim() && (
-        <section className="relative">
-          <div className="group relative overflow-hidden rounded-[2.2rem] bg-gradient-to-br from-[#2E050D] via-[#200409] to-[#140206] text-white border border-[#DFB76C]/40 shadow-[0_20px_50px_rgba(59,11,20,0.18)] hover:border-[#DFB76C]/70 transition-all duration-500 grid md:grid-cols-12">
-            
-            {/* تصویر کاور مقاله ویژه */}
-            <div className="md:col-span-6 relative h-64 md:h-auto overflow-hidden">
-              <img
-                src={featuredPost.imageUrl}
-                alt={`مقاله تخصصی: ${featuredPost.title} - گالری پرنا زر`}
-                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-106"
-                loading="eager"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-l from-[#200409] via-transparent to-transparent opacity-80" />
-              
-              {/* نشان ویژه */}
-              <div className="absolute top-4 right-4 flex items-center gap-2">
-                <span className="flex items-center gap-1.5 rounded-full bg-[#DFB76C] text-[#140508] text-[11px] font-black px-3 py-1 shadow-md">
-                  <Sparkles size={13} />
-                  <span>برگزیده تحریریه</span>
-                </span>
-                <span className="rounded-full bg-[#3B0B14]/90 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 border border-white/10">
-                  {featuredPost.category}
-                </span>
-              </div>
-            </div>
+      {featuredPost &&
+        activeCategory === "همه مقالات" &&
+        !searchQuery.trim() && (
+          <section className="relative">
+            <div className="group relative overflow-hidden rounded-[2.2rem] bg-gradient-to-br from-[#2E050D] via-[#200409] to-[#140206] text-white border border-[#DFB76C]/40 shadow-[0_20px_50px_rgba(59,11,20,0.18)] hover:border-[#DFB76C]/70 transition-all duration-500 grid md:grid-cols-12">
+              {/* تصویر کاور مقاله ویژه */}
+              <div className="md:col-span-6 relative h-64 md:h-auto overflow-hidden">
+                <img
+                  src={featuredPost.imageUrl}
+                  alt={`مقاله تخصصی: ${featuredPost.title} - گالری پرنا زر`}
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-106"
+                  loading="eager"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-l from-[#200409] via-transparent to-transparent opacity-80" />
 
-            {/* محتوا و مشخصات مقاله ویژه */}
-            <div className="md:col-span-6 p-6 sm:p-10 flex flex-col justify-between text-right">
-              <div>
-                <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-300 mb-4 pb-3 border-b border-white/10">
-                  {featuredPost.author && (
-                    <span className="flex items-center gap-1.5 text-[#DFB76C] font-bold">
-                      <User size={14} />
-                      <span>{featuredPost.author}</span>
-                    </span>
-                  )}
-                  <span className="opacity-40">•</span>
-                  <span className="flex items-center gap-1.5">
-                    <Calendar size={13} className="text-[#DFB76C]" />
-                    <span>{featuredPost.date}</span>
+                {/* نشان ویژه */}
+                <div className="absolute top-4 right-4 flex items-center gap-2">
+                  <span className="flex items-center gap-1.5 rounded-full bg-[#DFB76C] text-[#140508] text-[11px] font-black px-3 py-1 shadow-md">
+                    <Sparkles size={13} />
+                    <span>برگزیده تحریریه</span>
                   </span>
-                  <span className="opacity-40">•</span>
-                  <span className="flex items-center gap-1.5">
-                    <Clock size={13} className="text-[#DFB76C]" />
-                    <span>مطالعه در {featuredPost.readTime}</span>
+                  <span className="rounded-full bg-[#3B0B14]/90 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 border border-white/10">
+                    {featuredPost.category}
                   </span>
                 </div>
+              </div>
 
-                <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white group-hover:text-[#DFB76C] transition-colors font-heading leading-tight mb-4">
-                  <Link href={`/blog/${featuredPost.slug || featuredPost.id}`}>
-                    {featuredPost.title}
+              {/* محتوا و مشخصات مقاله ویژه */}
+              <div className="md:col-span-6 p-6 sm:p-10 flex flex-col justify-between text-right">
+                <div>
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-300 mb-4 pb-3 border-b border-white/10">
+                    {featuredPost.author && (
+                      <span className="flex items-center gap-1.5 text-[#DFB76C] font-bold">
+                        <User size={14} />
+                        <span>{featuredPost.author}</span>
+                      </span>
+                    )}
+                    <span className="opacity-40">•</span>
+                    <span className="flex items-center gap-1.5">
+                      <Calendar size={13} className="text-[#DFB76C]" />
+                      <span>{featuredPost.date}</span>
+                    </span>
+                    <span className="opacity-40">•</span>
+                    <span className="flex items-center gap-1.5">
+                      <Clock size={13} className="text-[#DFB76C]" />
+                      <span>مطالعه در {featuredPost.readTime}</span>
+                    </span>
+                  </div>
+
+                  <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white group-hover:text-[#DFB76C] transition-colors font-heading leading-tight mb-4">
+                    <Link
+                      href={`/blog/${featuredPost.slug || featuredPost.id}`}
+                    >
+                      {featuredPost.title}
+                    </Link>
+                  </h2>
+
+                  <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed line-clamp-3 mb-6">
+                    {featuredPost.excerpt}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between pt-4 border-t border-white/10">
+                  {featuredPost.views !== undefined && (
+                    <span className="flex items-center gap-1.5 text-xs text-zinc-400 font-mono">
+                      <Eye size={14} className="text-[#DFB76C]" />
+                      <span>
+                        {featuredPost.views.toLocaleString("fa-IR")} بازدید
+                      </span>
+                    </span>
+                  )}
+
+                  <Link
+                    href={`/blog/${featuredPost.slug || featuredPost.id}`}
+                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#DFB76C] hover:bg-white text-[#140508] text-xs font-black transition-all shadow-md group/btn"
+                  >
+                    <span>ادامه مطالعه مقاله</span>
+                    <ArrowLeft
+                      size={14}
+                      className="group-hover/btn:-translate-x-1 transition-transform"
+                    />
                   </Link>
-                </h2>
-
-                <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed line-clamp-3 mb-6">
-                  {featuredPost.excerpt}
-                </p>
+                </div>
               </div>
-
-              <div className="flex items-center justify-between pt-4 border-t border-white/10">
-                {featuredPost.views !== undefined && (
-                  <span className="flex items-center gap-1.5 text-xs text-zinc-400 font-mono">
-                    <Eye size={14} className="text-[#DFB76C]" />
-                    <span>{featuredPost.views.toLocaleString("fa-IR")} بازدید</span>
-                  </span>
-                )}
-
-                <Link
-                  href={`/blog/${featuredPost.slug || featuredPost.id}`}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#DFB76C] hover:bg-white text-[#140508] text-xs font-black transition-all shadow-md group/btn"
-                >
-                  <span>ادامه مطالعه مقاله</span>
-                  <ArrowLeft size={14} className="group-hover/btn:-translate-x-1 transition-transform" />
-                </Link>
-              </div>
-
             </div>
-
-          </div>
-        </section>
-      )}
+          </section>
+        )}
 
       {/* گرید مقالات */}
       <section>
         {filteredPosts.length === 0 ? (
           <div className="py-20 text-center rounded-3xl border border-dashed border-[#DFB76C]/30 bg-white/50 dark:bg-[#1C080E]/50 p-8 space-y-3">
-            <BookOpen size={40} className="mx-auto text-[#6E1226] dark:text-[#DFB76C] opacity-40" />
+            <BookOpen
+              size={40}
+              className="mx-auto text-[#6E1226] dark:text-[#DFB76C] opacity-40"
+            />
             <h3 className="text-base font-bold text-[#3B0B14] dark:text-white">
               مقاله‌ای یافت نشد
             </h3>
             <p className="text-xs text-[#6E3A44] dark:text-zinc-400">
-              هیچ مطلبی مطابق با عبارت «{searchQuery}» در دسته‌بندی «{activeCategory}» پیدا نشد.
+              هیچ مطلبی مطابق با عبارت «{searchQuery}» در دسته‌بندی «
+              {activeCategory}» پیدا نشد.
             </p>
             <button
               onClick={() => {
@@ -284,7 +294,9 @@ export default function BlogList({ posts }: BlogListProps) {
                   <div>
                     <div className="flex items-center justify-between text-[11px] text-[#6E3A44] dark:text-zinc-400 mb-2 font-medium">
                       <span>{post.date}</span>
-                      {post.author && <span className="line-clamp-1">{post.author}</span>}
+                      {post.author && (
+                        <span className="line-clamp-1">{post.author}</span>
+                      )}
                     </div>
 
                     <h3 className="text-sm sm:text-base font-extrabold text-[#3B0B14] dark:text-zinc-100 group-hover:text-[#6E1226] dark:group-hover:text-[#DFB76C] transition-colors line-clamp-2 leading-snug font-heading mb-2.5">
@@ -315,7 +327,10 @@ export default function BlogList({ posts }: BlogListProps) {
                     className="inline-flex items-center gap-1 text-xs font-bold text-[#6E1226] dark:text-[#DFB76C] group-hover:underline"
                   >
                     <span>مطالعه مقاله</span>
-                    <ChevronLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
+                    <ChevronLeft
+                      size={14}
+                      className="group-hover:-translate-x-1 transition-transform"
+                    />
                   </Link>
                 </div>
               </article>
@@ -323,7 +338,6 @@ export default function BlogList({ posts }: BlogListProps) {
           </div>
         )}
       </section>
-
     </div>
   );
 }

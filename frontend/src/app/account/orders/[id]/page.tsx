@@ -1,19 +1,18 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
-import { useRouter } from "next/navigation";
 import {
   ArrowRight,
-  Package,
-  MapPin,
-  FileText,
   CheckCircle2,
   Clock,
-  CreditCard,
+  FileText,
+  MapPin,
+  Package,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { use, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { pb } from "@/lib/pocketbase";
 import { resolveOrderInstallmentWeights } from "@/lib/installment-utils";
+import { pb } from "@/lib/pocketbase";
 
 type OrderItem = {
   id?: string;
@@ -92,7 +91,11 @@ function normalizeOrderItems(rawItems: any): OrderItem[] {
 /**
  * استخراج دقیق مبلغ پرداختی هر قلم جهت جلوگیری از مغایرت قیمت خام با کل فاکتور
  */
-function getItemPaidAmount(item: OrderItem, order: Order, itemsList: OrderItem[]): number {
+function getItemPaidAmount(
+  item: OrderItem,
+  order: Order,
+  itemsList: OrderItem[],
+): number {
   const orderTotal = Number(order.totalAmount) || 0;
 
   if (itemsList.length <= 1 && orderTotal > 0) {
@@ -103,7 +106,10 @@ function getItemPaidAmount(item: OrderItem, order: Order, itemsList: OrderItem[]
     return item.finalPrice * (Number(item.quantity) || 1);
   }
 
-  const rawSum = itemsList.reduce((sum, it) => sum + (Number(it.totalPrice ?? it.price) || 0), 0);
+  const rawSum = itemsList.reduce(
+    (sum, it) => sum + (Number(it.totalPrice ?? it.price) || 0),
+    0,
+  );
   const currentItemPrice = Number(item.totalPrice ?? item.price) || 0;
 
   if (rawSum > 0 && orderTotal > 0 && Math.abs(rawSum - orderTotal) > 1000) {
@@ -169,10 +175,15 @@ export default function OrderDetailPage({
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FAF5EE]" dir="rtl">
+      <div
+        className="min-h-screen flex items-center justify-center bg-[#FAF5EE]"
+        dir="rtl"
+      >
         <div className="flex flex-col items-center gap-3">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#3B0B14]/20 border-t-[#3B0B14]" />
-          <p className="text-sm font-bold text-[#3B0B14]">در حال بارگذاری جزئیات سفارش...</p>
+          <p className="text-sm font-bold text-[#3B0B14]">
+            در حال بارگذاری جزئیات سفارش...
+          </p>
         </div>
       </div>
     );
@@ -180,8 +191,13 @@ export default function OrderDetailPage({
 
   if (!order) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF5EE] p-4" dir="rtl">
-        <h2 className="text-lg font-bold text-[#3B0B14] mb-2">سفارش مورد نظر یافت نشد</h2>
+      <div
+        className="min-h-screen flex flex-col items-center justify-center bg-[#FAF5EE] p-4"
+        dir="rtl"
+      >
+        <h2 className="text-lg font-bold text-[#3B0B14] mb-2">
+          سفارش مورد نظر یافت نشد
+        </h2>
         <button
           onClick={() => router.push("/account/orders")}
           className="px-5 py-2.5 rounded-xl bg-[#3B0B14] text-white text-xs font-bold cursor-pointer"
@@ -200,7 +216,6 @@ export default function OrderDetailPage({
       className="min-h-screen pb-24 pt-36 lg:pt-42 px-4 sm:px-6 lg:px-8 font-sans bg-[#FAF5EE] text-[#3B0B14]"
     >
       <div className="w-full max-w-4xl mx-auto space-y-6">
-        
         {/* هدر و دکمه بازگشت */}
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
@@ -232,37 +247,48 @@ export default function OrderDetailPage({
         {/* کارت‌های خلاصه وضعیت */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="p-4 rounded-2xl bg-white border border-[#3B0B14]/15 shadow-xs">
-            <span className="text-xs text-[#6E3A44] block mb-1">تاریخ ثبت سفارش:</span>
-            <strong className="text-xs sm:text-sm text-[#3B0B14] font-bold">{formatDate(order.created)}</strong>
+            <span className="text-xs text-[#6E3A44] block mb-1">
+              تاریخ ثبت سفارش:
+            </span>
+            <strong className="text-xs sm:text-sm text-[#3B0B14] font-bold">
+              {formatDate(order.created)}
+            </strong>
           </div>
           <div className="p-4 rounded-2xl bg-white border border-[#3B0B14]/15 shadow-xs">
-            <span className="text-xs text-[#6E3A44] block mb-1">مبلغ کل پرداخت‌شده:</span>
-            <strong className="text-xs sm:text-sm text-[#6E1226] font-black">{formatPrice(order.totalAmount)}</strong>
+            <span className="text-xs text-[#6E3A44] block mb-1">
+              مبلغ کل پرداخت‌شده:
+            </span>
+            <strong className="text-xs sm:text-sm text-[#6E1226] font-black">
+              {formatPrice(order.totalAmount)}
+            </strong>
           </div>
           <div className="p-4 rounded-2xl bg-white border border-[#3B0B14]/15 shadow-xs">
-            <span className="text-xs text-[#6E3A44] block mb-1">وضعیت پرداخت:</span>
+            <span className="text-xs text-[#6E3A44] block mb-1">
+              وضعیت پرداخت:
+            </span>
             <strong
               className={`text-xs sm:text-sm font-bold ${
                 order.paymentStatus === "paid"
                   ? "text-emerald-700"
                   : order.paymentStatus === "partial"
-                  ? "text-amber-700"
-                  : order.paymentStatus === "cancelled"
-                  ? "text-rose-700"
-                  : "text-zinc-600"
+                    ? "text-amber-700"
+                    : order.paymentStatus === "cancelled"
+                      ? "text-rose-700"
+                      : "text-zinc-600"
               }`}
             >
               {order.paymentStatus === "paid"
                 ? "پرداخت شده موفق"
                 : order.paymentStatus === "partial"
-                ? "پرداخت اقساطی"
-                : order.paymentStatus === "cancelled" ||
-                  (order.paymentStatus === "unpaid" &&
-                    Date.now() - new Date(order.created).getTime() > 15 * 60 * 1000)
-                ? "لغو شده"
-                : order.paymentStatus === "unpaid"
-                ? "در انتظار پرداخت"
-                : "در حال بررسی"}
+                  ? "پرداخت اقساطی"
+                  : order.paymentStatus === "cancelled" ||
+                      (order.paymentStatus === "unpaid" &&
+                        Date.now() - new Date(order.created).getTime() >
+                          15 * 60 * 1000)
+                    ? "لغو شده"
+                    : order.paymentStatus === "unpaid"
+                      ? "در انتظار پرداخت"
+                      : "در حال بررسی"}
             </strong>
           </div>
         </div>
@@ -288,11 +314,19 @@ export default function OrderDetailPage({
                 <tbody className="divide-y divide-[#3B0B14]/10 text-[#6E3A44]">
                   {itemsList.map((item, idx) => {
                     const isInstallment = item.isInstallment === true;
-                    const itemAmount = getItemPaidAmount(item, order, itemsList);
-                    const { totalWeight, shareWeight } = resolveOrderInstallmentWeights(item);
+                    const itemAmount = getItemPaidAmount(
+                      item,
+                      order,
+                      itemsList,
+                    );
+                    const { totalWeight, shareWeight } =
+                      resolveOrderInstallmentWeights(item);
 
                     return (
-                      <tr key={idx} className="hover:bg-[#FAF5EE]/50 transition">
+                      <tr
+                        key={idx}
+                        className="hover:bg-[#FAF5EE]/50 transition"
+                      >
                         <td className="p-3.5 font-bold text-[#3B0B14]">
                           <div>{item.productTitle || "گالری طلا پرنا زر"}</div>
                           {totalWeight > 0 ? (
@@ -309,11 +343,18 @@ export default function OrderDetailPage({
                             <div className="flex flex-col gap-1 items-start">
                               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200/60 font-bold text-[11px]">
                                 <Clock size={13} />
-                                قسطی {item.installmentNumber ? `(قسط ${item.installmentNumber} از ${item.installmentTotalCount || '۳'})` : ""}
+                                قسطی{" "}
+                                {item.installmentNumber
+                                  ? `(قسط ${item.installmentNumber} از ${item.installmentTotalCount || "۳"})`
+                                  : ""}
                               </span>
                               <button
                                 type="button"
-                                onClick={() => router.push(`/account/orders/${order.id}/installments`)}
+                                onClick={() =>
+                                  router.push(
+                                    `/account/orders/${order.id}/installments`,
+                                  )
+                                }
                                 className="text-[10px] text-[#6E1226] font-bold hover:underline cursor-pointer"
                               >
                                 مشاهده جدول و پرداخت اقساط ←
@@ -321,7 +362,8 @@ export default function OrderDetailPage({
                             </div>
                           ) : order.paymentStatus === "cancelled" ||
                             (order.paymentStatus === "unpaid" &&
-                              Date.now() - new Date(order.created).getTime() > 15 * 60 * 1000) ? (
+                              Date.now() - new Date(order.created).getTime() >
+                                15 * 60 * 1000) ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200/80 font-bold text-[11px]">
                               لغو شده
                             </span>
@@ -338,7 +380,9 @@ export default function OrderDetailPage({
                         </td>
 
                         <td className="p-3.5 font-mono font-medium">
-                          {item.goldPricePerGram ? formatPrice(item.goldPricePerGram) : "ثبت سیستمی"}
+                          {item.goldPricePerGram
+                            ? formatPrice(item.goldPricePerGram)
+                            : "ثبت سیستمی"}
                         </td>
 
                         <td className="p-3.5 font-black text-[#6E1226] font-mono">
@@ -351,7 +395,9 @@ export default function OrderDetailPage({
               </table>
             </div>
           ) : (
-            <p className="text-xs text-[#6E3A44] italic py-4">هیچ اقلامی برای این سفارش ثبت نشده است.</p>
+            <p className="text-xs text-[#6E3A44] italic py-4">
+              هیچ اقلامی برای این سفارش ثبت نشده است.
+            </p>
           )}
         </div>
 
@@ -363,28 +409,60 @@ export default function OrderDetailPage({
           </h2>
 
           <div className="grid sm:grid-cols-2 gap-4 text-xs text-[#6E3A44]">
-            <div><strong className="text-[#3B0B14]">تحویل‌گیرنده:</strong> {order.shippingFullName || "—"}</div>
-            <div><strong className="text-[#3B0B14]">شماره تماس:</strong> <span dir="ltr">{order.shippingPhone || "—"}</span></div>
+            <div>
+              <strong className="text-[#3B0B14]">تحویل‌گیرنده:</strong>{" "}
+              {order.shippingFullName || "—"}
+            </div>
+            <div>
+              <strong className="text-[#3B0B14]">شماره تماس:</strong>{" "}
+              <span dir="ltr">{order.shippingPhone || "—"}</span>
+            </div>
             <div>
               <strong className="text-[#3B0B14]">استان و شهر:</strong>{" "}
               {[
                 order.shippingProvince,
-                (order as unknown as { expand?: { address?: { city?: string } } }).expand?.address?.city,
+                (
+                  order as unknown as {
+                    expand?: { address?: { city?: string } };
+                  }
+                ).expand?.address?.city,
               ]
                 .filter(Boolean)
                 .join(" - ") || "—"}
             </div>
-            <div><strong className="text-[#3B0B14]">کد پستی:</strong> <span dir="ltr">{order.shippingPostalCode || "—"}</span></div>
+            <div>
+              <strong className="text-[#3B0B14]">کد پستی:</strong>{" "}
+              <span dir="ltr">{order.shippingPostalCode || "—"}</span>
+            </div>
             <div className="sm:col-span-2">
               <strong className="text-[#3B0B14]">آدرس پستی کامل:</strong>{" "}
-              {(order as unknown as { expand?: { address?: { address?: string; fullAddress?: string; street?: string } } }).expand?.address?.address ||
-                (order as unknown as { expand?: { address?: { fullAddress?: string } } }).expand?.address?.fullAddress ||
-                (order as unknown as { expand?: { address?: { street?: string } } }).expand?.address?.street ||
-                (order.address && order.address.length > 15 ? order.address : "—")}
+              {(
+                order as unknown as {
+                  expand?: {
+                    address?: {
+                      address?: string;
+                      fullAddress?: string;
+                      street?: string;
+                    };
+                  };
+                }
+              ).expand?.address?.address ||
+                (
+                  order as unknown as {
+                    expand?: { address?: { fullAddress?: string } };
+                  }
+                ).expand?.address?.fullAddress ||
+                (
+                  order as unknown as {
+                    expand?: { address?: { street?: string } };
+                  }
+                ).expand?.address?.street ||
+                (order.address && order.address.length > 15
+                  ? order.address
+                  : "—")}
             </div>
           </div>
         </div>
-
       </div>
     </main>
   );

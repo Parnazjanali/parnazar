@@ -1,6 +1,5 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
 import {
   AlertCircle,
   Check,
@@ -13,19 +12,18 @@ import {
   Store,
   Type,
 } from "lucide-react";
+import type React from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { pb } from "@/lib/pocketbase";
+import {
+  applyTypography,
+  type CustomFont,
+} from "@/components/DynamicTypography";
 import DashboardStatCard from "@/components/dashboard/DashboardStatCard";
 import TypographySettingsTab from "@/components/dashboard/TypographySettingsTab";
-import { CustomFont, applyTypography } from "@/components/DynamicTypography";
+import { pb } from "@/lib/pocketbase";
 
-type Tab =
-  | "pricing"
-  | "store"
-  | "invoice"
-  | "orders"
-  | "system"
-  | "fonts";
+type Tab = "pricing" | "store" | "invoice" | "orders" | "system" | "fonts";
 
 type Settings = {
   id: string;
@@ -262,7 +260,9 @@ function Toggle({
         aria-label={label}
         onClick={() => onChange(!checked)}
         className={`relative h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer ${
-          checked ? "bg-[#3B0B14] dark:bg-[#DFB76C]" : "bg-neutral-300 dark:bg-zinc-700"
+          checked
+            ? "bg-[#3B0B14] dark:bg-[#DFB76C]"
+            : "bg-neutral-300 dark:bg-zinc-700"
         }`}
       >
         <span
@@ -306,8 +306,7 @@ function Card({
 export default function DashboardSettingsPage() {
   const [activeTab, setActiveTab] = useState<Tab>("pricing");
 
-  const [settings, setSettings] =
-    useState<Settings>(defaultSettings);
+  const [settings, setSettings] = useState<Settings>(defaultSettings);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -315,12 +314,9 @@ export default function DashboardSettingsPage() {
 
   useEffect(() => {
     loadSettings();
-  }, []);
+  }, [loadSettings]);
 
-  function update<K extends keyof Settings>(
-    key: K,
-    value: Settings[K]
-  ) {
+  function update<K extends keyof Settings>(key: K, value: Settings[K]) {
     setSettings((prev) => ({
       ...prev,
       [key]: value,
@@ -347,9 +343,7 @@ export default function DashboardSettingsPage() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          result.error || "خطا در دریافت تنظیمات"
-        );
+        throw new Error(result.error || "خطا در دریافت تنظیمات");
       }
 
       let customFonts: CustomFont[] = [];
@@ -383,9 +377,7 @@ export default function DashboardSettingsPage() {
       console.error("Settings load error:", error);
 
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "خطا در دریافت تنظیمات"
+        error instanceof Error ? error.message : "خطا در دریافت تنظیمات",
       );
     } finally {
       setLoading(false);
@@ -411,18 +403,10 @@ export default function DashboardSettingsPage() {
         body: JSON.stringify({
           profitMargin: Number(settings.profitMargin),
           vatPercent: Number(settings.vatPercent),
-          defaultWagePercent: Number(
-            settings.defaultWagePercent
-          ),
-          defaultRawGoldFeePercent: Number(
-            settings.defaultRawGoldFeePercent
-          ),
-          defaultStoneFeePercent: Number(
-            settings.defaultStoneFeePercent
-          ),
-          installmentFeePercent: Number(
-            settings.installmentFeePercent
-          ),
+          defaultWagePercent: Number(settings.defaultWagePercent),
+          defaultRawGoldFeePercent: Number(settings.defaultRawGoldFeePercent),
+          defaultStoneFeePercent: Number(settings.defaultStoneFeePercent),
+          installmentFeePercent: Number(settings.installmentFeePercent),
           roundingUnit: Number(settings.roundingUnit),
 
           storeName: settings.storeName,
@@ -437,38 +421,22 @@ export default function DashboardSettingsPage() {
           invoicePrefix: settings.invoicePrefix,
           invoiceFooter: settings.invoiceFooter,
           invoiceTerms: settings.invoiceTerms,
-          invoiceWarrantyText:
-            settings.invoiceWarrantyText,
+          invoiceWarrantyText: settings.invoiceWarrantyText,
 
           allowInstallment: settings.allowInstallment,
-          installmentMonths: Number(
-            settings.installmentMonths
-          ),
-          minInstallmentAmount: Number(
-            settings.minInstallmentAmount
-          ),
-          stockReservationHours: Number(
-            settings.stockReservationHours
-          ),
-          allowOutOfStockOrder:
-            settings.allowOutOfStockOrder,
-          requireCustomerPhone:
-            settings.requireCustomerPhone,
-          requireCustomerAddress:
-            settings.requireCustomerAddress,
+          installmentMonths: Number(settings.installmentMonths),
+          minInstallmentAmount: Number(settings.minInstallmentAmount),
+          stockReservationHours: Number(settings.stockReservationHours),
+          allowOutOfStockOrder: settings.allowOutOfStockOrder,
+          requireCustomerPhone: settings.requireCustomerPhone,
+          requireCustomerAddress: settings.requireCustomerAddress,
 
           maintenanceMode: settings.maintenanceMode,
           allowNewOrders: settings.allowNewOrders,
-          allowUserRegistration:
-            settings.allowUserRegistration,
-          requireEmailVerification:
-            settings.requireEmailVerification,
-          sessionTimeout: Number(
-            settings.sessionTimeout
-          ),
-          defaultPageSize: Number(
-            settings.defaultPageSize
-          ),
+          allowUserRegistration: settings.allowUserRegistration,
+          requireEmailVerification: settings.requireEmailVerification,
+          sessionTimeout: Number(settings.sessionTimeout),
+          defaultPageSize: Number(settings.defaultPageSize),
 
           fontHeading: settings.fontHeading || "Doran",
           fontBody: settings.fontBody || "IRANSans",
@@ -483,9 +451,7 @@ export default function DashboardSettingsPage() {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          result.error || "خطا در ذخیره تنظیمات"
-        );
+        throw new Error(result.error || "خطا در ذخیره تنظیمات");
       }
 
       let savedCustomFonts: CustomFont[] = [];
@@ -539,7 +505,7 @@ export default function DashboardSettingsPage() {
               fontPrintSize: Number(settings.fontPrintSize || 11),
               customFonts: settings.customFonts || [],
             },
-          })
+          }),
         );
       }
 
@@ -548,9 +514,7 @@ export default function DashboardSettingsPage() {
       console.error("Settings save error:", error);
 
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "خطا در ذخیره تنظیمات"
+        error instanceof Error ? error.message : "خطا در ذخیره تنظیمات",
       );
     } finally {
       setSaving(false);
@@ -648,8 +612,8 @@ export default function DashboardSettingsPage() {
               settings.maintenanceMode
                 ? "حالت تعمیرات"
                 : settings.allowNewOrders
-                ? "پذیرش فعال"
-                : "توقف موقت"
+                  ? "پذیرش فعال"
+                  : "توقف موقت"
             }
             unit="سیستم"
             accent={settings.maintenanceMode ? "crimson" : "default"}
@@ -709,12 +673,7 @@ export default function DashboardSettingsPage() {
                     value={settings.profitMargin}
                     type="number"
                     suffix="%"
-                    onChange={(value) =>
-                      update(
-                        "profitMargin",
-                        Number(value)
-                      )
-                    }
+                    onChange={(value) => update("profitMargin", Number(value))}
                   />
 
                   <Input
@@ -722,12 +681,7 @@ export default function DashboardSettingsPage() {
                     value={settings.vatPercent}
                     type="number"
                     suffix="%"
-                    onChange={(value) =>
-                      update(
-                        "vatPercent",
-                        Number(value)
-                      )
-                    }
+                    onChange={(value) => update("vatPercent", Number(value))}
                   />
 
                   <Input
@@ -736,55 +690,37 @@ export default function DashboardSettingsPage() {
                     type="number"
                     suffix="%"
                     onChange={(value) =>
-                      update(
-                        "defaultWagePercent",
-                        Number(value)
-                      )
+                      update("defaultWagePercent", Number(value))
                     }
                   />
 
                   <Input
                     label="کارمزد طلای خام"
-                    value={
-                      settings.defaultRawGoldFeePercent
-                    }
+                    value={settings.defaultRawGoldFeePercent}
                     type="number"
                     suffix="%"
                     onChange={(value) =>
-                      update(
-                        "defaultRawGoldFeePercent",
-                        Number(value)
-                      )
+                      update("defaultRawGoldFeePercent", Number(value))
                     }
                   />
 
                   <Input
                     label="کارمزد سنگ"
-                    value={
-                      settings.defaultStoneFeePercent
-                    }
+                    value={settings.defaultStoneFeePercent}
                     type="number"
                     suffix="%"
                     onChange={(value) =>
-                      update(
-                        "defaultStoneFeePercent",
-                        Number(value)
-                      )
+                      update("defaultStoneFeePercent", Number(value))
                     }
                   />
 
                   <Input
                     label="کارمزد فروش اقساطی"
-                    value={
-                      settings.installmentFeePercent
-                    }
+                    value={settings.installmentFeePercent}
                     type="number"
                     suffix="%"
                     onChange={(value) =>
-                      update(
-                        "installmentFeePercent",
-                        Number(value)
-                      )
+                      update("installmentFeePercent", Number(value))
                     }
                   />
 
@@ -792,12 +728,7 @@ export default function DashboardSettingsPage() {
                     label="واحد گرد کردن قیمت"
                     value={settings.roundingUnit}
                     type="number"
-                    onChange={(value) =>
-                      update(
-                        "roundingUnit",
-                        Number(value)
-                      )
-                    }
+                    onChange={(value) => update("roundingUnit", Number(value))}
                   />
                 </div>
               </Card>
@@ -805,7 +736,8 @@ export default function DashboardSettingsPage() {
               <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs font-bold leading-6 text-amber-800 shadow-xs dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-200">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                 <span>
-                  نرخ لحظه‌ای طلا در بخش «نرخ طلا» مدیریت می‌شود و جزو تنظیمات فروشگاه نیست.
+                  نرخ لحظه‌ای طلا در بخش «نرخ طلا» مدیریت می‌شود و جزو تنظیمات
+                  فروشگاه نیست.
                 </span>
               </div>
             </div>
@@ -821,70 +753,47 @@ export default function DashboardSettingsPage() {
                 <Input
                   label="نام فروشگاه"
                   value={settings.storeName}
-                  onChange={(value) =>
-                    update("storeName", value)
-                  }
+                  onChange={(value) => update("storeName", value)}
                 />
 
                 <Input
                   label="شماره موبایل"
                   value={settings.storeMobile}
-                  onChange={(value) =>
-                    update("storeMobile", value)
-                  }
+                  onChange={(value) => update("storeMobile", value)}
                 />
 
                 <Input
                   label="تلفن ثابت"
                   value={settings.storePhone}
-                  onChange={(value) =>
-                    update("storePhone", value)
-                  }
+                  onChange={(value) => update("storePhone", value)}
                 />
 
                 <Input
                   label="ایمیل"
                   value={settings.storeEmail}
                   type="email"
-                  onChange={(value) =>
-                    update("storeEmail", value)
-                  }
+                  onChange={(value) => update("storeEmail", value)}
                 />
 
                 <Input
                   label="اینستاگرام"
                   value={settings.storeInstagram}
                   placeholder="@parnazar.gold"
-                  onChange={(value) =>
-                    update(
-                      "storeInstagram",
-                      value
-                    )
-                  }
+                  onChange={(value) => update("storeInstagram", value)}
                 />
 
                 <Input
                   label="بله"
                   value={settings.storeBale}
                   placeholder="@parnazar"
-                  onChange={(value) =>
-                    update(
-                      "storeBale",
-                      value
-                    )
-                  }
+                  onChange={(value) => update("storeBale", value)}
                 />
 
                 <Input
                   label="تلگرام"
                   value={settings.storeTelegram}
                   placeholder="@parnazar"
-                  onChange={(value) =>
-                    update(
-                      "storeTelegram",
-                      value
-                    )
-                  }
+                  onChange={(value) => update("storeTelegram", value)}
                 />
 
                 <div className="sm:col-span-2">
@@ -892,12 +801,7 @@ export default function DashboardSettingsPage() {
                     label="آدرس فروشگاه"
                     value={settings.storeAddress}
                     placeholder="آدرس کامل فروشگاه..."
-                    onChange={(value) =>
-                      update(
-                        "storeAddress",
-                        value
-                      )
-                    }
+                    onChange={(value) => update("storeAddress", value)}
                   />
                 </div>
               </div>
@@ -916,12 +820,7 @@ export default function DashboardSettingsPage() {
                     label="پیشوند شماره فاکتور"
                     value={settings.invoicePrefix}
                     placeholder="SRV-"
-                    onChange={(value) =>
-                      update(
-                        "invoicePrefix",
-                        value
-                      )
-                    }
+                    onChange={(value) => update("invoicePrefix", value)}
                   />
                 </div>
 
@@ -929,38 +828,21 @@ export default function DashboardSettingsPage() {
                   label="متن پایین فاکتور"
                   value={settings.invoiceFooter}
                   placeholder="از خرید شما از گالری طلا پرنا زر سپاسگزاریم — مثل زر بدرخش"
-                  onChange={(value) =>
-                    update(
-                      "invoiceFooter",
-                      value
-                    )
-                  }
+                  onChange={(value) => update("invoiceFooter", value)}
                 />
 
                 <Textarea
                   label="شرایط و قوانین"
                   value={settings.invoiceTerms}
                   placeholder="شرایط خرید، مرجوعی و..."
-                  onChange={(value) =>
-                    update(
-                      "invoiceTerms",
-                      value
-                    )
-                  }
+                  onChange={(value) => update("invoiceTerms", value)}
                 />
 
                 <Textarea
                   label="متن ضمانت"
-                  value={
-                    settings.invoiceWarrantyText
-                  }
+                  value={settings.invoiceWarrantyText}
                   placeholder="شرایط ضمانت اصالت طلا..."
-                  onChange={(value) =>
-                    update(
-                      "invoiceWarrantyText",
-                      value
-                    )
-                  }
+                  onChange={(value) => update("invoiceWarrantyText", value)}
                 />
               </div>
             </Card>
@@ -977,43 +859,22 @@ export default function DashboardSettingsPage() {
                   <Toggle
                     label="پذیرش سفارش جدید"
                     description="در صورت خاموش بودن، مشتری امکان ثبت سفارش جدید ندارد."
-                    checked={
-                      settings.allowNewOrders
-                    }
-                    onChange={(value) =>
-                      update(
-                        "allowNewOrders",
-                        value
-                      )
-                    }
+                    checked={settings.allowNewOrders}
+                    onChange={(value) => update("allowNewOrders", value)}
                   />
 
                   <Toggle
                     label="خرید اقساطی"
                     description="فعال بودن امکان ثبت سفارش اقساطی"
-                    checked={
-                      settings.allowInstallment
-                    }
-                    onChange={(value) =>
-                      update(
-                        "allowInstallment",
-                        value
-                      )
-                    }
+                    checked={settings.allowInstallment}
+                    onChange={(value) => update("allowInstallment", value)}
                   />
 
                   <Toggle
                     label="سفارش محصول ناموجود"
                     description="اجازه ثبت سفارش برای محصولی که موجودی ندارد"
-                    checked={
-                      settings.allowOutOfStockOrder
-                    }
-                    onChange={(value) =>
-                      update(
-                        "allowOutOfStockOrder",
-                        value
-                      )
-                    }
+                    checked={settings.allowOutOfStockOrder}
+                    onChange={(value) => update("allowOutOfStockOrder", value)}
                   />
                 </div>
               </Card>
@@ -1025,46 +886,31 @@ export default function DashboardSettingsPage() {
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <Input
                     label="تعداد ماه اقساط"
-                    value={
-                      settings.installmentMonths
-                    }
+                    value={settings.installmentMonths}
                     type="number"
                     suffix="ماه"
                     onChange={(value) =>
-                      update(
-                        "installmentMonths",
-                        Number(value)
-                      )
+                      update("installmentMonths", Number(value))
                     }
                   />
 
                   <Input
                     label="حداقل مبلغ خرید اقساطی"
-                    value={
-                      settings.minInstallmentAmount
-                    }
+                    value={settings.minInstallmentAmount}
                     type="number"
                     suffix="تومان"
                     onChange={(value) =>
-                      update(
-                        "minInstallmentAmount",
-                        Number(value)
-                      )
+                      update("minInstallmentAmount", Number(value))
                     }
                   />
 
                   <Input
                     label="مدت رزرو موجودی"
-                    value={
-                      settings.stockReservationHours
-                    }
+                    value={settings.stockReservationHours}
                     type="number"
                     suffix="ساعت"
                     onChange={(value) =>
-                      update(
-                        "stockReservationHours",
-                        Number(value)
-                      )
+                      update("stockReservationHours", Number(value))
                     }
                   />
                 </div>
@@ -1072,27 +918,15 @@ export default function DashboardSettingsPage() {
                 <div className="mt-5 space-y-3">
                   <Toggle
                     label="الزام شماره موبایل"
-                    checked={
-                      settings.requireCustomerPhone
-                    }
-                    onChange={(value) =>
-                      update(
-                        "requireCustomerPhone",
-                        value
-                      )
-                    }
+                    checked={settings.requireCustomerPhone}
+                    onChange={(value) => update("requireCustomerPhone", value)}
                   />
 
                   <Toggle
                     label="الزام آدرس"
-                    checked={
-                      settings.requireCustomerAddress
-                    }
+                    checked={settings.requireCustomerAddress}
                     onChange={(value) =>
-                      update(
-                        "requireCustomerAddress",
-                        value
-                      )
+                      update("requireCustomerAddress", value)
                     }
                   />
                 </div>
@@ -1110,28 +944,16 @@ export default function DashboardSettingsPage() {
                 <div className="space-y-3">
                   <Toggle
                     label="ثبت‌نام کاربران جدید"
-                    checked={
-                      settings.allowUserRegistration
-                    }
-                    onChange={(value) =>
-                      update(
-                        "allowUserRegistration",
-                        value
-                      )
-                    }
+                    checked={settings.allowUserRegistration}
+                    onChange={(value) => update("allowUserRegistration", value)}
                   />
 
                   <Toggle
                     label="تأیید ایمیل"
                     description="کاربر قبل از استفاده باید ایمیل خود را تأیید کند."
-                    checked={
-                      settings.requireEmailVerification
-                    }
+                    checked={settings.requireEmailVerification}
                     onChange={(value) =>
-                      update(
-                        "requireEmailVerification",
-                        value
-                      )
+                      update("requireEmailVerification", value)
                     }
                   />
                 </div>
@@ -1145,45 +967,28 @@ export default function DashboardSettingsPage() {
                   <Toggle
                     label="حالت تعمیرات"
                     description="نمایش صفحه تعمیرات برای کاربران عادی"
-                    checked={
-                      settings.maintenanceMode
-                    }
-                    onChange={(value) =>
-                      update(
-                        "maintenanceMode",
-                        value
-                      )
-                    }
+                    checked={settings.maintenanceMode}
+                    onChange={(value) => update("maintenanceMode", value)}
                   />
                 </div>
 
                 <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <Input
                     label="مدت اعتبار نشست"
-                    value={
-                      settings.sessionTimeout
-                    }
+                    value={settings.sessionTimeout}
                     type="number"
                     suffix="دقیقه"
                     onChange={(value) =>
-                      update(
-                        "sessionTimeout",
-                        Number(value)
-                      )
+                      update("sessionTimeout", Number(value))
                     }
                   />
 
                   <Input
                     label="تعداد آیتم در هر صفحه"
-                    value={
-                      settings.defaultPageSize
-                    }
+                    value={settings.defaultPageSize}
                     type="number"
                     onChange={(value) =>
-                      update(
-                        "defaultPageSize",
-                        Number(value)
-                      )
+                      update("defaultPageSize", Number(value))
                     }
                   />
                 </div>
@@ -1192,7 +997,8 @@ export default function DashboardSettingsPage() {
                   <div className="mt-5 flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-bold leading-6 text-rose-700 shadow-xs dark:border-rose-900/40 dark:bg-rose-950/30 dark:text-rose-300">
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
                     <span>
-                      حالت تعمیرات فعال است. لطفاً از اعمال تغییرات نهایی اطمینان حاصل کنید.
+                      حالت تعمیرات فعال است. لطفاً از اعمال تغییرات نهایی اطمینان
+                      حاصل کنید.
                     </span>
                   </div>
                 )}

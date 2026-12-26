@@ -4,25 +4,23 @@ import {
   CheckCircle2,
   Clock3,
   Download,
+  Edit3,
   Eye,
   FileText,
   Plus,
-  Search,
-  XCircle,
-  Coins,
   Receipt,
-  Wallet,
-  Edit3,
-  X,
   Save,
+  Search,
+  Wallet,
+  X,
+  XCircle,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-
-import pb from "@/lib/pocketbase";
 import DashboardStatCard from "@/components/dashboard/DashboardStatCard";
 import { Button } from "@/components/ui/button";
+import pb from "@/lib/pocketbase";
 
 type PaymentStatus = "unpaid" | "partial" | "paid" | "refunded";
 type PaymentStatusFilter = "all" | PaymentStatus;
@@ -100,8 +98,6 @@ function getPaymentStatusData(status: PaymentStatus) {
           "bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-400 dark:border-rose-800/50",
         icon: XCircle,
       };
-
-    case "unpaid":
     default:
       return {
         title: "در انتظار پرداخت",
@@ -147,7 +143,12 @@ function getCustomerPhone(invoice: InvoiceRecord) {
 }
 
 function getCustomerNationalId(invoice: InvoiceRecord) {
-  return invoice.customerNationalId || invoice.expand?.user?.nationalId || invoice.expand?.user?.national_id || "";
+  return (
+    invoice.customerNationalId ||
+    invoice.expand?.user?.nationalId ||
+    invoice.expand?.user?.national_id ||
+    ""
+  );
 }
 
 function getCustomerAddress(invoice: InvoiceRecord) {
@@ -173,7 +174,10 @@ function getProductWeight(invoice: InvoiceRecord) {
   }
 
   if (Array.isArray(invoice.items) && invoice.items.length > 0) {
-    const sumWeight = invoice.items.reduce((sum, it) => sum + (Number(it.weight) || 0), 0);
+    const sumWeight = invoice.items.reduce(
+      (sum, it) => sum + (Number(it.weight) || 0),
+      0,
+    );
     if (sumWeight > 0) {
       return `${sumWeight.toFixed(3)} گرم`;
     }
@@ -197,7 +201,9 @@ export default function InvoicesPage() {
   const [statusFilter, setStatusFilter] = useState<PaymentStatusFilter>("all");
 
   // وضعیت‌های مربوط به ویرایش فاکتور
-  const [editingInvoice, setEditingInvoice] = useState<InvoiceRecord | null>(null);
+  const [editingInvoice, setEditingInvoice] = useState<InvoiceRecord | null>(
+    null,
+  );
   const [savingEdit, setSavingEdit] = useState(false);
   const [editFormData, setEditFormData] = useState({
     customerName: "",
@@ -215,11 +221,13 @@ export default function InvoicesPage() {
       setLoading(true);
       setError("");
 
-      const records = await pb.collection("invoices").getFullList<InvoiceRecord>({
-        sort: "-created",
-        expand: "user,product",
-        requestKey: null,
-      });
+      const records = await pb
+        .collection("invoices")
+        .getFullList<InvoiceRecord>({
+          sort: "-created",
+          expand: "user,product",
+          requestKey: null,
+        });
 
       setInvoices(records);
     } catch (err) {
@@ -232,9 +240,9 @@ export default function InvoicesPage() {
 
   useEffect(() => {
     fetchInvoices();
-  }, []);
+  }, [fetchInvoices]);
 
-  const openEditModal = (invoice: InvoiceRecord) => {
+  const _openEditModal = (invoice: InvoiceRecord) => {
     setEditingInvoice(invoice);
     setEditFormData({
       customerName: getCustomerName(invoice),
@@ -279,11 +287,21 @@ export default function InvoicesPage() {
   const stats = useMemo(() => {
     const total = invoices.length;
     const paid = invoices.filter((inv) => inv.paymentStatus === "paid").length;
-    const unpaid = invoices.filter((inv) => inv.paymentStatus === "unpaid").length;
-    const partial = invoices.filter((inv) => inv.paymentStatus === "partial").length;
+    const unpaid = invoices.filter(
+      (inv) => inv.paymentStatus === "unpaid",
+    ).length;
+    const partial = invoices.filter(
+      (inv) => inv.paymentStatus === "partial",
+    ).length;
 
-    const totalSales = invoices.reduce((sum, inv) => sum + Number(inv.totalAmount || 0), 0);
-    const totalPaid = invoices.reduce((sum, inv) => sum + Number(inv.paidAmount || 0), 0);
+    const totalSales = invoices.reduce(
+      (sum, inv) => sum + Number(inv.totalAmount || 0),
+      0,
+    );
+    const totalPaid = invoices.reduce(
+      (sum, inv) => sum + Number(inv.paidAmount || 0),
+      0,
+    );
 
     return { total, paid, unpaid, partial, totalSales, totalPaid };
   }, [invoices]);
@@ -309,9 +327,11 @@ export default function InvoicesPage() {
         .toLocaleLowerCase("fa");
 
       const matchesSearch =
-        normalizedSearch.length === 0 || searchableText.includes(normalizedSearch);
+        normalizedSearch.length === 0 ||
+        searchableText.includes(normalizedSearch);
 
-      const matchesStatus = statusFilter === "all" || invoice.paymentStatus === statusFilter;
+      const matchesStatus =
+        statusFilter === "all" || invoice.paymentStatus === statusFilter;
 
       return matchesSearch && matchesStatus;
     });
@@ -364,7 +384,11 @@ export default function InvoicesPage() {
           icon={CheckCircle2}
           accent="emerald"
           isLoading={loading}
-          trend={stats.total > 0 ? `${((stats.paid / stats.total) * 100).toFixed(1)}٪ تسویه کامل` : "۰٪"}
+          trend={
+            stats.total > 0
+              ? `${((stats.paid / stats.total) * 100).toFixed(1)}٪ تسویه کامل`
+              : "۰٪"
+          }
           trendType="positive"
         />
 
@@ -406,7 +430,8 @@ export default function InvoicesPage() {
             </h2>
 
             <p className="mt-1 text-xs font-medium text-[#6E3A44] dark:text-zinc-400">
-              {filteredInvoices.length.toLocaleString("fa-IR")} فاکتور مطابق با فیلترها نمایش داده می‌شود
+              {filteredInvoices.length.toLocaleString("fa-IR")} فاکتور مطابق با
+              فیلترها نمایش داده می‌شود
             </p>
           </div>
 
@@ -430,14 +455,26 @@ export default function InvoicesPage() {
 
               <select
                 value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value as PaymentStatusFilter)}
+                onChange={(event) =>
+                  setStatusFilter(event.target.value as PaymentStatusFilter)
+                }
                 className="h-11 w-full rounded-2xl border border-[#3B0B14]/15 bg-white px-4 text-xs font-black text-[#3B0B14] outline-none transition focus:border-[#3B0B14] cursor-pointer sm:w-auto dark:border-white/10 dark:bg-[#140508] dark:text-zinc-100 dark:focus:border-[#DFB76C]"
               >
-                <option value="all" className="dark:bg-[#140508]">همه وضعیت‌ها</option>
-                <option value="paid" className="dark:bg-[#140508]">پرداخت‌شده</option>
-                <option value="partial" className="dark:bg-[#140508]">پرداخت ناقص</option>
-                <option value="unpaid" className="dark:bg-[#140508]">در انتظار پرداخت</option>
-                <option value="refunded" className="dark:bg-[#140508]">مستردشده</option>
+                <option value="all" className="dark:bg-[#140508]">
+                  همه وضعیت‌ها
+                </option>
+                <option value="paid" className="dark:bg-[#140508]">
+                  پرداخت‌شده
+                </option>
+                <option value="partial" className="dark:bg-[#140508]">
+                  پرداخت ناقص
+                </option>
+                <option value="unpaid" className="dark:bg-[#140508]">
+                  در انتظار پرداخت
+                </option>
+                <option value="refunded" className="dark:bg-[#140508]">
+                  مستردشده
+                </option>
               </select>
             </label>
           </div>
@@ -596,7 +633,12 @@ export default function InvoicesPage() {
                             type="button"
                             title="دانلود / چاپ فاکتور"
                             aria-label={`دانلود فاکتور ${invoice.invoiceNumber || invoice.id}`}
-                            onClick={() => window.open(`/dashboard/invoices/${invoice.id}`, '_blank')}
+                            onClick={() =>
+                              window.open(
+                                `/dashboard/invoices/${invoice.id}`,
+                                "_blank",
+                              )
+                            }
                             className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#3B0B14]/15 text-[#3B0B14] transition hover:border-[#8B142D] hover:bg-[#8B142D]/5 hover:text-[#8B142D] dark:border-white/10 dark:text-zinc-300 dark:hover:border-[#DFB76C] dark:hover:bg-white/5 dark:hover:text-[#DFB76C] cursor-pointer"
                           >
                             <Download className="h-4 w-4" />
@@ -644,7 +686,8 @@ export default function InvoicesPage() {
                 <Edit3 className="h-5 w-5 text-[#8B142D] dark:text-[#DFB76C]" />
                 <div>
                   <h3 className="text-base font-black text-[#3B0B14] dark:text-zinc-100">
-                    ویرایش فاکتور {editingInvoice.invoiceNumber || editingInvoice.id}
+                    ویرایش فاکتور{" "}
+                    {editingInvoice.invoiceNumber || editingInvoice.id}
                   </h3>
                   <p className="text-[11px] text-[#6E3A44] dark:text-zinc-400 mt-0.5">
                     تغییر مشخصات مشتری، مبالغ و وضعیت تسویه
@@ -660,7 +703,10 @@ export default function InvoicesPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSaveInvoiceEdit} className="mt-5 space-y-4 text-xs">
+            <form
+              onSubmit={handleSaveInvoiceEdit}
+              className="mt-5 space-y-4 text-xs"
+            >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block mb-1.5 font-bold text-[#6E3A44] dark:text-zinc-300">
@@ -669,7 +715,12 @@ export default function InvoicesPage() {
                   <input
                     type="text"
                     value={editFormData.customerName}
-                    onChange={(e) => setEditFormData({ ...editFormData, customerName: e.target.value })}
+                    onChange={(e) =>
+                      setEditFormData({
+                        ...editFormData,
+                        customerName: e.target.value,
+                      })
+                    }
                     className="w-full rounded-xl border border-[#3B0B14]/20 p-2.5 outline-none focus:border-[#8B142D] dark:bg-[#140508] dark:border-white/15 dark:text-white"
                   />
                 </div>
@@ -682,7 +733,12 @@ export default function InvoicesPage() {
                     type="text"
                     dir="ltr"
                     value={editFormData.customerPhone}
-                    onChange={(e) => setEditFormData({ ...editFormData, customerPhone: e.target.value })}
+                    onChange={(e) =>
+                      setEditFormData({
+                        ...editFormData,
+                        customerPhone: e.target.value,
+                      })
+                    }
                     className="w-full rounded-xl border border-[#3B0B14]/20 p-2.5 outline-none focus:border-[#8B142D] dark:bg-[#140508] dark:border-white/15 dark:text-white font-mono"
                   />
                 </div>
@@ -697,7 +753,12 @@ export default function InvoicesPage() {
                     type="text"
                     dir="ltr"
                     value={editFormData.customerNationalId}
-                    onChange={(e) => setEditFormData({ ...editFormData, customerNationalId: e.target.value })}
+                    onChange={(e) =>
+                      setEditFormData({
+                        ...editFormData,
+                        customerNationalId: e.target.value,
+                      })
+                    }
                     className="w-full rounded-xl border border-[#3B0B14]/20 p-2.5 outline-none focus:border-[#8B142D] dark:bg-[#140508] dark:border-white/15 dark:text-white font-mono"
                   />
                 </div>
@@ -708,7 +769,12 @@ export default function InvoicesPage() {
                   </label>
                   <select
                     value={editFormData.paymentStatus}
-                    onChange={(e) => setEditFormData({ ...editFormData, paymentStatus: e.target.value as PaymentStatus })}
+                    onChange={(e) =>
+                      setEditFormData({
+                        ...editFormData,
+                        paymentStatus: e.target.value as PaymentStatus,
+                      })
+                    }
                     className="w-full rounded-xl border border-[#3B0B14]/20 p-2.5 outline-none focus:border-[#8B142D] dark:bg-[#140508] dark:border-white/15 dark:text-white cursor-pointer font-bold"
                   >
                     <option value="paid">پرداخت‌شده (تسویه کامل)</option>
@@ -726,7 +792,12 @@ export default function InvoicesPage() {
                 <input
                   type="text"
                   value={editFormData.customerAddress}
-                  onChange={(e) => setEditFormData({ ...editFormData, customerAddress: e.target.value })}
+                  onChange={(e) =>
+                    setEditFormData({
+                      ...editFormData,
+                      customerAddress: e.target.value,
+                    })
+                  }
                   className="w-full rounded-xl border border-[#3B0B14]/20 p-2.5 outline-none focus:border-[#8B142D] dark:bg-[#140508] dark:border-white/15 dark:text-white"
                 />
               </div>
@@ -739,7 +810,12 @@ export default function InvoicesPage() {
                   <input
                     type="number"
                     value={editFormData.paidAmount}
-                    onChange={(e) => setEditFormData({ ...editFormData, paidAmount: Number(e.target.value) })}
+                    onChange={(e) =>
+                      setEditFormData({
+                        ...editFormData,
+                        paidAmount: Number(e.target.value),
+                      })
+                    }
                     className="w-full rounded-xl border border-[#3B0B14]/20 p-2.5 outline-none focus:border-[#8B142D] dark:bg-[#140508] dark:border-white/15 dark:text-white font-mono"
                   />
                 </div>
@@ -751,7 +827,12 @@ export default function InvoicesPage() {
                   <input
                     type="number"
                     value={editFormData.discount}
-                    onChange={(e) => setEditFormData({ ...editFormData, discount: Number(e.target.value) })}
+                    onChange={(e) =>
+                      setEditFormData({
+                        ...editFormData,
+                        discount: Number(e.target.value),
+                      })
+                    }
                     className="w-full rounded-xl border border-[#3B0B14]/20 p-2.5 outline-none focus:border-[#8B142D] dark:bg-[#140508] dark:border-white/15 dark:text-white font-mono"
                   />
                 </div>
@@ -764,7 +845,9 @@ export default function InvoicesPage() {
                 <textarea
                   rows={2}
                   value={editFormData.notes}
-                  onChange={(e) => setEditFormData({ ...editFormData, notes: e.target.value })}
+                  onChange={(e) =>
+                    setEditFormData({ ...editFormData, notes: e.target.value })
+                  }
                   className="w-full rounded-xl border border-[#3B0B14]/20 p-2.5 outline-none focus:border-[#8B142D] dark:bg-[#140508] dark:border-white/15 dark:text-white"
                 />
               </div>
@@ -793,7 +876,9 @@ export default function InvoicesPage() {
                     className="gap-2 bg-[#3B0B14] hover:bg-[#8B142D] text-white dark:bg-[#8B142D] cursor-pointer"
                   >
                     <Save size={16} />
-                    <span>{savingEdit ? "در حال ذخیره..." : "ذخیره تغییرات"}</span>
+                    <span>
+                      {savingEdit ? "در حال ذخیره..." : "ذخیره تغییرات"}
+                    </span>
                   </Button>
                 </div>
               </div>

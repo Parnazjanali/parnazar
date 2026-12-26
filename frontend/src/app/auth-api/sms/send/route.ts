@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdminPb } from "@/lib/pocketbase";
-import { sendVerificationCodeSms } from "@/lib/sms";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limiter";
+import { sendVerificationCodeSms } from "@/lib/sms";
 import {
   findUserByPhone,
   issueSmsCode,
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
         {
           status: 429,
           headers: { "Retry-After": String(ipLimit.retryAfterSec) },
-        }
+        },
       );
     }
 
@@ -40,9 +40,10 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          message: "شماره موبایل معتبر نیست. شماره باید ۱۱ رقم و با ۰۹ شروع شود.",
+          message:
+            "شماره موبایل معتبر نیست. شماره باید ۱۱ رقم و با ۰۹ شروع شود.",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -54,7 +55,7 @@ export async function POST(request: Request) {
       const missingCooldown = checkRateLimit(
         `sms-missing:${purpose}:${normalizedPhone}`,
         1,
-        60 * 1000
+        60 * 1000,
       );
       if (!missingCooldown.allowed) {
         return NextResponse.json(
@@ -63,13 +64,14 @@ export async function POST(request: Request) {
             retryAfterSec: missingCooldown.retryAfterSec,
             message: `کد تایید به‌تازگی ارسال شده است. لطفاً ${missingCooldown.retryAfterSec} ثانیه دیگر تلاش کنید.`,
           },
-          { status: 429 }
+          { status: 429 },
         );
       }
 
       return NextResponse.json({
         success: true,
-        message: "در صورت ثبت شماره در سامانه، کد تایید ۵ رقمی به شماره شما پیامک شد.",
+        message:
+          "در صورت ثبت شماره در سامانه، کد تایید ۵ رقمی به شماره شما پیامک شد.",
         cooldownSeconds: 60,
       });
     }
@@ -82,7 +84,7 @@ export async function POST(request: Request) {
           retryAfterSec: issued.retryAfterSec,
           message: `کد تایید به‌تازگی ارسال شده است. لطفاً ${issued.retryAfterSec} ثانیه دیگر تلاش کنید.`,
         },
-        { status: 429 }
+        { status: 429 },
       );
     }
 
@@ -95,21 +97,25 @@ export async function POST(request: Request) {
 
     if (!smsRes.success) {
       return NextResponse.json(
-        { success: false, message: smsRes.statusText || "ارسال پیامک ناموفق بود." },
-        { status: 502 }
+        {
+          success: false,
+          message: smsRes.statusText || "ارسال پیامک ناموفق بود.",
+        },
+        { status: 502 },
       );
     }
 
     return NextResponse.json({
       success: true,
-      message: "در صورت ثبت شماره در سامانه، کد تایید ۵ رقمی به شماره شما پیامک شد.",
+      message:
+        "در صورت ثبت شماره در سامانه، کد تایید ۵ رقمی به شماره شما پیامک شد.",
       cooldownSeconds: 60,
     });
   } catch (error: unknown) {
     console.error("SMS send error:", error);
     return NextResponse.json(
       { success: false, message: "خطا در ارسال پیامک کد تایید." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

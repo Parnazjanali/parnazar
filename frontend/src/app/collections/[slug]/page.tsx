@@ -1,9 +1,13 @@
-import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-
+import { notFound } from "next/navigation";
+import CollectionDetailClient, {
+  type ExclusiveCollection,
+} from "@/components/collections/CollectionDetailClient";
 import pb from "@/lib/pocketbase";
-import { mapPocketBaseProduct, type PocketBaseProductRecord } from "@/lib/products";
-import CollectionDetailClient, { type ExclusiveCollection } from "@/components/collections/CollectionDetailClient";
+import {
+  mapPocketBaseProduct,
+  type PocketBaseProductRecord,
+} from "@/lib/products";
 
 export const dynamic = "force-dynamic";
 
@@ -17,8 +21,10 @@ const FALLBACK_COLLECTIONS: Record<string, ExclusiveCollection> = {
     title: "کالکشن نسیما",
     slug: "nasima",
     subtitle: "لطافت باد ملایم و انحناهای طلایی",
-    description: "ترکیب انحناهای ارگانیک و درخشش طلای ۱۸ عیار با الهام از نسیم بهاری بر شاخه‌های سرو.",
-    story: "در طراحی کالکشن نسیما، از حرکت سیال و رقص باد در میان شاخه‌های سرو الهام گرفته‌ایم. هر قطعه با ظرافتی مثال‌زدنی و پولیش آینه‌ای ساخته شده تا نوری نرم و دلنشین بازتاب دهد و هویتی مدرن و بی‌تکرار به استایل شما ببخشد.",
+    description:
+      "ترکیب انحناهای ارگانیک و درخشش طلای ۱۸ عیار با الهام از نسیم بهاری بر شاخه‌های سرو.",
+    story:
+      "در طراحی کالکشن نسیما، از حرکت سیال و رقص باد در میان شاخه‌های سرو الهام گرفته‌ایم. هر قطعه با ظرافتی مثال‌زدنی و پولیش آینه‌ای ساخته شده تا نوری نرم و دلنشین بازتاب دهد و هویتی مدرن و بی‌تکرار به استایل شما ببخشد.",
     image: "/banner.webp",
     featured: true,
   },
@@ -27,8 +33,10 @@ const FALLBACK_COLLECTIONS: Record<string, ExclusiveCollection> = {
     title: "کالکشن صحرا",
     slug: "sahra",
     subtitle: "گرما، شکوه و وسعت بیکران افق",
-    description: "بافت‌های طلایی مات و خطوط مواج الهام‌گرفته از تپه‌های ماسه‌ای کویر.",
-    story: "کالکشن صحرا بازتابی از سکوت و عظمت کویر لوت است. بافت‌های شنی و مات‌کاری‌های دستی در کنار تراش‌های براق طلای زرد، حسی از اصالت خاورمیانه‌ای و گرمای بی‌پایان به همراه دارند.",
+    description:
+      "بافت‌های طلایی مات و خطوط مواج الهام‌گرفته از تپه‌های ماسه‌ای کویر.",
+    story:
+      "کالکشن صحرا بازتابی از سکوت و عظمت کویر لوت است. بافت‌های شنی و مات‌کاری‌های دستی در کنار تراش‌های براق طلای زرد، حسی از اصالت خاورمیانه‌ای و گرمای بی‌پایان به همراه دارند.",
     image: "/header.webp",
     featured: true,
   },
@@ -38,7 +46,8 @@ const FALLBACK_COLLECTIONS: Record<string, ExclusiveCollection> = {
     slug: "delbar",
     subtitle: "عناوین ظریف، عاشقانه و مینیمال",
     description: "قطعات سبک، احساسی و مناسب استفاده روزمره و هدیه‌های خاص.",
-    story: "دلبر برای کسانی طراحی شده که زیبایی را در سادگی مطلق جستجو می‌کنند. خطوط مینیمال، نگین‌های درخشان و اتصالات دست‌ساز اختصاصی، این مجموعه را انتخابی جاودانه برای هر روز زندگی بدل کرده است.",
+    story:
+      "دلبر برای کسانی طراحی شده که زیبایی را در سادگی مطلق جستجو می‌کنند. خطوط مینیمال، نگین‌های درخشان و اتصالات دست‌ساز اختصاصی، این مجموعه را انتخابی جاودانه برای هر روز زندگی بدل کرده است.",
     image: "/gold.webp",
     featured: true,
   },
@@ -47,8 +56,10 @@ const FALLBACK_COLLECTIONS: Record<string, ExclusiveCollection> = {
     title: "کالکشن آرونا",
     slug: "arona",
     subtitle: "شکوه سنگ‌های اصیل و زرگری کلاسیک",
-    description: "هم‌نشینی یاقوت، زمرد و مروارید با طلای ۱۸ عیار و مخراج‌کاری فاخر.",
-    story: "آرونا روایت هنر فاخر و سلطنتی است؛ شاهکارهایی با دست‌سازه‌های پرکار و مخراج‌کاری استادانه که پیوندی میان گذشته‌ی پرشکوه ایران و هنر معاصر طلاسازی برقرار می‌سازد.",
+    description:
+      "هم‌نشینی یاقوت، زمرد و مروارید با طلای ۱۸ عیار و مخراج‌کاری فاخر.",
+    story:
+      "آرونا روایت هنر فاخر و سلطنتی است؛ شاهکارهایی با دست‌سازه‌های پرکار و مخراج‌کاری استادانه که پیوندی میان گذشته‌ی پرشکوه ایران و هنر معاصر طلاسازی برقرار می‌سازد.",
     image: "/banner.webp",
     featured: true,
   },
@@ -58,7 +69,8 @@ const FALLBACK_COLLECTIONS: Record<string, ExclusiveCollection> = {
     slug: "sarv",
     subtitle: "نماد استواری، حیات و جاودانگی",
     description: "مجموعه امضا و پرچمدار پرنا زر، با نماد سرو ایرانی.",
-    story: "سرو در فرهنگ ایرانی نماد آزادگی، پایداری و جاودانگی است. این کالکشن اختصاصی هویت بصری پرنا زر را در قالب گوشواره‌ها، پلاک‌ها و دستبندهای فاخر به تصویر می‌کشد.",
+    story:
+      "سرو در فرهنگ ایرانی نماد آزادگی، پایداری و جاودانگی است. این کالکشن اختصاصی هویت بصری پرنا زر را در قالب گوشواره‌ها، پلاک‌ها و دستبندهای فاخر به تصویر می‌کشد.",
     image: "/header.webp",
     featured: true,
   },
@@ -70,10 +82,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   let colData: ExclusiveCollection | null = null;
   try {
-    const records = await pb.collection("exclusive_collections").getFullList<ExclusiveCollection>({
-      filter: `slug = "${decodedSlug}" || id = "${decodedSlug}"`,
-      requestKey: null,
-    });
+    const records = await pb
+      .collection("exclusive_collections")
+      .getFullList<ExclusiveCollection>({
+        filter: `slug = "${decodedSlug}" || id = "${decodedSlug}"`,
+        requestKey: null,
+      });
     if (records.length > 0) {
       colData = records[0];
     }
@@ -83,11 +97,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     colData = FALLBACK_COLLECTIONS[decodedSlug] || null;
   }
 
-  const title = colData ? `${colData.title} | گالری طلا پرنا زر` : "کالکشن اختصاصی | گالری طلا پرنا زر";
+  const title = colData
+    ? `${colData.title} | گالری طلا پرنا زر`
+    : "کالکشن اختصاصی | گالری طلا پرنا زر";
   const desc =
     colData?.description ||
     colData?.subtitle ||
-    "مجموعه‌های انحصاری و دست‌ساز طلای ۱۸ عیار پرنا زر با امکان خرید اقساطی ۳ ماهه بدون سود و کارمزد.";
+    "مجموعه‌های انحصاری و دست‌ساز طلای ۱۸ عیار پرنا زر با قیمت شفاف لحظه‌ای و فاکتور رسمی معتبر.";
   const img = colData?.image || "/banner.webp";
 
   return {
@@ -129,20 +145,27 @@ export default async function CollectionDetailPage({ params }: Props) {
   try {
     const safeSlug = decodedSlug.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
     const [cols, prodsPage] = await Promise.all([
-      pb.collection("exclusive_collections").getFullList<ExclusiveCollection>({
-        sort: "sort_order",
-        requestKey: null,
-      }).catch(() => []),
-      pb.collection("products").getList<PocketBaseProductRecord>(1, 100, {
-        sort: "-created",
-        expand: "category",
-        filter: `isactive != false && (collection_slug = "${safeSlug}" || title ~ "${safeSlug}" || description ~ "${safeSlug}")`,
-        requestKey: null,
-      }).catch(() => ({ items: [] as PocketBaseProductRecord[] })),
+      pb
+        .collection("exclusive_collections")
+        .getFullList<ExclusiveCollection>({
+          sort: "sort_order",
+          requestKey: null,
+        })
+        .catch(() => []),
+      pb
+        .collection("products")
+        .getList<PocketBaseProductRecord>(1, 100, {
+          sort: "-created",
+          expand: "category",
+          filter: `isactive != false && (collection_slug = "${safeSlug}" || title ~ "${safeSlug}" || description ~ "${safeSlug}")`,
+          requestKey: null,
+        })
+        .catch(() => ({ items: [] as PocketBaseProductRecord[] })),
     ]);
 
     allCollections = cols;
-    collection = cols.find((c) => c.slug === decodedSlug || c.id === decodedSlug) || null;
+    collection =
+      cols.find((c) => c.slug === decodedSlug || c.id === decodedSlug) || null;
     productRecords = prodsPage.items;
   } catch (error) {
     console.error("Error fetching collection detail:", error);
@@ -164,8 +187,8 @@ export default async function CollectionDetailPage({ params }: Props) {
       const pCol = String(p.collection_slug || "").toLowerCase();
       const pTitle = String(p.title || "").toLowerCase();
       const pDesc = String(p.description || "").toLowerCase();
-      const target = collection!.slug.toLowerCase();
-      const targetFa = collection!.title.replace("کالکشن", "").trim();
+      const target = collection?.slug.toLowerCase();
+      const targetFa = collection?.title.replace("کالکشن", "").trim();
 
       return (
         pCol === target ||
@@ -176,8 +199,12 @@ export default async function CollectionDetailPage({ params }: Props) {
     });
 
   // سایر کالکشن‌ها برای بخش پیشنهادی پایین صفحه
-  const otherCollections = (allCollections.length > 0 ? allCollections : Object.values(FALLBACK_COLLECTIONS))
-    .filter((c) => c.slug !== collection!.slug)
+  const otherCollections = (
+    allCollections.length > 0
+      ? allCollections
+      : Object.values(FALLBACK_COLLECTIONS)
+  )
+    .filter((c) => c.slug !== collection?.slug)
     .slice(0, 4);
 
   const collectionDetailJsonLd = {
@@ -225,7 +252,9 @@ export default async function CollectionDetailPage({ params }: Props) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionDetailJsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(collectionDetailJsonLd),
+        }}
       />
       <CollectionDetailClient
         collection={collection}

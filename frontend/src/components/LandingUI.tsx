@@ -1,29 +1,27 @@
 "use client";
 
-import { useEffect, useState, useMemo, ComponentType } from "react";
 import {
   ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  ShieldCheck,
-  Gem,
-  Sparkles,
   Check,
-  Plus,
-  Truck,
   FileText,
-  TrendingUp,
+  Gem,
   Gift,
-  Star,
+  Plus,
   Quote,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  TrendingUp,
+  Truck,
 } from "lucide-react";
 import Link from "next/link";
+import { type ComponentType, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import { createCartItemId, useCart } from "@/context/CartContext";
+import { roundPrice } from "@/lib/format";
 import pb from "@/lib/pocketbase";
-import { useCart, createCartItemId } from "@/context/CartContext";
 import { calcProductPrice } from "@/lib/product-detail";
 import { isSilverProduct } from "@/lib/products";
-import { roundPrice } from "@/lib/format";
-import { toast } from "sonner";
 
 type ProductIconComponent = ComponentType<{ className?: string }>;
 
@@ -58,24 +56,71 @@ const HERO_IMAGES = ["/banner.webp", "/couple-rings.jpg", "/header.webp"];
 
 const VISUAL_CATEGORIES = [
   { label: "انگشتر", href: "/products?category=ring", image: "/gold.webp" },
-  { label: "گردنبند", href: "/products?category=necklace", image: "/banner.webp" },
-  { label: "دستبند", href: "/products?category=bracelet", image: "/header.webp" },
-  { label: "گوشواره", href: "/products?category=earring", image: "/candle.webp" },
+  {
+    label: "گردنبند",
+    href: "/products?category=necklace",
+    image: "/banner.webp",
+  },
+  {
+    label: "دستبند",
+    href: "/products?category=bracelet",
+    image: "/header.webp",
+  },
+  {
+    label: "گوشواره",
+    href: "/products?category=earring",
+    image: "/candle.webp",
+  },
 ];
 
 const CUSTOMER_REVIEWS = [
-  { name: "غزل هاشمی", text: "برای خودم خریدم ولی بسته‌بندیش انقدر قشنگ بود که حس کردم کادو گرفتم :)" },
-  { name: "نگین جلالی", text: "گردنبندی که خریدم خیلی تمیز کار شده بود. کیفیت ساخت و جزئیاتش عالیه." },
-  { name: "رؤیا فرهادی", text: "جزئیات کار خیلی تمیزه ممنون، ارسال بیمه‌شده هم دقیق و به‌موقع بود." },
-  { name: "مریم حسینی", text: "در کل خیلی راضی بودم، فاکتور رسمی و وزن دقیق دقیقاً مطابق سفارش بود." },
-  { name: "آتنا بهرامی", text: "ظرافت کار بی‌نظیره، برای هدیه خریدم و کاملاً مطابق عکس سایت بود." },
+  {
+    name: "غزل هاشمی",
+    text: "بسته‌بندی بسیار شیک و مرتب بود. برای استفاده شخصی سفارش دادم و واقعاً از تحویل کار لذت بردم.",
+  },
+  {
+    name: "نگین جلالی",
+    text: "گردنبند با ظرافت بالایی ساخته شده و جزئیاتش دقیقاً مطابق عکس‌های سایت است.",
+  },
+  {
+    name: "رؤیا فرهادی",
+    text: "پاسخ‌گویی پشتیبانی خوب بود و بسته با ارسال بیمه‌شده سر وقت به دستم رسید.",
+  },
+  {
+    name: "مریم حسینی",
+    text: "وزن و فاکتور رسمی کاملاً با مشخصات ثبت‌شده در سایت مطابقت داشت و خرید مطمئنی بود.",
+  },
+  {
+    name: "آتنا بهرامی",
+    text: "برای هدیه تولد انتخاب کردم؛ کیفیت ساخت و تمیزی پرداخت کار فوق‌العاده بود.",
+  },
 ];
 
 const GIFT_BUDGETS = [
-  { key: "under5", title: "زیر ۵ میلیون", sub: "مینیمال و ظریف", href: "/products?maxPrice=5000000" },
-  { key: "5to15", title: "۵ تا ۱۵ میلیون", sub: "محبوب‌ترین انتخاب‌ها", href: "/products?minPrice=5000000&maxPrice=15000000" },
-  { key: "over15", title: "بالای ۱۵ میلیون", sub: "آثار شاخص و سرمایه‌ای", href: "/products?minPrice=15000000" },
-  { key: "silver", title: "نقره ۹۲۵ هدیه‌ای", sub: "شیک و اقتصادی", href: "/products?metal=silver" },
+  {
+    key: "under5",
+    title: "زیر ۵ میلیون",
+    sub: "مینیمال و ظریف",
+    href: "/products?maxPrice=5000000",
+  },
+  {
+    key: "5to15",
+    title: "۵ تا ۱۵ میلیون",
+    sub: "محبوب‌ترین انتخاب‌ها",
+    href: "/products?minPrice=5000000&maxPrice=15000000",
+  },
+  {
+    key: "over15",
+    title: "بالای ۱۵ میلیون",
+    sub: "آثار شاخص و سرمایه‌ای",
+    href: "/products?minPrice=15000000",
+  },
+  {
+    key: "silver",
+    title: "نقره",
+    sub: "شیک و اقتصادی",
+    href: "/products?metal=silver",
+  },
 ];
 
 const FILTERS = [
@@ -87,25 +132,83 @@ const FILTERS = [
 ];
 
 const DEFAULT_COLLECTIONS: DynamicCollectionItem[] = [
-  { id: "1", slug: "nasima", title: "کالکشن نسیما", subtitle: "لطافت باد و انحناهای طلایی", image: "/banner.webp" },
-  { id: "2", slug: "sahra", title: "کالکشن صحرا", subtitle: "گرما و وسعت بیکران افق", image: "/header.webp" },
-  { id: "3", slug: "delbar", title: "کالکشن دلبر", subtitle: "عناوین ظریف و مینیمال", image: "/gold.webp" },
-  { id: "4", slug: "arona", title: "کالکشن آرونا", subtitle: "شکوه سنگ‌های اصیل", image: "/candle.webp" },
-  { id: "5", slug: "sarv", title: "کالکشن سرو", subtitle: "نماد استواری و جاودانگی", image: "/header.webp" },
-  { id: "6", slug: "kandoo", title: "کالکشن کندو", subtitle: "نظم هندسی و طلای خالص", image: "/gold.webp" },
+  {
+    id: "1",
+    slug: "nasima",
+    title: "کالکشن نسیما",
+    subtitle: "لطافت باد و انحناهای طلایی",
+    image: "/banner.webp",
+  },
+  {
+    id: "2",
+    slug: "sahra",
+    title: "کالکشن صحرا",
+    subtitle: "گرما و وسعت بیکران افق",
+    image: "/header.webp",
+  },
+  {
+    id: "3",
+    slug: "delbar",
+    title: "کالکشن دلبر",
+    subtitle: "طراحی‌های ظریف و مینیمال",
+    image: "/gold.webp",
+  },
+  {
+    id: "4",
+    slug: "arona",
+    title: "کالکشن آرونا",
+    subtitle: "شکوه سنگ‌های اصیل",
+    image: "/candle.webp",
+  },
+  {
+    id: "5",
+    slug: "sarv",
+    title: "کالکشن سرو",
+    subtitle: "نماد استواری و جاودانگی",
+    image: "/header.webp",
+  },
+  {
+    id: "6",
+    slug: "baran",
+    title: "باران",
+    subtitle: "نظم هندسی و لطافت باران",
+    image: "/gold.webp",
+  },
 ];
 
-function normalizeCategory(value: unknown, name = ""): string {
-  const text = `${String(value ?? "").trim().toLowerCase()} ${name}`;
+function normalizeCategory(
+  value: unknown,
+  name = "",
+  expandedCats: Array<{ slug?: string; name?: string }> = [],
+): string {
+  const catText = expandedCats
+    .map((c) => `${c?.slug ?? ""} ${c?.name ?? ""}`)
+    .join(" ");
+  const text = `${String(value ?? "")} ${catText} ${name}`
+    .trim()
+    .toLowerCase()
+    .replace(/ي/g, "ی")
+    .replace(/ك/g, "ک");
   if (text.includes("ring") || text.includes("انگشتر")) return "ring";
-  if (text.includes("necklace") || text.includes("گردنبند") || text.includes("آویز")) return "necklace";
-  if (text.includes("bracelet") || text.includes("دستبند") || text.includes("النگو")) return "bracelet";
+  if (
+    text.includes("necklace") ||
+    text.includes("گردنبند") ||
+    text.includes("آویز")
+  )
+    return "necklace";
+  if (
+    text.includes("bracelet") ||
+    text.includes("دستبند") ||
+    text.includes("النگو")
+  )
+    return "bracelet";
   if (text.includes("earring") || text.includes("گوشواره")) return "earring";
   return "all";
 }
 
 const getProductImage = (p: any): string => {
-  const raw = p?.image || p?.photo || (Array.isArray(p?.images) ? p.images[0] : "");
+  const raw =
+    p?.image || p?.photo || (Array.isArray(p?.images) ? p.images[0] : "");
   if (!raw) return "";
   const filename = String(raw).trim();
   if (/^https?:\/\/|^data:|^[./]/.test(filename)) return filename;
@@ -128,7 +231,11 @@ const getCollectionImage = (c: DynamicCollectionItem): string => {
 };
 
 const ProductPlaceholderIcon = () => (
-  <svg viewBox="0 0 120 120" fill="none" className="w-12 h-12 opacity-25 text-[#3B0B14] dark:text-[#DFB76C]">
+  <svg
+    viewBox="0 0 120 120"
+    fill="none"
+    className="w-12 h-12 opacity-25 text-[#3B0B14] dark:text-[#DFB76C]"
+  >
     <circle cx="60" cy="60" r="30" stroke="currentColor" strokeWidth="2" />
     <circle cx="60" cy="60" r="4" fill="#6E1226" />
   </svg>
@@ -136,18 +243,24 @@ const ProductPlaceholderIcon = () => (
 
 export default function LandingUI({
   initialProducts = [],
+  initialCollections = [],
   initialGoldRate = 0,
+  initialSilverRate = 350000,
 }: {
   initialProducts?: any[];
+  initialCollections?: DynamicCollectionItem[];
   initialGoldRate?: number;
+  initialSilverRate?: number;
 }) {
   const [filter, setFilter] = useState<string>("all");
   const [giftTab, setGiftTab] = useState<string>("under5");
   const [heroIdx, setHeroIdx] = useState<number>(0);
   const [addedItems, setAddedItems] = useState<string[]>([]);
   const [goldRate, setGoldRate] = useState<number>(initialGoldRate);
-  const [silverRate, setSilverRate] = useState<number>(385692);
-  const [collections, setCollections] = useState<DynamicCollectionItem[]>(DEFAULT_COLLECTIONS);
+  const [silverRate, setSilverRate] = useState<number>(initialSilverRate);
+  const [collections, setCollections] = useState<DynamicCollectionItem[]>(
+    initialCollections.length > 0 ? initialCollections : DEFAULT_COLLECTIONS,
+  );
   const { addItem } = useCart();
 
   useEffect(() => {
@@ -160,11 +273,13 @@ export default function LandingUI({
   useEffect(() => {
     const fetchCollections = async () => {
       try {
-        const records = await pb.collection("exclusive_collections").getFullList<DynamicCollectionItem>({
-          sort: "sort_order",
-          filter: "featured = true",
-          requestKey: null,
-        });
+        const records = await pb
+          .collection("exclusive_collections")
+          .getFullList<DynamicCollectionItem>({
+            sort: "sort_order",
+            filter: "featured = true",
+            requestKey: null,
+          });
         if (records && records.length > 0) {
           setCollections(records);
         }
@@ -177,7 +292,11 @@ export default function LandingUI({
 
     try {
       pb.collection("exclusive_collections").subscribe("*", (e) => {
-        if (e.action === "update" || e.action === "create" || e.action === "delete") {
+        if (
+          e.action === "update" ||
+          e.action === "create" ||
+          e.action === "delete"
+        ) {
           fetchCollections();
         }
       });
@@ -193,11 +312,24 @@ export default function LandingUI({
     pb.collection("gold_rates")
       .getFullList({ requestKey: null })
       .then((rates: any[]) => {
-        const silver = rates.find(
-          (r) =>
-            String(r.symbol || "").toUpperCase().includes("SILVER") ||
-            String(r.name || "").includes("نقره")
-        );
+        const gold =
+          rates.find((r) => r.symbol === "IR_GOLD_18K") ||
+          rates.find((r) => r.symbol === "geram18") ||
+          rates.find(
+            (r) => r.name?.includes("18") || r.name?.includes("۱۸"),
+          );
+        if (gold && Number(gold.price) > 0) {
+          setGoldRate(Number(gold.price));
+        }
+        const silver =
+          rates.find((r) => r.symbol === "IR_SILVER_925") ||
+          rates.find((r) => r.symbol === "IR_SILVER_999") ||
+          rates.find(
+            (r) =>
+              String(r.symbol || "")
+                .toUpperCase()
+                .includes("SILVER") || String(r.name || "").includes("نقره"),
+          );
         if (silver && Number(silver.price) > 0) {
           setSilverRate(Number(silver.price));
         }
@@ -208,11 +340,17 @@ export default function LandingUI({
       pb.collection("gold_rates").subscribe("*", (e) => {
         if (e.action === "update" || e.action === "create") {
           const rec = e.record as any;
-          if (rec.symbol === "IR_GOLD_18K" || rec.symbol === "geram18" || rec.name?.includes("18")) {
+          if (
+            rec.symbol === "IR_GOLD_18K" ||
+            rec.symbol === "geram18" ||
+            rec.name?.includes("18")
+          ) {
             const parsed = Number(rec.price);
             if (parsed > 0) setGoldRate(parsed);
           } else if (
-            String(rec.symbol || "").toUpperCase().includes("SILVER") ||
+            String(rec.symbol || "")
+              .toUpperCase()
+              .includes("SILVER") ||
             String(rec.name || "").includes("نقره")
           ) {
             const parsed = Number(rec.price);
@@ -235,55 +373,72 @@ export default function LandingUI({
   const displayProducts: DisplayProduct[] = useMemo(() => {
     if (!initialProducts || initialProducts.length === 0) return [];
 
-    return initialProducts
-      .map((p, index) => {
-        const weight = typeof p.weight === "number" && p.weight > 0 ? p.weight : 0;
-        const karat = typeof p.karat === "number" && p.karat > 0 ? p.karat : 18;
+    return initialProducts.map((p, index) => {
+      const weight =
+        typeof p.weight === "number" && p.weight > 0 ? p.weight : 0;
+      const karat = typeof p.karat === "number" && p.karat > 0 ? p.karat : 18;
 
-        const isSilver = isSilverProduct(p);
-        let finalPrice = 0;
-        const priceCalc = calcProductPrice(
-          {
-            weight,
-            karat,
-            wage_percent: p.wage_percent ?? 0,
-            profit_percent: p.profit_percent ?? 7,
-            tax_percent: p.tax_percent ?? 9,
-            metal: isSilver ? "silver" : "gold",
-            fixed_price: typeof p.fixed_price === "number" && p.fixed_price > 0 ? p.fixed_price : null,
-          },
-          isSilver ? silverRate : goldRate
-        );
-
-        if (priceCalc && priceCalc.total > 0) {
-          finalPrice = roundPrice(priceCalc.total);
-        } else {
-          const rawFallback = p?.fixed_price ?? p?.price ?? p?.selling_price;
-          if (typeof rawFallback === "number" && rawFallback > 0) {
-            finalPrice = rawFallback;
-          }
-        }
-
-        return {
-          id: String(p?.id ?? `product-${index}`),
-          metal: "gold",
-          cat: normalizeCategory(p?.category || p?.type, String(p?.title || p?.name || "")),
-          tag: p?.tag ? String(p.tag) : null,
-          name: p?.title || p?.name || "اثر زرگری پرنا زر",
-          desc: p?.short_detail || p?.description || "طلای ۱۸ عیار دست‌ساز با کد استاندارد اتحادیه",
+      const isSilver = isSilverProduct(p);
+      let finalPrice = 0;
+      const priceCalc = calcProductPrice(
+        {
           weight,
           karat,
-          price: finalPrice > 0 ? `${finalPrice.toLocaleString("fa-IR")} تومان` : "تماس بگیرید",
-          rawPrice: finalPrice,
-          image: getProductImage(p),
-          Icon: ProductPlaceholderIcon,
-          rawProduct: p,
-        };
-      });
+          wage_percent: p.wage_percent ?? 0,
+          profit_percent: p.profit_percent ?? 7,
+          tax_percent: p.tax_percent ?? 9,
+          metal: isSilver ? "silver" : "gold",
+          fixed_price:
+            typeof p.fixed_price === "number" && p.fixed_price > 0
+              ? p.fixed_price
+              : null,
+        },
+        goldRate,
+        silverRate,
+      );
+
+      if (priceCalc && priceCalc.total > 0) {
+        finalPrice = roundPrice(priceCalc.total);
+      } else {
+        const rawFallback = p?.fixed_price ?? p?.price ?? p?.selling_price;
+        if (typeof rawFallback === "number" && rawFallback > 0) {
+          finalPrice = roundPrice(rawFallback);
+        }
+      }
+
+      return {
+        id: String(p?.id ?? `product-${index}`),
+        metal: isSilver ? "silver" : "gold",
+        cat: normalizeCategory(
+          p?.category || p?.type,
+          String(p?.title || p?.name || ""),
+          Array.isArray(p?.expand?.category) ? p.expand.category : [],
+        ),
+        tag: p?.tag ? String(p.tag) : null,
+        name: p?.title || p?.name || "اثر زرگری پرنا زر",
+        desc:
+          p?.short_detail ||
+          p?.description ||
+          "طلای ۱۸ عیار دست‌ساز با کد استاندارد اتحادیه",
+        weight,
+        karat,
+        price:
+          finalPrice > 0
+            ? `${finalPrice.toLocaleString("fa-IR")} تومان`
+            : "تماس بگیرید",
+        rawPrice: finalPrice,
+        image: getProductImage(p),
+        Icon: ProductPlaceholderIcon,
+        rawProduct: p,
+      };
+    });
   }, [initialProducts, goldRate, silverRate]);
 
   const filteredProducts = useMemo(() => {
-    const list = filter === "all" ? displayProducts : displayProducts.filter((p) => p.cat === filter);
+    const list =
+      filter === "all"
+        ? displayProducts
+        : displayProducts.filter((p) => p.cat === filter);
     return list.slice(0, 8);
   }, [displayProducts, filter]);
 
@@ -291,11 +446,12 @@ export default function LandingUI({
     const matched = displayProducts.filter((p) => {
       if (giftTab === "silver") return isSilverProduct(p.rawProduct);
       if (giftTab === "under5") return p.rawPrice > 0 && p.rawPrice <= 5000000;
-      if (giftTab === "5to15") return p.rawPrice > 5000000 && p.rawPrice <= 15000000;
+      if (giftTab === "5to15")
+        return p.rawPrice > 5000000 && p.rawPrice <= 15000000;
       if (giftTab === "over15") return p.rawPrice > 15000000;
       return true;
     });
-    return (matched.length > 0 ? matched : displayProducts).slice(0, 4);
+    return matched.slice(0, 4);
   }, [displayProducts, giftTab]);
 
   const handleQuickAdd = (p: DisplayProduct) => {
@@ -311,6 +467,7 @@ export default function LandingUI({
         id: p.id,
         title: p.name,
         name: p.name,
+        price: p.rawPrice,
         image: p.image || "/banner.webp",
         weight: p.weight,
         karat: p.karat,
@@ -325,10 +482,16 @@ export default function LandingUI({
     }, 1800);
   };
 
-  const marqueeCollections = useMemo(() => [...collections, ...collections], [collections]);
+  const marqueeCollections = useMemo(
+    () => [...collections, ...collections],
+    [collections],
+  );
 
   return (
-    <main className="w-full overflow-x-hidden bg-[#FAF5EE] dark:bg-[#140508] transition-colors" dir="rtl">
+    <main
+      className="w-full overflow-x-hidden bg-[#FAF5EE] dark:bg-[#140508] transition-colors"
+      dir="rtl"
+    >
       {/* 1. CINEMATIC HERO (Fixed Copy + Rotating Background) */}
       <section className="relative min-h-[62vh] sm:min-h-[68vh] flex items-center justify-center overflow-hidden bg-[#140508] text-white">
         {HERO_IMAGES.map((img, idx) => (
@@ -337,7 +500,9 @@ export default function LandingUI({
             src={img}
             alt="گالری طلا و نقره پرنا زر"
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${
-              idx === heroIdx ? "opacity-45 scale-105" : "opacity-0 pointer-events-none"
+              idx === heroIdx
+                ? "opacity-45 scale-105"
+                : "opacity-0 pointer-events-none"
             }`}
           />
         ))}
@@ -367,7 +532,8 @@ export default function LandingUI({
           </h1>
 
           <p className="text-xs sm:text-sm text-zinc-200 leading-relaxed max-w-xl mb-7">
-            زیورآلات طلای ۱۸ عیار (۷۵۰) و نقره ۹۲۵ پرنا زر؛ ساخت مستقیم کارگاهی با اجرت شفاف و فاکتور رسمی معتبر.
+            زیورآلات طلای ۱۸ عیار (۷۵۰) و نقره ۹۲۵ پرنا زر؛ ساخت مستقیم کارگاهی
+            با اجرت شفاف و فاکتور رسمی معتبر.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
@@ -382,7 +548,8 @@ export default function LandingUI({
               href="/customer-order"
               className="w-full sm:w-auto px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold rounded-full border border-[#DFB76C]/35 backdrop-blur-md transition flex items-center justify-center gap-2"
             >
-              <Sparkles size={15} className="text-[#DFB76C]" /> سفارش ساخت اختصاصی
+              <Sparkles size={15} className="text-[#DFB76C]" /> سفارش ساخت
+              اختصاصی
             </Link>
           </div>
         </div>
@@ -442,7 +609,9 @@ export default function LandingUI({
               حلقه ست
             </h2>
             <p className="text-xs sm:text-base text-[#6E3A44] dark:text-zinc-300 leading-relaxed">
-              حلقه‌های ست دست‌ساز پرنا زر با طلای ۱۸ عیار استاندارد ۷۵۰، حکاکی اختصاصی تاریخ و نام، و تنظیم دقیق سایز برای ماندگارترین لحظه‌های زندگی شما.
+              حلقه‌های ست دست‌ساز پرنا زر با طلای ۱۸ عیار استاندارد ۷۵۰، حکاکی
+              اختصاصی تاریخ و نام، و تنظیم دقیق سایز برای ماندگارترین لحظه‌های
+              زندگی شما.
             </p>
             <div className="pt-2 flex flex-wrap gap-3">
               <Link
@@ -483,7 +652,11 @@ export default function LandingUI({
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-5 sm:gap-7">
             {displayProducts.slice(0, 4).map((p) => (
-              <Link key={`new-${p.id}`} href={`/products/${p.id}`} className="group block">
+              <Link
+                key={`new-${p.id}`}
+                href={`/products/${p.id}`}
+                className="group block"
+              >
                 <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#FAF6F0] dark:bg-[#1C080E] flex items-center justify-center">
                   {p.image ? (
                     <img
@@ -500,8 +673,12 @@ export default function LandingUI({
                     {p.name}
                   </h3>
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-[#6E3A44] dark:text-zinc-400">{p.weight} گرم</span>
-                    <span className="font-mono font-black text-[#6E1226] dark:text-[#DFB76C]">{p.price}</span>
+                    <span className="text-[#6E3A44] dark:text-zinc-400">
+                      {p.weight} گرم
+                    </span>
+                    <span className="font-mono font-black text-[#6E1226] dark:text-[#DFB76C]">
+                      {p.price}
+                    </span>
                   </div>
                 </div>
               </Link>
@@ -560,9 +737,13 @@ export default function LandingUI({
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-                  <h3 className="text-base font-black font-heading">{c.title}</h3>
+                  <h3 className="text-base font-black font-heading">
+                    {c.title}
+                  </h3>
                   {c.subtitle && (
-                    <p className="text-[11px] text-zinc-300 mt-1 line-clamp-1">{c.subtitle}</p>
+                    <p className="text-[11px] text-zinc-300 mt-1 line-clamp-1">
+                      {c.subtitle}
+                    </p>
                   )}
                 </div>
               </Link>
@@ -572,7 +753,10 @@ export default function LandingUI({
       </section>
 
       {/* 5. VITRINE SHOWCASE (کارت‌های خلوت و لوکس) */}
-      <section id="vitrine" className="max-w-[1320px] mx-auto px-5 sm:px-8 py-14 sm:py-18">
+      <section
+        id="vitrine"
+        className="max-w-[1320px] mx-auto px-5 sm:px-8 py-14 sm:py-18"
+      >
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-3 border-b border-[#3B0B14]/10 dark:border-white/10">
           <div>
             <span className="text-[10px] font-mono tracking-[0.25em] text-[#6E1226] dark:text-[#DFB76C] uppercase font-bold block mb-1">
@@ -601,56 +785,65 @@ export default function LandingUI({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-7">
-          {filteredProducts.map((p) => {
-            const isAdded = addedItems.includes(p.id);
-            return (
-              <div key={p.id} className="group flex flex-col">
-                <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#FAF6F0] dark:bg-[#1C080E] flex items-center justify-center">
-                  <Link href={`/products/${p.id}`} className="h-full w-full flex items-center justify-center">
-                    {p.image ? (
-                      <img
-                        src={p.image}
-                        alt={p.name}
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                    ) : (
-                      <p.Icon />
-                    )}
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => handleQuickAdd(p)}
-                    aria-label={`افزودن ${p.name} به سبد`}
-                    className={`absolute bottom-3 left-3 h-9 w-9 rounded-full flex items-center justify-center shadow-md transition-all cursor-pointer ${
-                      isAdded
-                        ? "bg-emerald-600 text-white opacity-100"
-                        : "bg-white/95 dark:bg-[#140508]/90 text-[#3B0B14] dark:text-[#DFB76C] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 hover:scale-110"
-                    }`}
-                  >
-                    {isAdded ? <Check size={15} /> : <Plus size={16} />}
-                  </button>
-                </div>
+        {filteredProducts.length > 0 ? (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-7">
+            {filteredProducts.map((p) => {
+              const isAdded = addedItems.includes(p.id);
+              return (
+                <div key={p.id} className="group flex flex-col">
+                  <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#FAF6F0] dark:bg-[#1C080E] flex items-center justify-center">
+                    <Link
+                      href={`/products/${p.id}`}
+                      className="h-full w-full flex items-center justify-center"
+                    >
+                      {p.image ? (
+                        <img
+                          src={p.image}
+                          alt={p.name}
+                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                      ) : (
+                        <p.Icon />
+                      )}
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickAdd(p)}
+                      aria-label={`افزودن ${p.name} به سبد خرید`}
+                      className={`absolute bottom-3 left-3 h-9 w-9 rounded-full flex items-center justify-center shadow-md transition-all cursor-pointer ${
+                        isAdded
+                          ? "bg-emerald-600 text-white opacity-100"
+                          : "bg-white/95 dark:bg-[#140508]/90 text-[#3B0B14] dark:text-[#DFB76C] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 hover:scale-110"
+                      }`}
+                    >
+                      {isAdded ? <Check size={15} /> : <Plus size={16} />}
+                    </button>
+                  </div>
 
-                <div className="pt-3 space-y-1">
-                  <Link href={`/products/${p.id}`}>
-                    <h3 className="text-xs sm:text-sm font-black text-[#3B0B14] dark:text-white line-clamp-1 group-hover:text-[#6E1226] dark:group-hover:text-[#DFB76C] transition">
-                      {p.name}
-                    </h3>
-                  </Link>
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-[#6E3A44] dark:text-zinc-400">
-                      {p.weight > 0 ? `${p.weight} گرم` : `عیار ${p.karat}`}
-                    </span>
-                    <span className="font-mono font-black text-[#6E1226] dark:text-[#DFB76C]">
-                      {p.price}
-                    </span>
+                  <div className="pt-3 space-y-1">
+                    <Link href={`/products/${p.id}`}>
+                      <h3 className="text-xs sm:text-sm font-black text-[#3B0B14] dark:text-white line-clamp-1 group-hover:text-[#6E1226] dark:group-hover:text-[#DFB76C] transition">
+                        {p.name}
+                      </h3>
+                    </Link>
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-[#6E3A44] dark:text-zinc-400">
+                        {p.weight > 0 ? `${p.weight} گرم` : `عیار ${p.karat}`}
+                      </span>
+                      <span className="font-mono font-black text-[#6E1226] dark:text-[#DFB76C]">
+                        {p.price}
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 bg-white/70 dark:bg-[#1C080E]/60 py-10 text-center text-xs sm:text-sm font-bold text-[#6E3A44] dark:text-zinc-400">
+            در این دسته‌بندی فعلاً محصولی ثبت نشده است.
+          </div>
+        )}
 
         <div className="mt-12 text-center">
           <Link
@@ -691,10 +884,14 @@ export default function LandingUI({
             ))}
           </div>
         </div>
-        {giftProducts.length > 0 && (
+        {giftProducts.length > 0 ? (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-5 sm:gap-7">
             {giftProducts.map((p) => (
-              <Link key={`gift-${p.id}`} href={`/products/${p.id}`} className="group block">
+              <Link
+                key={`gift-${p.id}`}
+                href={`/products/${p.id}`}
+                className="group block"
+              >
                 <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#FAF6F0] dark:bg-[#1C080E] flex items-center justify-center">
                   {p.image ? (
                     <img
@@ -711,12 +908,20 @@ export default function LandingUI({
                     {p.name}
                   </h3>
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-[#6E3A44] dark:text-zinc-400">{p.weight} گرم</span>
-                    <span className="font-mono font-black text-[#6E1226] dark:text-[#DFB76C]">{p.price}</span>
+                    <span className="text-[#6E3A44] dark:text-zinc-400">
+                      {p.weight} گرم
+                    </span>
+                    <span className="font-mono font-black text-[#6E1226] dark:text-[#DFB76C]">
+                      {p.price}
+                    </span>
                   </div>
                 </div>
               </Link>
             ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 bg-white/70 dark:bg-[#1C080E]/60 py-10 text-center text-xs sm:text-sm font-bold text-[#6E3A44] dark:text-zinc-400">
+            در این بازه بودجه فعلاً محصولی موجود نیست.
           </div>
         )}
       </section>
@@ -735,7 +940,7 @@ export default function LandingUI({
             <span>۴.۹ از ۵ — بیش از ۵۵ نظر</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black text-[#3B0B14] dark:text-white font-heading">
-            مشتریان درباره پرنا زر چی میگن؟
+            تجربه خرید مشتریان پرنا زر
           </h2>
         </div>
 
@@ -755,13 +960,18 @@ export default function LandingUI({
                     <Star size={13} fill="currentColor" />
                     <Star size={13} fill="currentColor" />
                   </span>
-                  <Quote size={16} className="text-[#3B0B14]/20 dark:text-white/20" />
+                  <Quote
+                    size={16}
+                    className="text-[#3B0B14]/20 dark:text-white/20"
+                  />
                 </div>
                 <p className="text-xs text-[#3B0B14] dark:text-zinc-200 leading-relaxed min-h-[48px]">
                   {rev.text}
                 </p>
                 <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#3B0B14]/5 dark:border-white/10">
-                  <span className="text-xs font-black text-[#3B0B14] dark:text-zinc-100">{rev.name}</span>
+                  <span className="text-xs font-black text-[#3B0B14] dark:text-zinc-100">
+                    {rev.name}
+                  </span>
                   <span className="h-7 w-7 rounded-full bg-[#3B0B14]/10 dark:bg-white/10 flex items-center justify-center text-[11px] font-black text-[#6E1226] dark:text-[#DFB76C]">
                     {rev.name.charAt(0)}
                   </span>
@@ -784,7 +994,9 @@ export default function LandingUI({
                 باشگاه مشتریان و ضمانت اصالت پرنا زر
               </h2>
               <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-                با عضویت در باشگاه مشتریان پرنا زر، از تخفیف‌های ویژه اجرت ساخت، اولویت در کالکشن‌های محدود و خدمات رایگان پولیش و آبکاری سالانه بهره‌مند شوید.
+                با عضویت در باشگاه مشتریان پرنا زر، از تخفیف‌های ویژه اجرت ساخت،
+                اولویت در کالکشن‌های محدود و خدمات رایگان پولیش و آبکاری سالانه
+                بهره‌مند شوید.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
@@ -805,31 +1017,50 @@ export default function LandingUI({
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 pt-8 border-t border-[#DFB76C]/20">
             <div className="flex items-start gap-3">
-              <ShieldCheck size={20} className="text-[#DFB76C] shrink-0 mt-0.5" />
+              <ShieldCheck
+                size={20}
+                className="text-[#DFB76C] shrink-0 mt-0.5"
+              />
               <div>
-                <h3 className="text-xs sm:text-sm font-black">کد استاندارد ۷۵۰ / ۹۲۵</h3>
-                <p className="text-[11px] text-zinc-400 mt-1">تضمین قطعی عیار طلا و نقره</p>
+                <h3 className="text-xs sm:text-sm font-black">
+                  کد استاندارد ۷۵۰ / ۹۲۵
+                </h3>
+                <p className="text-[11px] text-zinc-400 mt-1">
+                  تضمین قطعی عیار طلا و نقره
+                </p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <FileText size={20} className="text-[#DFB76C] shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-xs sm:text-sm font-black">فاکتور رسمی معتبر</h3>
-                <p className="text-[11px] text-zinc-400 mt-1">تفکیک دقیق وزن، اجرت و مالیات</p>
+                <h3 className="text-xs sm:text-sm font-black">
+                  فاکتور رسمی معتبر
+                </h3>
+                <p className="text-[11px] text-zinc-400 mt-1">
+                  تفکیک دقیق وزن، اجرت و مالیات
+                </p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <Gem size={20} className="text-[#DFB76C] shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-xs sm:text-sm font-black">اجرت شفاف کارگاهی</h3>
-                <p className="text-[11px] text-zinc-400 mt-1">ساخت مستقیم بدون واسطه</p>
+                <h3 className="text-xs sm:text-sm font-black">
+                  اجرت شفاف کارگاهی
+                </h3>
+                <p className="text-[11px] text-zinc-400 mt-1">
+                  ساخت مستقیم بدون واسطه
+                </p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <Truck size={20} className="text-[#DFB76C] shrink-0 mt-0.5" />
               <div>
-                <h3 className="text-xs sm:text-sm font-black">ارسال بیمه‌شده سراسری</h3>
-                <p className="text-[11px] text-zinc-400 mt-1">بسته‌بندی هدیه لوکس و امن</p>
+                <h3 className="text-xs sm:text-sm font-black">
+                  ارسال بیمه‌شده سراسری
+                </h3>
+                <p className="text-[11px] text-zinc-400 mt-1">
+                  بسته‌بندی هدیه لوکس و امن
+                </p>
               </div>
             </div>
           </div>

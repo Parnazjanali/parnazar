@@ -1,39 +1,41 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
-import Link from "next/link";
 import {
-  BookOpen,
-  Plus,
-  Trash2,
-  Edit3,
-  Search,
-  ExternalLink,
-  RefreshCw,
-  Sparkles,
-  CheckCircle2,
-  XCircle,
-  Eye,
-  Save,
-  X,
   AlertCircle,
-  Clock,
-  Calendar,
-  User,
-  Image as ImageIcon,
   ArrowUpDown,
-  Tag,
-  Check,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  Edit3,
+  ExternalLink,
+  Eye,
   FileText,
-  Filter,
+  Image as ImageIcon,
+  Plus,
+  RefreshCw,
+  Save,
+  Search,
+  Sparkles,
+  Tag,
+  Trash2,
+  X,
+  XCircle,
 } from "lucide-react";
+import Link from "next/link";
+import type React from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { pb } from "@/lib/pocketbase";
-import { recordAuditLogClient } from "@/lib/audit-client";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { recordAuditLogClient } from "@/lib/audit-client";
+import { pb } from "@/lib/pocketbase";
 import { cn } from "@/lib/utils";
 
 /* =========================================================
@@ -71,10 +73,22 @@ const CATEGORY_PRESETS = [
 ];
 
 const PRESET_IMAGES = [
-  { label: "جواهرات و دستبند", url: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=1200&q=80" },
-  { label: "الماس و برلیان", url: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=1200&q=80" },
-  { label: "دستبندهای مینیمال", url: "https://images.unsplash.com/photo-1611591475102-470e91da394e?auto=format&fit=crop&w=1200&q=80" },
-  { label: "سرمایه‌گذاری و شمش", url: "https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?auto=format&fit=crop&w=1200&q=80" },
+  {
+    label: "جواهرات و دستبند",
+    url: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=1200&q=80",
+  },
+  {
+    label: "الماس و برلیان",
+    url: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=1200&q=80",
+  },
+  {
+    label: "دستبندهای مینیمال",
+    url: "https://images.unsplash.com/photo-1611591475102-470e91da394e?auto=format&fit=crop&w=1200&q=80",
+  },
+  {
+    label: "سرمایه‌گذاری و شمش",
+    url: "https://images.unsplash.com/photo-1601121141461-9d6647bca1ed?auto=format&fit=crop&w=1200&q=80",
+  },
   { label: "بنر گالری پرنا زر", url: "/banner.webp" },
   { label: "طلای ۱۸ عیار", url: "/gold.webp" },
 ];
@@ -84,7 +98,9 @@ export default function DashboardBlogPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft" | "featured">("all");
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "published" | "draft" | "featured"
+  >("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
   // Modal State
@@ -140,7 +156,11 @@ export default function DashboardBlogPage() {
     // Subscribe to realtime updates
     try {
       pb.collection("blog_posts").subscribe("*", (e) => {
-        if (e.action === "create" || e.action === "update" || e.action === "delete") {
+        if (
+          e.action === "create" ||
+          e.action === "update" ||
+          e.action === "delete"
+        ) {
           fetchData();
         }
       });
@@ -148,7 +168,7 @@ export default function DashboardBlogPage() {
         pb.collection("blog_posts").unsubscribe("*");
       };
     } catch {}
-  }, []);
+  }, [fetchData]);
 
   /* =========================================================
      Open Add / Edit Modal
@@ -220,7 +240,10 @@ export default function DashboardBlogPage() {
       return;
     }
 
-    const normalizedSlug = formData.slug.trim().toLowerCase().replace(/\s+/g, "-");
+    const normalizedSlug = formData.slug
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, "-");
 
     setSaving(true);
     try {
@@ -279,14 +302,16 @@ export default function DashboardBlogPage() {
   const handleTogglePublished = async (post: BlogPostItem) => {
     try {
       const newStatus = !post.published;
-      await pb.collection("blog_posts").update(post.id, { published: newStatus });
+      await pb
+        .collection("blog_posts")
+        .update(post.id, { published: newStatus });
       toast.success(
         newStatus
           ? `مقاله «${post.title}» منتشر شد.`
-          : `مقاله «${post.title}» به حالت پیش‌نویس درآمد.`
+          : `مقاله «${post.title}» به حالت پیش‌نویس درآمد.`,
       );
       fetchData();
-    } catch (err: any) {
+    } catch (_err: any) {
       toast.error("خطا در تغییر وضعیت انتشار");
     }
   };
@@ -328,8 +353,8 @@ export default function DashboardBlogPage() {
         !q ||
         p.title.toLowerCase().includes(q) ||
         p.slug.toLowerCase().includes(q) ||
-        (p.excerpt && p.excerpt.toLowerCase().includes(q)) ||
-        (p.tags && p.tags.toLowerCase().includes(q));
+        p.excerpt?.toLowerCase().includes(q) ||
+        p.tags?.toLowerCase().includes(q);
 
       const matchCategory =
         selectedCategory === "all" || p.category === selectedCategory;
@@ -349,7 +374,6 @@ export default function DashboardBlogPage() {
 
   return (
     <div className="space-y-8" dir="rtl">
-      
       {/* هدر بخش مدیریت وبلاگ */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#3B0B14]/10 pb-6 dark:border-white/10">
         <div>
@@ -362,7 +386,8 @@ export default function DashboardBlogPage() {
             </h1>
           </div>
           <p className="text-xs sm:text-sm text-[#6E3A44] dark:text-zinc-400">
-            ایجاد، ویرایش، مدیریت وضعیت انتشار و حذف مقالات در جدول blog_posts پاکت‌بیس.
+            ایجاد، ویرایش، مدیریت وضعیت انتشار و حذف مقالات در جدول blog_posts
+            پاکت‌بیس.
           </p>
         </div>
 
@@ -390,20 +415,26 @@ export default function DashboardBlogPage() {
 
       {/* کارت‌های آماری */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        
         <Card className="rounded-2xl border-[#3B0B14]/10 bg-white/70 backdrop-blur-sm dark:border-white/10 dark:bg-[#1C080E]/70 shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">تعداد کل مقالات</CardDescription>
+            <CardDescription className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
+              تعداد کل مقالات
+            </CardDescription>
             <CardTitle className="text-2xl font-black text-[#3B0B14] dark:text-white font-mono flex items-center justify-between">
               <span>{posts.length}</span>
-              <FileText size={20} className="text-[#8B142D] dark:text-[#DFB76C] opacity-80" />
+              <FileText
+                size={20}
+                className="text-[#8B142D] dark:text-[#DFB76C] opacity-80"
+              />
             </CardTitle>
           </CardHeader>
         </Card>
 
         <Card className="rounded-2xl border-[#3B0B14]/10 bg-white/70 backdrop-blur-sm dark:border-white/10 dark:bg-[#1C080E]/70 shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">منتشر شده در سایت</CardDescription>
+            <CardDescription className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
+              منتشر شده در سایت
+            </CardDescription>
             <CardTitle className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono flex items-center justify-between">
               <span>{posts.filter((p) => p.published).length}</span>
               <CheckCircle2 size={20} className="opacity-80" />
@@ -413,7 +444,9 @@ export default function DashboardBlogPage() {
 
         <Card className="rounded-2xl border-[#3B0B14]/10 bg-white/70 backdrop-blur-sm dark:border-white/10 dark:bg-[#1C080E]/70 shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">برگزیده تحریریه</CardDescription>
+            <CardDescription className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
+              برگزیده تحریریه
+            </CardDescription>
             <CardTitle className="text-2xl font-black text-amber-600 dark:text-[#DFB76C] font-mono flex items-center justify-between">
               <span>{posts.filter((p) => p.featured).length}</span>
               <Sparkles size={20} className="opacity-90" />
@@ -423,21 +456,27 @@ export default function DashboardBlogPage() {
 
         <Card className="rounded-2xl border-[#3B0B14]/10 bg-white/70 backdrop-blur-sm dark:border-white/10 dark:bg-[#1C080E]/70 shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">مجموع بازدید مقالات</CardDescription>
+            <CardDescription className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
+              مجموع بازدید مقالات
+            </CardDescription>
             <CardTitle className="text-2xl font-black text-[#3B0B14] dark:text-white font-mono flex items-center justify-between">
               <span>{totalViews.toLocaleString("fa-IR")}</span>
-              <Eye size={20} className="text-[#8B142D] dark:text-[#DFB76C] opacity-80" />
+              <Eye
+                size={20}
+                className="text-[#8B142D] dark:text-[#DFB76C] opacity-80"
+              />
             </CardTitle>
           </CardHeader>
         </Card>
-
       </div>
 
       {/* فیلترها و نوار جستجو */}
       <div className="flex flex-col lg:flex-row gap-3 items-center justify-between bg-white dark:bg-[#1C080E] p-4 rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 shadow-xs">
-        
         <div className="relative w-full lg:w-80">
-          <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6E3A44] dark:text-zinc-400" />
+          <Search
+            size={16}
+            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6E3A44] dark:text-zinc-400"
+          />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -447,7 +486,6 @@ export default function DashboardBlogPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-          
           {/* فیلتر دسته‌بندی */}
           <select
             value={selectedCategory}
@@ -456,7 +494,9 @@ export default function DashboardBlogPage() {
           >
             <option value="all">همه دسته‌ها</option>
             {CATEGORY_PRESETS.map((c) => (
-              <option key={c} value={c}>{c}</option>
+              <option key={c} value={c}>
+                {c}
+              </option>
             ))}
           </select>
 
@@ -468,7 +508,8 @@ export default function DashboardBlogPage() {
               onClick={() => setStatusFilter("all")}
               className={cn(
                 "rounded-xl text-xs h-8 px-2.5",
-                statusFilter === "all" && "bg-[#3B0B14] text-white dark:bg-[#DFB76C] dark:text-[#140508]"
+                statusFilter === "all" &&
+                  "bg-[#3B0B14] text-white dark:bg-[#DFB76C] dark:text-[#140508]",
               )}
             >
               همه ({posts.length})
@@ -479,7 +520,8 @@ export default function DashboardBlogPage() {
               onClick={() => setStatusFilter("published")}
               className={cn(
                 "rounded-xl text-xs h-8 px-2.5",
-                statusFilter === "published" && "bg-[#3B0B14] text-white dark:bg-[#DFB76C] dark:text-[#140508]"
+                statusFilter === "published" &&
+                  "bg-[#3B0B14] text-white dark:bg-[#DFB76C] dark:text-[#140508]",
               )}
             >
               منتشر شده
@@ -490,7 +532,8 @@ export default function DashboardBlogPage() {
               onClick={() => setStatusFilter("draft")}
               className={cn(
                 "rounded-xl text-xs h-8 px-2.5",
-                statusFilter === "draft" && "bg-[#3B0B14] text-white dark:bg-[#DFB76C] dark:text-[#140508]"
+                statusFilter === "draft" &&
+                  "bg-[#3B0B14] text-white dark:bg-[#DFB76C] dark:text-[#140508]",
               )}
             >
               پیش‌نویس
@@ -501,15 +544,14 @@ export default function DashboardBlogPage() {
               onClick={() => setStatusFilter("featured")}
               className={cn(
                 "rounded-xl text-xs h-8 px-2.5",
-                statusFilter === "featured" && "bg-[#3B0B14] text-white dark:bg-[#DFB76C] dark:text-[#140508]"
+                statusFilter === "featured" &&
+                  "bg-[#3B0B14] text-white dark:bg-[#DFB76C] dark:text-[#140508]",
               )}
             >
               ویژه
             </Button>
           </div>
-
         </div>
-
       </div>
 
       {/* لیست مقالات در قالب جدول/کارت */}
@@ -519,9 +561,16 @@ export default function DashboardBlogPage() {
         </div>
       ) : filteredPosts.length === 0 ? (
         <div className="py-16 text-center rounded-2xl border border-dashed border-[#3B0B14]/20 bg-white/50 dark:bg-black/20 p-8 space-y-3">
-          <BookOpen size={36} className="mx-auto text-[#8B142D] dark:text-[#DFB76C] opacity-50" />
-          <p className="text-sm font-bold text-[#3B0B14] dark:text-white">مقاله‌ای یافت نشد.</p>
-          <p className="text-xs text-[#6E3A44] dark:text-zinc-400">می‌توانید مقاله جدیدی با دکمه بالا بنویسید.</p>
+          <BookOpen
+            size={36}
+            className="mx-auto text-[#8B142D] dark:text-[#DFB76C] opacity-50"
+          />
+          <p className="text-sm font-bold text-[#3B0B14] dark:text-white">
+            مقاله‌ای یافت نشد.
+          </p>
+          <p className="text-xs text-[#6E3A44] dark:text-zinc-400">
+            می‌توانید مقاله جدیدی با دکمه بالا بنویسید.
+          </p>
         </div>
       ) : (
         <div className="bg-white dark:bg-[#1C080E] rounded-3xl border border-[#3B0B14]/10 dark:border-white/10 overflow-hidden shadow-xs">
@@ -543,7 +592,6 @@ export default function DashboardBlogPage() {
                     key={post.id}
                     className="hover:bg-[#FAF8F5]/60 dark:hover:bg-white/[0.02] transition-colors"
                   >
-                    
                     {/* کاور و عنوان */}
                     <td className="py-4 px-4 max-w-xs">
                       <div className="flex items-center gap-3">
@@ -553,7 +601,8 @@ export default function DashboardBlogPage() {
                             alt={post.title}
                             className="h-full w-full object-cover"
                             onError={(e) => {
-                              (e.target as HTMLImageElement).src = "/banner.webp";
+                              (e.target as HTMLImageElement).src =
+                                "/banner.webp";
                             }}
                           />
                         </div>
@@ -571,7 +620,10 @@ export default function DashboardBlogPage() {
                     {/* دسته‌بندی */}
                     <td className="py-4 px-4">
                       <div className="flex items-center gap-1.5">
-                        <Badge variant="outline" className="text-[11px] font-bold border-[#DFB76C]/40 bg-[#DFB76C]/10 text-[#8B142D] dark:text-[#DFB76C]">
+                        <Badge
+                          variant="outline"
+                          className="text-[11px] font-bold border-[#DFB76C]/40 bg-[#DFB76C]/10 text-[#8B142D] dark:text-[#DFB76C]"
+                        >
                           {post.category || "عمومی"}
                         </Badge>
                         {post.featured && (
@@ -603,7 +655,7 @@ export default function DashboardBlogPage() {
                           "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer",
                           post.published
                             ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
-                            : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700"
+                            : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700",
                         )}
                         title="برای تغییر وضعیت کلیک کنید"
                       >
@@ -639,7 +691,10 @@ export default function DashboardBlogPage() {
                           className="h-8 px-2.5 rounded-xl border-[#3B0B14]/20 hover:border-[#8B142D] hover:bg-[#8B142D]/10 text-xs font-bold"
                           title="ویرایش مقاله"
                         >
-                          <Edit3 size={13} className="ml-1 text-[#8B142D] dark:text-[#DFB76C]" />
+                          <Edit3
+                            size={13}
+                            className="ml-1 text-[#8B142D] dark:text-[#DFB76C]"
+                          />
                           <span>ویرایش</span>
                         </Button>
 
@@ -666,7 +721,6 @@ export default function DashboardBlogPage() {
                         </Button>
                       </div>
                     </td>
-
                   </tr>
                 ))}
               </tbody>
@@ -681,7 +735,6 @@ export default function DashboardBlogPage() {
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
           <div className="w-full max-w-3xl max-h-[92vh] overflow-y-auto bg-white dark:bg-[#140508] rounded-3xl border border-[#3B0B14]/15 dark:border-white/15 p-6 sm:p-8 shadow-2xl space-y-6">
-            
             {/* سربرگ مودال */}
             <div className="flex items-center justify-between border-b border-[#3B0B14]/10 dark:border-white/10 pb-4">
               <div className="flex items-center gap-2">
@@ -689,7 +742,9 @@ export default function DashboardBlogPage() {
                   {editingPost ? <Edit3 size={18} /> : <Plus size={18} />}
                 </span>
                 <h2 className="text-lg font-black text-[#3B0B14] dark:text-white font-heading">
-                  {editingPost ? `ویرایش «${editingPost.title}»` : "نگارش مقاله جدید در مجله پرنا زر"}
+                  {editingPost
+                    ? `ویرایش «${editingPost.title}»`
+                    : "نگارش مقاله جدید در مجله پرنا زر"}
                 </h2>
               </div>
               <button
@@ -701,10 +756,8 @@ export default function DashboardBlogPage() {
             </div>
 
             <form onSubmit={handleSave} className="space-y-4">
-              
               {/* عنوان و نامک */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200">
                     عنوان مقاله <span className="text-red-500">*</span>
@@ -712,7 +765,9 @@ export default function DashboardBlogPage() {
                   <Input
                     required
                     value={formData.title}
-                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, title: e.target.value })
+                    }
                     onBlur={() => {
                       if (!formData.slug.trim()) handleGenerateSlug();
                     }}
@@ -724,7 +779,8 @@ export default function DashboardBlogPage() {
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200">
-                      نامک انگلیسی (Slug) <span className="text-red-500">*</span>
+                      نامک انگلیسی (Slug){" "}
+                      <span className="text-red-500">*</span>
                     </label>
                     <button
                       type="button"
@@ -738,24 +794,26 @@ export default function DashboardBlogPage() {
                     required
                     dir="ltr"
                     value={formData.slug}
-                    onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, slug: e.target.value })
+                    }
                     placeholder="e.g. how-to-identify-real-gold"
                     className="rounded-xl text-xs font-mono text-left"
                   />
                 </div>
-
               </div>
 
               {/* دسته‌بندی و نویسنده و زمان مطالعه */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200">
                     دسته‌بندی موضوعی
                   </label>
                   <Input
                     value={formData.category}
-                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, category: e.target.value })
+                    }
                     placeholder="راهنمای خرید، ترندها، ..."
                     className="rounded-xl text-xs"
                   />
@@ -764,7 +822,9 @@ export default function DashboardBlogPage() {
                       <button
                         key={cp}
                         type="button"
-                        onClick={() => setFormData({ ...formData, category: cp })}
+                        onClick={() =>
+                          setFormData({ ...formData, category: cp })
+                        }
                         className="text-[9.5px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-[#8B142D]"
                       >
                         {cp}
@@ -779,7 +839,9 @@ export default function DashboardBlogPage() {
                   </label>
                   <Input
                     value={formData.author}
-                    onChange={(e) => setFormData({ ...formData, author: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, author: e.target.value })
+                    }
                     placeholder="تیم تحریریه پرنا زر"
                     className="rounded-xl text-xs"
                   />
@@ -791,22 +853,28 @@ export default function DashboardBlogPage() {
                   </label>
                   <Input
                     value={formData.read_time}
-                    onChange={(e) => setFormData({ ...formData, read_time: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, read_time: e.target.value })
+                    }
                     placeholder="مثلاً: ۵ دقیقه"
                     className="rounded-xl text-xs"
                   />
                 </div>
-
               </div>
 
               {/* تصویر کاور مقاله */}
               <div className="space-y-2 border border-[#3B0B14]/10 dark:border-white/10 p-3.5 rounded-2xl bg-[#FAF8F5]/60 dark:bg-black/20">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200 flex items-center gap-1.5">
-                    <ImageIcon size={14} className="text-[#8B142D] dark:text-[#DFB76C]" />
+                    <ImageIcon
+                      size={14}
+                      className="text-[#8B142D] dark:text-[#DFB76C]"
+                    />
                     <span>آدرس تصویر کاور مقاله</span>
                   </label>
-                  <span className="text-[10px] text-[#6E3A44] dark:text-zinc-400">پیش‌فرض‌های سریع زیر:</span>
+                  <span className="text-[10px] text-[#6E3A44] dark:text-zinc-400">
+                    پیش‌فرض‌های سریع زیر:
+                  </span>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
@@ -814,12 +882,14 @@ export default function DashboardBlogPage() {
                     <button
                       key={img.label}
                       type="button"
-                      onClick={() => setFormData({ ...formData, image: img.url })}
+                      onClick={() =>
+                        setFormData({ ...formData, image: img.url })
+                      }
                       className={cn(
                         "text-[10px] px-2 py-0.5 rounded-md border transition font-bold cursor-pointer",
                         formData.image === img.url
                           ? "bg-[#3B0B14] text-white border-[#3B0B14] dark:bg-[#DFB76C] dark:text-[#140508]"
-                          : "bg-white dark:bg-zinc-800 text-[#3B0B14] dark:text-zinc-200 border-zinc-200 dark:border-zinc-700 hover:border-[#8B142D]"
+                          : "bg-white dark:bg-zinc-800 text-[#3B0B14] dark:text-zinc-200 border-zinc-200 dark:border-zinc-700 hover:border-[#8B142D]",
                       )}
                     >
                       {img.label}
@@ -830,7 +900,9 @@ export default function DashboardBlogPage() {
                 <Input
                   dir="ltr"
                   value={formData.image}
-                  onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, image: e.target.value })
+                  }
                   placeholder="https://... یا /banner.webp"
                   className="rounded-xl text-xs font-mono text-left"
                 />
@@ -844,7 +916,9 @@ export default function DashboardBlogPage() {
                 <textarea
                   rows={2}
                   value={formData.excerpt}
-                  onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, excerpt: e.target.value })
+                  }
                   placeholder="خلاصه‌ای دو تا سه خطی از محتوای مقاله..."
                   className="w-full p-3 rounded-xl border border-input bg-transparent text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 />
@@ -854,7 +928,8 @@ export default function DashboardBlogPage() {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200">
-                    متن کامل مقاله (پشتیبانی از سرفصل‌های ## و ### و نقل قول &gt;)
+                    متن کامل مقاله (پشتیبانی از سرفصل‌های ## و ### و نقل قول
+                    &gt;)
                   </label>
                   <div className="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-800 p-0.5 rounded-lg text-[10.5px]">
                     <button
@@ -864,7 +939,7 @@ export default function DashboardBlogPage() {
                         "px-2.5 py-0.5 rounded-md font-bold transition",
                         previewTab === "edit"
                           ? "bg-white dark:bg-[#140508] text-[#3B0B14] dark:text-white shadow-2xs"
-                          : "text-zinc-500 hover:text-zinc-800"
+                          : "text-zinc-500 hover:text-zinc-800",
                       )}
                     >
                       ویرایشگر
@@ -876,7 +951,7 @@ export default function DashboardBlogPage() {
                         "px-2.5 py-0.5 rounded-md font-bold transition",
                         previewTab === "preview"
                           ? "bg-white dark:bg-[#140508] text-[#3B0B14] dark:text-white shadow-2xs"
-                          : "text-zinc-500 hover:text-zinc-800"
+                          : "text-zinc-500 hover:text-zinc-800",
                       )}
                     >
                       پیش‌نمایش زنده
@@ -888,18 +963,22 @@ export default function DashboardBlogPage() {
                   <textarea
                     rows={8}
                     value={formData.content}
-                    onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, content: e.target.value })
+                    }
                     placeholder="متن کامل مقاله خود را اینجا وارد کنید..."
                     className="w-full p-3 rounded-xl border border-input bg-transparent text-xs leading-loose focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring font-sans"
                   />
                 ) : (
                   <div className="p-4 rounded-xl border border-dashed border-[#DFB76C]/40 bg-[#FAF8F5]/60 dark:bg-black/30 min-h-[160px] text-xs leading-relaxed space-y-2">
                     {formData.content ? (
-                      formData.content.split("\n").map((para, i) => (
-                        <p key={i}>{para}</p>
-                      ))
+                      formData.content
+                        .split("\n")
+                        .map((para, i) => <p key={i}>{para}</p>)
                     ) : (
-                      <span className="text-zinc-400">متنی برای پیش‌نمایش وجود ندارد.</span>
+                      <span className="text-zinc-400">
+                        متنی برای پیش‌نمایش وجود ندارد.
+                      </span>
                     )}
                   </div>
                 )}
@@ -907,7 +986,6 @@ export default function DashboardBlogPage() {
 
               {/* برچسب‌ها و تنظیمات انتشار */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200 flex items-center gap-1">
                     <Tag size={13} className="text-[#DFB76C]" />
@@ -915,7 +993,9 @@ export default function DashboardBlogPage() {
                   </label>
                   <Input
                     value={formData.tags}
-                    onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, tags: e.target.value })
+                    }
                     placeholder="طلا, عیار ۱۸, راهنمای خرید"
                     className="rounded-xl text-xs"
                   />
@@ -930,11 +1010,15 @@ export default function DashboardBlogPage() {
                     type="number"
                     min={1}
                     value={formData.sort_order}
-                    onChange={(e) => setFormData({ ...formData, sort_order: Number(e.target.value) || 1 })}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        sort_order: Number(e.target.value) || 1,
+                      })
+                    }
                     className="rounded-xl text-xs font-mono"
                   />
                 </div>
-
               </div>
 
               {/* سوئیچ‌های چک‌باکس */}
@@ -943,7 +1027,9 @@ export default function DashboardBlogPage() {
                   <input
                     type="checkbox"
                     checked={formData.published}
-                    onChange={(e) => setFormData({ ...formData, published: e.target.checked })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, published: e.target.checked })
+                    }
                     className="w-4 h-4 rounded border-gray-300 text-[#3B0B14] focus:ring-[#8B142D] accent-[#3B0B14] dark:accent-[#DFB76C]"
                   />
                   <span className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200">
@@ -955,7 +1041,9 @@ export default function DashboardBlogPage() {
                   <input
                     type="checkbox"
                     checked={formData.featured}
-                    onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, featured: e.target.checked })
+                    }
                     className="w-4 h-4 rounded border-gray-300 text-[#3B0B14] focus:ring-[#8B142D] accent-[#3B0B14] dark:accent-[#DFB76C]"
                   />
                   <span className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200 flex items-center gap-1">
@@ -981,12 +1069,16 @@ export default function DashboardBlogPage() {
                   className="rounded-xl bg-[#3B0B14] hover:bg-[#8B142D] text-white dark:bg-[#DFB76C] dark:text-[#140508] dark:hover:bg-[#EAD9A0] text-xs font-bold gap-1.5 shadow-md"
                 >
                   <Save size={15} />
-                  <span>{saving ? "در حال ذخیره..." : editingPost ? "ذخیره تغییرات مقاله" : "انتشار مقاله جدید"}</span>
+                  <span>
+                    {saving
+                      ? "در حال ذخیره..."
+                      : editingPost
+                        ? "ذخیره تغییرات مقاله"
+                        : "انتشار مقاله جدید"}
+                  </span>
                 </Button>
               </div>
-
             </form>
-
           </div>
         </div>
       )}
@@ -1005,12 +1097,18 @@ export default function DashboardBlogPage() {
                 <h3 className="text-base font-black font-heading text-[#3B0B14] dark:text-white">
                   حذف مقاله
                 </h3>
-                <p className="text-xs text-[#6E3A44] dark:text-zinc-400">این عملیات قابل بازگشت نیست.</p>
+                <p className="text-xs text-[#6E3A44] dark:text-zinc-400">
+                  این عملیات قابل بازگشت نیست.
+                </p>
               </div>
             </div>
 
             <p className="text-xs sm:text-sm text-[#3B0B14] dark:text-zinc-200 leading-relaxed">
-              آیا از حذف مقاله «<strong className="font-bold text-rose-600">{postToDelete.title}</strong>» اطمینان دارید؟
+              آیا از حذف مقاله «
+              <strong className="font-bold text-rose-600">
+                {postToDelete.title}
+              </strong>
+              » اطمینان دارید؟
             </p>
 
             <div className="flex items-center justify-end gap-2.5 pt-3">
@@ -1039,7 +1137,6 @@ export default function DashboardBlogPage() {
           </div>
         </div>
       )}
-
     </div>
   );
 }

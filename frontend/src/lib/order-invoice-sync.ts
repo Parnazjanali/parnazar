@@ -1,6 +1,6 @@
+import { recordAuditLogClient } from "@/lib/audit-client";
 import pb from "@/lib/pocketbase";
 import { getGoldGramPrice } from "@/lib/product-detail";
-import { recordAuditLogClient } from "@/lib/audit-client";
 
 export interface SyncOptions {
   forceStatus?: "pending" | "paid" | "processing" | "delivered" | "cancelled";
@@ -47,14 +47,16 @@ export interface SettlementRecord {
 /**
  * دریافت فاکتور متصل به یک سفارش (در صورت وجود)
  */
-export async function getInvoiceForOrder(orderId: string, customPb?: any): Promise<InvoiceRecord | null> {
+export async function getInvoiceForOrder(
+  orderId: string,
+  customPb?: any,
+): Promise<InvoiceRecord | null> {
   if (!orderId) return null;
   const client = customPb || pb;
   try {
-    const record = await client.collection("invoices").getFirstListItem(
-      `order = "${orderId}"`,
-      { requestKey: null }
-    );
+    const record = await client
+      .collection("invoices")
+      .getFirstListItem(`order = "${orderId}"`, { requestKey: null });
     return record as InvoiceRecord;
   } catch {
     return null;
@@ -64,14 +66,16 @@ export async function getInvoiceForOrder(orderId: string, customPb?: any): Promi
 /**
  * دریافت رکورد تسویه متصل به یک فاکتور یا سفارش
  */
-export async function getSettlementForInvoice(invoiceId: string, customPb?: any): Promise<SettlementRecord | null> {
+export async function getSettlementForInvoice(
+  invoiceId: string,
+  customPb?: any,
+): Promise<SettlementRecord | null> {
   if (!invoiceId) return null;
   const client = customPb || pb;
   try {
-    const record = await client.collection("settlements").getFirstListItem(
-      `invoice = "${invoiceId}"`,
-      { requestKey: null }
-    );
+    const record = await client
+      .collection("settlements")
+      .getFirstListItem(`invoice = "${invoiceId}"`, { requestKey: null });
     return record as SettlementRecord;
   } catch {
     return null;
@@ -88,7 +92,7 @@ export async function getSettlementForInvoice(invoiceId: string, customPb?: any)
 export async function syncOrderToInvoiceAndSettlement(
   orderId: string,
   options?: SyncOptions,
-  customPb?: any
+  customPb?: any,
 ): Promise<{
   invoice: InvoiceRecord;
   settlement?: SettlementRecord | null;
@@ -116,14 +120,9 @@ export async function syncOrderToInvoiceAndSettlement(
     order.status === "paid";
 
   const customerName =
-    order.shippingFullName ||
-    order.expand?.user?.name ||
-    "مشتری فروشگاه";
+    order.shippingFullName || order.expand?.user?.name || "مشتری فروشگاه";
 
-  const customerPhone =
-    order.shippingPhone ||
-    order.expand?.user?.phone ||
-    "";
+  const customerPhone = order.shippingPhone || order.expand?.user?.phone || "";
 
   const customerAddress = [
     order.shippingProvince || order.expand?.address?.province,
@@ -191,12 +190,14 @@ export async function syncOrderToInvoiceAndSettlement(
           paymentStatus: "paid",
           paidAmount: totalAmount,
         },
-        { requestKey: null }
+        { requestKey: null },
       );
     }
   } else {
     // صدور فاکتور جدید
-    const generatedInvoiceNumber = `SRV-${new Date().getFullYear().toString().slice(-2)}${(new Date().getMonth() + 1)
+    const generatedInvoiceNumber = `SRV-${new Date().getFullYear().toString().slice(-2)}${(
+      new Date().getMonth() + 1
+    )
       .toString()
       .padStart(2, "0")}-${Math.floor(1000 + Math.random() * 9000)}`;
 
@@ -216,9 +217,11 @@ export async function syncOrderToInvoiceAndSettlement(
       sellerName: "گالری طلا پرنا زر",
     };
 
-    existingInvoice = (await client.collection("invoices").create(invoicePayload, {
-      requestKey: null,
-    })) as InvoiceRecord;
+    existingInvoice = (await client
+      .collection("invoices")
+      .create(invoicePayload, {
+        requestKey: null,
+      })) as InvoiceRecord;
     createdNewInvoice = true;
 
     // ثبت لاگ خودکار صدور فاکتور
@@ -226,7 +229,7 @@ export async function syncOrderToInvoiceAndSettlement(
       category: "invoice",
       title: `صدور خودکار فاکتور #${generatedInvoiceNumber}`,
       description: `فاکتور سفارش #${orderNumber} به مبلغ ${totalAmount.toLocaleString(
-        "fa-IR"
+        "fa-IR",
       )} تومان به صورت خودکار صادر شد. وضعیت پرداخت: ${isPaid ? "تسویه کامل" : "در انتظار پرداخت"}`,
       level: "info",
       targetId: existingInvoice?.id || "",
@@ -242,14 +245,21 @@ export async function syncOrderToInvoiceAndSettlement(
 
   // ۳. بررسی و ثبت رکورد تسویه (Settlement) در صورت پرداخت آنلاین یا تایید واریز
   if (isPaid && existingInvoice) {
-    const existingSettlement = await getSettlementForInvoice(existingInvoice.id, client);
+    const existingSettlement = await getSettlementForInvoice(
+      existingInvoice.id,
+      client,
+    );
 
     if (existingSettlement) {
       settlementRecord = existingSettlement;
     } else {
       try {
-        const method = options?.paymentMethod || (order.paymentStatus === "paid" ? "online" : "card_to_card");
-        const tracking = options?.trackingCode || `TXN-${orderNumber}-${Math.floor(100 + Math.random() * 900)}`;
+        const method =
+          options?.paymentMethod ||
+          (order.paymentStatus === "paid" ? "online" : "card_to_card");
+        const tracking =
+          options?.trackingCode ||
+          `TXN-${orderNumber}-${Math.floor(100 + Math.random() * 900)}`;
 
         settlementRecord = (await client.collection("settlements").create(
           {
@@ -262,15 +272,17 @@ export async function syncOrderToInvoiceAndSettlement(
             settledAt: new Date().toISOString(),
             notes: options?.notes || "تسویه خودکار پس از تایید مالی سفارش",
           },
-          { requestKey: null }
+          { requestKey: null },
         )) as SettlementRecord;
         createdNewSettlement = true;
 
         void recordAuditLogClient({
           category: "order",
           title: `ثبت خودکار سند تسویه فاکتور #${existingInvoice.invoiceNumber}`,
-          description: `سند تسویه سفارش #${orderNumber} به مبلغ ${(options?.settledAmount ?? totalAmount).toLocaleString(
-            "fa-IR"
+          description: `سند تسویه سفارش #${orderNumber} به مبلغ ${(
+            options?.settledAmount ?? totalAmount
+          ).toLocaleString(
+            "fa-IR",
           )} تومان از طریق ${method === "online" ? "درگاه پرداخت آنلاین" : "کارت به کارت"} در سامانه ثبت گردید.`,
           level: "info",
           targetId: settlementRecord?.id || "",
@@ -307,7 +319,7 @@ export async function confirmOrderDepositAndSettle(
     amount?: number;
     notes?: string;
   },
-  customPb?: any
+  customPb?: any,
 ) {
   const client = customPb || pb;
   // ۱. آپدیت وضعیت پرداخت سفارش در دیتابیس
@@ -317,18 +329,22 @@ export async function confirmOrderDepositAndSettle(
       paymentStatus: "paid",
       status: "processing", // پس از پرداخت، سفارش وارد صف ساخت/آماده‌سازی کارگاه می‌شود
     },
-    { requestKey: null }
+    { requestKey: null },
   );
 
   // ۲. فراخوانی موتور تسویه و فاکتور
-  const result = await syncOrderToInvoiceAndSettlement(orderId, {
-    forcePaymentStatus: "paid",
-    forceStatus: "processing",
-    paymentMethod: settlementData.paymentMethod,
-    trackingCode: settlementData.trackingCode,
-    settledAmount: settlementData.amount,
-    notes: settlementData.notes,
-  }, client);
+  const result = await syncOrderToInvoiceAndSettlement(
+    orderId,
+    {
+      forcePaymentStatus: "paid",
+      forceStatus: "processing",
+      paymentMethod: settlementData.paymentMethod,
+      trackingCode: settlementData.trackingCode,
+      settledAmount: settlementData.amount,
+      notes: settlementData.notes,
+    },
+    client,
+  );
 
   return result;
 }

@@ -1,56 +1,47 @@
 "use client";
 
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import {
+  AlertCircle,
+  Archive,
+  ArrowUpDown,
+  Boxes,
+  Check,
+  CircleDot,
+  Coins,
+  Copy,
+  Crown,
+  Edit3,
+  Eye,
+  Filter,
+  Gem,
+  PackageCheck,
+  Percent,
+  Plus,
+  RefreshCw,
+  Scale,
+  Search,
+  Sparkles,
+  Trash2,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  Plus,
-  Search,
-  Filter,
-  Edit3,
-  Trash2,
-  Eye,
-  RefreshCw,
-  Gem,
-  Sparkles,
-  Crown,
-  Coins,
-  CircleDot,
-  CheckCircle2,
-  AlertCircle,
-  Package,
-  X,
-  Layers,
-  ChevronLeft,
-  Boxes,
-  Scale,
-  Percent,
-  ShieldCheck,
-  ArrowUpDown,
-  Copy,
-  Check,
-  PackageCheck,
-  PackageX,
-  ExternalLink,
-  CircleDollarSign,
-  TrendingUp,
-  Archive,
-} from "lucide-react";
+import type React from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-
-import pb from "@/lib/pocketbase";
-import { getMetalGramPrices } from "@/lib/product-detail";
-import { calculateDynamicGoldPrice, isSilverProduct } from "@/lib/products";
-import { recordAuditLogClient } from "@/lib/audit-client";
 import DashboardStatCard from "@/components/dashboard/DashboardStatCard";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -59,15 +50,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { recordAuditLogClient } from "@/lib/audit-client";
+import pb from "@/lib/pocketbase";
+import { getMetalGramPrices } from "@/lib/product-detail";
+import { calculateDynamicGoldPrice, isSilverProduct } from "@/lib/products";
 import { cn } from "@/lib/utils";
 
 /* =========================================================
@@ -138,9 +124,7 @@ interface ProductItem {
 function numberValue(value: unknown): number {
   const normalizedValue =
     typeof value === "string"
-      ? value.replace(/[۰-۹]/g, (digit) =>
-          String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))
-        )
+      ? value.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
       : value;
 
   const number = Number(normalizedValue);
@@ -166,8 +150,8 @@ function normalizeCategories(value: unknown): string[] {
           .filter((item): item is string => typeof item === "string")
           .flatMap((item) => item.split(/[،,]/))
           .map((item) => item.trim())
-          .filter(Boolean)
-      )
+          .filter(Boolean),
+      ),
     );
   }
 
@@ -177,8 +161,8 @@ function normalizeCategories(value: unknown): string[] {
         value
           .split(/[،,]/)
           .map((item) => item.trim())
-          .filter(Boolean)
-      )
+          .filter(Boolean),
+      ),
     );
   }
 
@@ -204,8 +188,8 @@ function getExpandedCategories(record: ProductRecord): string[] {
             normalizeText(category.category_name)
           );
         })
-        .filter(Boolean)
-    )
+        .filter(Boolean),
+    ),
   );
 }
 
@@ -220,8 +204,8 @@ function getProductCategories(record: ProductRecord): string[] {
     Array.isArray(rawCategory)
       ? rawCategory
       : typeof rawCategory === "string"
-      ? [rawCategory]
-      : []
+        ? [rawCategory]
+        : [],
   );
 
   const containsOnlyRelationIds =
@@ -236,7 +220,7 @@ function getFirstImage(images: ProductRecord["images"]): string | undefined {
   if (Array.isArray(images)) {
     return images.find(
       (image): image is string =>
-        typeof image === "string" && image.trim().length > 0
+        typeof image === "string" && image.trim().length > 0,
     );
   }
   if (typeof images === "string" && images.trim()) {
@@ -245,14 +229,26 @@ function getFirstImage(images: ProductRecord["images"]): string | undefined {
   return undefined;
 }
 
-function mapProduct(record: ProductRecord, goldRate: number, silverRate: number = 350000): ProductItem {
+function mapProduct(
+  record: ProductRecord,
+  goldRate: number,
+  silverRate: number = 350000,
+): ProductItem {
   const stock = numberValue(record.stock);
   const categories = getProductCategories(record);
   const weight = numberValue(record.weight);
   const wage = numberValue(record.wage_percent);
-  const profit = record.profit_percent !== undefined && record.profit_percent !== null ? numberValue(record.profit_percent) : 7;
-  const tax = record.tax_percent !== undefined && record.tax_percent !== null ? numberValue(record.tax_percent) : 9;
-  const isSilver = isSilverProduct(record as unknown as Record<string, unknown>);
+  const profit =
+    record.profit_percent !== undefined && record.profit_percent !== null
+      ? numberValue(record.profit_percent)
+      : 7;
+  const tax =
+    record.tax_percent !== undefined && record.tax_percent !== null
+      ? numberValue(record.tax_percent)
+      : 9;
+  const isSilver = isSilverProduct(
+    record as unknown as Record<string, unknown>,
+  );
   const karatNum = numberValue(record.karat) || (isSilver ? 925 : 18);
 
   const priceCalc = calculateDynamicGoldPrice(
@@ -266,7 +262,7 @@ function mapProduct(record: ProductRecord, goldRate: number, silverRate: number 
       fixed_price: record.fixed_price,
     },
     goldRate,
-    silverRate
+    silverRate,
   );
 
   return {
@@ -288,11 +284,7 @@ function mapProduct(record: ProductRecord, goldRate: number, silverRate: number 
     firstImage: getFirstImage(record.images),
     livePrice: priceCalc?.total ?? 0,
     status:
-      stock <= 0
-        ? "out_of_stock"
-        : stock <= 2
-        ? "low_stock"
-        : "available",
+      stock <= 0 ? "out_of_stock" : stock <= 2 ? "low_stock" : "available",
     raw: record,
   };
 }
@@ -353,7 +345,7 @@ export default function DashboardProducts() {
 
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [goldRate, setGoldRate] = useState<number>(25658600);
-  const [silverRate, setSilverRate] = useState<number>(350000);
+  const [_silverRate, setSilverRate] = useState<number>(350000);
   const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
@@ -362,7 +354,9 @@ export default function DashboardProducts() {
     const q = params.get("search");
     if (q) setSearchTerm(q);
   }, []);
-  const [metalFilter, setMetalFilter] = useState<"all" | "gold" | "silver">("all");
+  const [metalFilter, setMetalFilter] = useState<"all" | "gold" | "silver">(
+    "all",
+  );
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [vitrineFilter, setVitrineFilter] = useState("all");
@@ -399,7 +393,9 @@ export default function DashboardProducts() {
       const activeSilverRate = rates.silverRate > 0 ? rates.silverRate : 350000;
       setGoldRate(activeGoldRate);
       setSilverRate(activeSilverRate);
-      setProducts(records.map((r) => mapProduct(r, activeGoldRate, activeSilverRate)));
+      setProducts(
+        records.map((r) => mapProduct(r, activeGoldRate, activeSilverRate)),
+      );
     } catch (err) {
       console.error("PocketBase products error:", err);
       setError("دریافت اطلاعات محصولات از دیتابیس با خطا مواجه شد.");
@@ -428,7 +424,7 @@ export default function DashboardProducts() {
   const stats = useMemo(() => {
     const totalWeight = products.reduce(
       (sum, p) => sum + p.weight * Math.max(p.stock, 0),
-      0
+      0,
     );
 
     const totalGoldValue = Math.round(totalWeight * goldRate);
@@ -467,8 +463,7 @@ export default function DashboardProducts() {
         metalFilter === "all" || product.metal === metalFilter;
 
       const matchesCategory =
-        categoryFilter === "all" ||
-        product.categories.includes(categoryFilter);
+        categoryFilter === "all" || product.categories.includes(categoryFilter);
 
       const matchesStatus =
         statusFilter === "all" || product.status === statusFilter;
@@ -478,7 +473,13 @@ export default function DashboardProducts() {
         (vitrineFilter === "active" && product.isActive) ||
         (vitrineFilter === "inactive" && !product.isActive);
 
-      return matchesSearch && matchesMetal && matchesCategory && matchesStatus && matchesVitrine;
+      return (
+        matchesSearch &&
+        matchesMetal &&
+        matchesCategory &&
+        matchesStatus &&
+        matchesVitrine
+      );
     });
 
     // Sorting
@@ -493,10 +494,21 @@ export default function DashboardProducts() {
     });
 
     return result;
-  }, [products, searchTerm, metalFilter, categoryFilter, statusFilter, vitrineFilter, sortBy]);
+  }, [
+    products,
+    searchTerm,
+    metalFilter,
+    categoryFilter,
+    statusFilter,
+    vitrineFilter,
+    sortBy,
+  ]);
 
   // Instant toggle for vitrine status
-  const handleToggleVitrine = async (product: ProductItem, e: React.MouseEvent) => {
+  const handleToggleVitrine = async (
+    product: ProductItem,
+    e: React.MouseEvent,
+  ) => {
     e.stopPropagation();
     const nextStatus = !product.isActive;
 
@@ -507,8 +519,8 @@ export default function DashboardProducts() {
 
       setProducts((current) =>
         current.map((p) =>
-          p.id === product.id ? { ...p, isActive: nextStatus } : p
-        )
+          p.id === product.id ? { ...p, isActive: nextStatus } : p,
+        ),
       );
 
       void recordAuditLogClient({
@@ -531,7 +543,8 @@ export default function DashboardProducts() {
     setError("");
 
     try {
-      const targetTitle = deleteTarget.raw.title || deleteTarget.name || "محصول";
+      const targetTitle =
+        deleteTarget.raw.title || deleteTarget.name || "محصول";
       const targetId = deleteTarget.raw.id;
       const headers: Record<string, string> = {};
       if (pb.authStore.token) {
@@ -560,7 +573,9 @@ export default function DashboardProducts() {
       }
 
       if (!res.ok || !data?.success) {
-        throw new Error(data?.message || "خطا در عملیات حذف یا آرشیو محصول رخ داد.");
+        throw new Error(
+          data?.message || "خطا در عملیات حذف یا آرشیو محصول رخ داد.",
+        );
       }
 
       if (data.archived) {
@@ -568,18 +583,17 @@ export default function DashboardProducts() {
           current.map((p) =>
             p.raw.id === targetId
               ? { ...p, isActive: false, stock: 0, status: "out_of_stock" }
-              : p
-          )
+              : p,
+          ),
         );
         toast.success(
-          data.message || `محصول «${targetTitle}» با موفقیت آرشیو و غیرفعال شد.`
+          data.message ||
+            `محصول «${targetTitle}» با موفقیت آرشیو و غیرفعال شد.`,
         );
       } else {
-        setProducts((current) =>
-          current.filter((p) => p.raw.id !== targetId)
-        );
+        setProducts((current) => current.filter((p) => p.raw.id !== targetId));
         toast.success(
-          data.message || `محصول «${targetTitle}» با موفقیت حذف شد.`
+          data.message || `محصول «${targetTitle}» با موفقیت حذف شد.`,
         );
       }
 
@@ -597,9 +611,12 @@ export default function DashboardProducts() {
     }
   };
 
-  const getPocketBaseImageUrl = (recordId: string, filename: string): string => {
+  const getPocketBaseImageUrl = (
+    recordId: string,
+    filename: string,
+  ): string => {
     return `${pb.baseUrl}/api/files/products/${recordId}/${encodeURIComponent(
-      filename
+      filename,
     )}`;
   };
 
@@ -634,7 +651,8 @@ export default function DashboardProducts() {
             محصولات و ویترین طلا
           </h1>
           <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-            مدیریت موجودی انبار، عیار و وزن، اجرت ساخت، قیمت‌گذاری خودکار لحظه‌ای و کنترل ویترین آنلاین
+            مدیریت موجودی انبار، عیار و وزن، اجرت ساخت، قیمت‌گذاری خودکار لحظه‌ای
+            و کنترل ویترین آنلاین
           </p>
         </div>
 
@@ -647,9 +665,15 @@ export default function DashboardProducts() {
             className="gap-2"
           >
             <RefreshCw
-              className={cn("h-4 w-4", isRefreshing && "animate-spin text-[#8B142D] dark:text-[#DFB76C]")}
+              className={cn(
+                "h-4 w-4",
+                isRefreshing &&
+                  "animate-spin text-[#8B142D] dark:text-[#DFB76C]",
+              )}
             />
-            <span>{isRefreshing ? "در حال دریافت..." : "بروزرسانی مظنه و لیست"}</span>
+            <span>
+              {isRefreshing ? "در حال دریافت..." : "بروزرسانی مظنه و لیست"}
+            </span>
           </Button>
 
           <Button asChild variant="default" size="default" className="gap-2">
@@ -730,7 +754,11 @@ export default function DashboardProducts() {
             <AlertCircle size={17} className="text-rose-600" />
             <span>{error}</span>
           </div>
-          <button type="button" onClick={() => setError("")} className="text-rose-500">
+          <button
+            type="button"
+            onClick={() => setError("")}
+            className="text-rose-500"
+          >
             <X size={15} />
           </button>
         </div>
@@ -767,7 +795,9 @@ export default function DashboardProducts() {
               <Sparkles className="h-3.5 w-3.5 text-[#8B142D] dark:text-[#DFB76C]" />
               <select
                 value={metalFilter}
-                onChange={(e) => setMetalFilter(e.target.value as "all" | "gold" | "silver")}
+                onChange={(e) =>
+                  setMetalFilter(e.target.value as "all" | "gold" | "silver")
+                }
                 className="bg-transparent text-xs font-bold text-[#3B0B14] outline-none cursor-pointer dark:text-zinc-200 dark:[&>option]:bg-zinc-900"
               >
                 <option value="all">همه فلزات (طلا و نقره)</option>
@@ -840,7 +870,12 @@ export default function DashboardProducts() {
             </div>
 
             {/* Reset Filters */}
-            {(searchTerm || metalFilter !== "all" || categoryFilter !== "all" || statusFilter !== "all" || vitrineFilter !== "all" || sortBy !== "newest") && (
+            {(searchTerm ||
+              metalFilter !== "all" ||
+              categoryFilter !== "all" ||
+              statusFilter !== "all" ||
+              vitrineFilter !== "all" ||
+              sortBy !== "newest") && (
               <Button
                 variant="ghost"
                 size="sm"
@@ -869,8 +904,9 @@ export default function DashboardProducts() {
               کاتالوگ و لیست محصولات
             </CardTitle>
             <CardDescription className="text-xs">
-              نمایش {filteredProducts.length.toLocaleString("fa-IR")} محصول از مجموع{" "}
-              {products.length.toLocaleString("fa-IR")} کالا در پایگاه داده
+              نمایش {filteredProducts.length.toLocaleString("fa-IR")} محصول از
+              مجموع {products.length.toLocaleString("fa-IR")} کالا در پایگاه
+              داده
             </CardDescription>
           </div>
         </div>
@@ -923,7 +959,8 @@ export default function DashboardProducts() {
               ) : (
                 filteredProducts.map((product) => {
                   const hasValidImage =
-                    Boolean(product.firstImage) && !brokenImages[product.raw.id];
+                    Boolean(product.firstImage) &&
+                    !brokenImages[product.raw.id];
                   const imageUrl = product.firstImage
                     ? getPocketBaseImageUrl(product.raw.id, product.firstImage)
                     : null;
@@ -932,7 +969,9 @@ export default function DashboardProducts() {
                     <TableRow
                       key={product.raw.id}
                       className="cursor-pointer transition hover:bg-[#FDF8F9] dark:hover:bg-white/5"
-                      onClick={() => router.push(`/dashboard/products/${product.raw.id}`)}
+                      onClick={() =>
+                        router.push(`/dashboard/products/${product.raw.id}`)
+                      }
                     >
                       {/* Image & Title */}
                       <TableCell>
@@ -1006,7 +1045,9 @@ export default function DashboardProducts() {
                               </Badge>
                             ))
                           ) : (
-                            <span className="text-[10px] text-zinc-400">بدون دسته</span>
+                            <span className="text-[10px] text-zinc-400">
+                              بدون دسته
+                            </span>
                           )}
                         </div>
                       </TableCell>
@@ -1014,7 +1055,10 @@ export default function DashboardProducts() {
                       {/* Weight */}
                       <TableCell>
                         <div className="flex items-center gap-1">
-                          <Scale size={13} className="text-[#8B142D] dark:text-[#DFB76C]" />
+                          <Scale
+                            size={13}
+                            className="text-[#8B142D] dark:text-[#DFB76C]"
+                          />
                           <span className="font-mono font-black text-xs text-[#3B0B14] dark:text-zinc-100">
                             {product.weight.toFixed(3)}
                           </span>
@@ -1026,7 +1070,10 @@ export default function DashboardProducts() {
 
                       {/* Karat */}
                       <TableCell>
-                        <Badge variant="outline" className="text-[10px] font-bold">
+                        <Badge
+                          variant="outline"
+                          className="text-[10px] font-bold"
+                        >
                           {product.karat}
                         </Badge>
                       </TableCell>
@@ -1062,8 +1109,8 @@ export default function DashboardProducts() {
                             product.status === "out_of_stock"
                               ? "text-rose-600"
                               : product.status === "low_stock"
-                              ? "text-amber-600"
-                              : "text-emerald-700 dark:text-emerald-400"
+                                ? "text-amber-600"
+                                : "text-emerald-700 dark:text-emerald-400",
                           )}
                         >
                           {product.stock.toLocaleString("fa-IR")} عدد
@@ -1080,21 +1127,28 @@ export default function DashboardProducts() {
                             "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold transition",
                             product.isActive
                               ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300"
-                              : "bg-zinc-100 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400"
+                              : "bg-zinc-100 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400",
                           )}
                         >
                           <span
                             className={cn(
                               "h-1.5 w-1.5 rounded-full",
-                              product.isActive ? "bg-emerald-500" : "bg-zinc-400"
+                              product.isActive
+                                ? "bg-emerald-500"
+                                : "bg-zinc-400",
                             )}
                           />
-                          <span>{product.isActive ? "فعال در ویترین" : "مخفی"}</span>
+                          <span>
+                            {product.isActive ? "فعال در ویترین" : "مخفی"}
+                          </span>
                         </button>
                       </TableCell>
 
                       {/* Action buttons */}
-                      <TableCell className="text-left" onClick={(e) => e.stopPropagation()}>
+                      <TableCell
+                        className="text-left"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <div className="flex items-center justify-end gap-1">
                           <Button
                             asChild
@@ -1102,7 +1156,9 @@ export default function DashboardProducts() {
                             size="icon-sm"
                             title="مشاهده شناسنامه محصول"
                           >
-                            <Link href={`/dashboard/products/${product.raw.id}`}>
+                            <Link
+                              href={`/dashboard/products/${product.raw.id}`}
+                            >
                               <Eye size={14} />
                             </Link>
                           </Button>
@@ -1113,7 +1169,9 @@ export default function DashboardProducts() {
                             size="icon-sm"
                             title="ویرایش مشخصات"
                           >
-                            <Link href={`/dashboard/products/${product.raw.id}/edit`}>
+                            <Link
+                              href={`/dashboard/products/${product.raw.id}/edit`}
+                            >
                               <Edit3 size={14} />
                             </Link>
                           </Button>
@@ -1161,10 +1219,14 @@ export default function DashboardProducts() {
                   "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl",
                   deleteHasSalesHistory
                     ? "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400"
-                    : "bg-rose-100 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400"
+                    : "bg-rose-100 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400",
                 )}
               >
-                {deleteHasSalesHistory ? <Archive size={22} /> : <Trash2 size={22} />}
+                {deleteHasSalesHistory ? (
+                  <Archive size={22} />
+                ) : (
+                  <Trash2 size={22} />
+                )}
               </div>
               <div>
                 <DialogTitle className="text-base font-black text-[#3B0B14] dark:text-zinc-100">
@@ -1187,7 +1249,9 @@ export default function DashboardProducts() {
             </div>
           ) : (
             <p className="text-xs leading-6 text-[#6E3A44] dark:text-zinc-300">
-              اگر محصول فاقد سابقه فروش باشد به صورت کامل (همراه با تنوع‌های وزنی) حذف می‌شود؛ و اگر در سفارش‌ها یا فاکتورها استفاده شده باشد امکان آرشیو و غیرفعال‌سازی آن برای شما فعال می‌گردد.
+              اگر محصول فاقد سابقه فروش باشد به صورت کامل (همراه با تنوع‌های
+              وزنی) حذف می‌شود؛ و اگر در سفارش‌ها یا فاکتورها استفاده شده باشد
+              امکان آرشیو و غیرفعال‌سازی آن برای شما فعال می‌گردد.
             </p>
           )}
 

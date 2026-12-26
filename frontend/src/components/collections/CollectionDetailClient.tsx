@@ -1,24 +1,25 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { 
-  Sparkles, 
-  ArrowLeft, 
-  ChevronLeft, 
-  CreditCard, 
-  Gem, 
-  Scale, 
-  ShieldCheck, 
-  SlidersHorizontal,
-  ChevronDown
+import {
+  ChevronDown,
+  ChevronLeft,
+  CreditCard,
+  Scale,
+  ShieldCheck,
+  Sparkles,
 } from "lucide-react";
-
-import { roundPrice } from "@/lib/format";
-import type { ProductItem } from "@/lib/products";
-import { getProductKarat, getProductWeight, getProductCreatedTime, isSilverProduct } from "@/lib/products";
-import { calcProductPrice, getMetalGramPrices } from "@/lib/product-detail";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 import ProductCard from "@/components/ProductCard";
+import { roundPrice } from "@/lib/format";
+import { calcProductPrice, getMetalGramPrices } from "@/lib/product-detail";
+import type { ProductItem } from "@/lib/products";
+import {
+  getProductCreatedTime,
+  getProductKarat,
+  getProductWeight,
+  isSilverProduct,
+} from "@/lib/products";
 
 export type ExclusiveCollection = {
   id: string;
@@ -38,7 +39,8 @@ type Props = {
   otherCollections: ExclusiveCollection[];
 };
 
-type SortOption = "newest" | "price_asc" | "price_desc" | "weight_asc" | "weight_desc";
+type SortOption =
+  "newest" | "price_asc" | "price_desc" | "weight_asc" | "weight_desc";
 
 export default function CollectionDetailClient({
   collection,
@@ -59,17 +61,21 @@ export default function CollectionDetailClient({
       try {
         const { goldRate, silverRate } = await getMetalGramPrices();
         if (cancelled) return;
-        if (Number.isFinite(goldRate) && goldRate > 0) setGoldGramPrice(goldRate);
+        if (Number.isFinite(goldRate) && goldRate > 0)
+          setGoldGramPrice(goldRate);
         else setGoldPriceError(true);
-        if (Number.isFinite(silverRate) && silverRate > 0) setSilverGramPrice(silverRate);
-      } catch (error) {
+        if (Number.isFinite(silverRate) && silverRate > 0)
+          setSilverGramPrice(silverRate);
+      } catch (_error) {
         if (!cancelled) setGoldPriceError(true);
       } finally {
         if (!cancelled) setIsLoadingPrices(false);
       }
     }
     void loadGoldPrice();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const calculatedPrices = useMemo(() => {
@@ -87,17 +93,26 @@ export default function CollectionDetailClient({
         {
           weight: getProductWeight(product),
           karat: productKarat > 0 ? productKarat : isSilver ? 925 : 18,
-          wage_percent: typeof product.wage_percent === "number" ? product.wage_percent : 0,
-          profit_percent: typeof product.profit_percent === "number" ? product.profit_percent : 7,
-          tax_percent: typeof product.tax_percent === "number" ? product.tax_percent : 9,
+          wage_percent:
+            typeof product.wage_percent === "number" ? product.wage_percent : 0,
+          profit_percent:
+            typeof product.profit_percent === "number"
+              ? product.profit_percent
+              : 7,
+          tax_percent:
+            typeof product.tax_percent === "number" ? product.tax_percent : 9,
           fixed_price: fixedPrice,
           metal: isSilver ? "silver" : "gold",
         },
         goldGramPrice,
-        silverGramPrice
+        silverGramPrice,
       );
 
-      if (priceInfo && Number.isFinite(priceInfo.total) && priceInfo.total > 0) {
+      if (
+        priceInfo &&
+        Number.isFinite(priceInfo.total) &&
+        priceInfo.total > 0
+      ) {
         nextPrices[product.id] = roundPrice(priceInfo.total);
       }
     }
@@ -116,31 +131,42 @@ export default function CollectionDetailClient({
       const weightA = getProductWeight(a);
       const weightB = getProductWeight(b);
 
-      if (sortBy === "price_asc") return (priceA || Infinity) - (priceB || Infinity);
+      if (sortBy === "price_asc")
+        return (priceA || Infinity) - (priceB || Infinity);
       if (sortBy === "price_desc") return (priceB || 0) - (priceA || 0);
       if (sortBy === "weight_asc") return weightA - weightB;
       if (sortBy === "weight_desc") return weightB - weightA;
       return getProductCreatedTime(b) - getProductCreatedTime(a);
     });
-  }, [initialProducts, sortBy, calculatedPrices]);
+  }, [initialProducts, sortBy, getDisplayProductPrice]);
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#FFFFFF] dark:bg-[#140508] text-[#3B0B14] dark:text-zinc-100 font-sans pb-28 pt-36 sm:pt-44 lg:pt-48 transition-colors duration-300">
+    <div
+      dir="rtl"
+      className="min-h-screen bg-[#FFFFFF] dark:bg-[#140508] text-[#3B0B14] dark:text-zinc-100 font-sans pb-28 pt-36 sm:pt-44 lg:pt-48 transition-colors duration-300"
+    >
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-        
         {/* Breadcrumb Navigation */}
         <nav className="mb-6 flex items-center gap-2 text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
-          <Link href="/" className="hover:text-[#6E1226] transition-colors">خانه</Link>
+          <Link href="/" className="hover:text-[#6E1226] transition-colors">
+            خانه
+          </Link>
           <span>/</span>
-          <Link href="/collections" className="hover:text-[#6E1226] transition-colors">کالکشن‌های اختصاصی</Link>
+          <Link
+            href="/collections"
+            className="hover:text-[#6E1226] transition-colors"
+          >
+            کالکشن‌های اختصاصی
+          </Link>
           <span>/</span>
-          <span className="text-[#3B0B14] dark:text-white">{collection.title}</span>
+          <span className="text-[#3B0B14] dark:text-white">
+            {collection.title}
+          </span>
         </nav>
 
         {/* Hero Banner for Collection */}
         <div className="relative mb-14 overflow-hidden rounded-[2.5rem] border border-[#3B0B14]/10 dark:border-white/10 bg-white dark:bg-[#1C080E] shadow-md">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-            
             {/* Story & Info Side */}
             <div className="lg:col-span-7 p-8 sm:p-12 lg:p-14 flex flex-col justify-between">
               <div>
@@ -166,7 +192,9 @@ export default function CollectionDetailClient({
                     <p>{collection.description}</p>
                   )}
                   {collection.description && collection.story && (
-                    <p className="text-[13px] opacity-90">{collection.description}</p>
+                    <p className="text-[13px] opacity-90">
+                      {collection.description}
+                    </p>
                   )}
                 </div>
               </div>
@@ -174,15 +202,24 @@ export default function CollectionDetailClient({
               {/* Highlights in Hero */}
               <div className="mt-8 pt-6 border-t border-[#3B0B14]/10 dark:border-white/10 flex flex-wrap items-center gap-4 text-xs font-bold text-[#3B0B14] dark:text-zinc-200">
                 <span className="flex items-center gap-1.5 bg-[#FAF5EE] dark:bg-[#140508] px-3.5 py-2 rounded-xl border border-[#3B0B14]/5">
-                  <Scale size={15} className="text-[#6E1226] dark:text-[#DFB76C]" />
+                  <Scale
+                    size={15}
+                    className="text-[#6E1226] dark:text-[#DFB76C]"
+                  />
                   <span>طلای ۱۸ عیار (۷۵۰)</span>
                 </span>
                 <span className="flex items-center gap-1.5 bg-[#FAF5EE] dark:bg-[#140508] px-3.5 py-2 rounded-xl border border-[#3B0B14]/5">
-                  <CreditCard size={15} className="text-[#6E1226] dark:text-[#DFB76C]" />
+                  <CreditCard
+                    size={15}
+                    className="text-[#6E1226] dark:text-[#DFB76C]"
+                  />
                   <span>اجرت شفاف کارگاهی و فاکتور رسمی</span>
                 </span>
                 <span className="flex items-center gap-1.5 bg-[#FAF5EE] dark:bg-[#140508] px-3.5 py-2 rounded-xl border border-[#3B0B14]/5">
-                  <ShieldCheck size={15} className="text-[#6E1226] dark:text-[#DFB76C]" />
+                  <ShieldCheck
+                    size={15}
+                    className="text-[#6E1226] dark:text-[#DFB76C]"
+                  />
                   <span>شناسنامه و ضمانت مادام‌العمر</span>
                 </span>
               </div>
@@ -202,7 +239,6 @@ export default function CollectionDetailClient({
                 </span>
               </div>
             </div>
-
           </div>
         </div>
 
@@ -213,12 +249,15 @@ export default function CollectionDetailClient({
               آثار و قطعات {collection.title}
             </h2>
             <p className="text-xs text-[#6E3A44] dark:text-zinc-400 mt-1">
-              مجموعاً {sortedProducts.length.toLocaleString("fa-IR")} قطعه طراحی‌شده در این کالکشن
+              مجموعاً {sortedProducts.length.toLocaleString("fa-IR")} قطعه
+              طراحی‌شده در این کالکشن
             </p>
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-xs text-[#6E3A44] dark:text-zinc-400 font-bold hidden sm:inline">مرتب‌سازی:</span>
+            <span className="text-xs text-[#6E3A44] dark:text-zinc-400 font-bold hidden sm:inline">
+              مرتب‌سازی:
+            </span>
             <div className="relative inline-block">
               <select
                 value={sortBy}
@@ -231,7 +270,10 @@ export default function CollectionDetailClient({
                 <option value="weight_asc">سبک‌ترین</option>
                 <option value="weight_desc">سنگین‌ترین</option>
               </select>
-              <ChevronDown size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6E3A44] dark:text-zinc-400 pointer-events-none" />
+              <ChevronDown
+                size={13}
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6E3A44] dark:text-zinc-400 pointer-events-none"
+              />
             </div>
           </div>
         </div>
@@ -243,7 +285,8 @@ export default function CollectionDetailClient({
               قطعات این کالکشن به زودی به ویترین افزوده می‌شوند.
             </p>
             <p className="text-xs text-[#6E3A44] dark:text-zinc-400 mb-6">
-              جهت سفارش اختصاصی قطعات کالکشن {collection.title} با پشتیبانی گالری در ارتباط باشید.
+              جهت سفارش اختصاصی قطعات کالکشن {collection.title} با پشتیبانی
+              گالری در ارتباط باشید.
             </p>
             <Link
               href="/products"
@@ -315,7 +358,6 @@ export default function CollectionDetailClient({
             </div>
           </div>
         )}
-
       </div>
     </div>
   );

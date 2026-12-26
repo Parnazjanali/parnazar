@@ -1,6 +1,5 @@
 import PocketBase from "pocketbase";
 
-
 const getBaseUrl = () => {
   if (typeof window !== "undefined") {
     return window.location.origin;
@@ -18,13 +17,15 @@ const pb = new PocketBase(pocketBaseUrl);
 
 export async function getAdminPb(): Promise<PocketBase> {
   const adminPb = new PocketBase(
-    process.env.POCKETBASE_URL || "http://127.0.0.1:8090"
+    process.env.POCKETBASE_URL || "http://127.0.0.1:8090",
   );
   const email = process.env.POCKETBASE_ADMIN_EMAIL || "janaliparnaz@gmail.com";
   const password = process.env.POCKETBASE_ADMIN_PASSWORD || "";
 
   if (!password) {
-    console.warn("⚠️ هشدار امنیتی: POCKETBASE_ADMIN_PASSWORD در متغیرهای محیطی تعریف نشده است.");
+    console.warn(
+      "⚠️ هشدار امنیتی: POCKETBASE_ADMIN_PASSWORD در متغیرهای محیطی تعریف نشده است.",
+    );
   }
 
   try {

@@ -1,42 +1,34 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import {
   AlertCircle,
+  ArrowDownRight,
+  ArrowUpRight,
   Bell,
   BellRing,
   Calculator,
   CheckCircle2,
   Clock3,
   Coins,
-  Database,
-  ExternalLink,
   Gem,
-  History,
-  Layers,
+  LayoutGrid,
+  List,
   Loader2,
   RefreshCw,
   Scale,
-  Sparkles,
-  TrendingDown,
-  TrendingUp,
   Volume2,
   VolumeX,
   X,
-  ArrowUpRight,
-  ArrowDownRight,
-  Info,
-  LayoutGrid,
-  List,
 } from "lucide-react";
-
-import pb from "@/lib/pocketbase";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import DashboardStatCard from "@/components/dashboard/DashboardStatCard";
-import GoldApiSourcesPanel, { type GoldApiSourcePublic } from "@/components/dashboard/GoldApiSourcesPanel";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import GoldApiSourcesPanel, {
+  type GoldApiSourcePublic,
+} from "@/components/dashboard/GoldApiSourcesPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -45,7 +37,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Input } from "@/components/ui/input";
+import pb from "@/lib/pocketbase";
 import { cn } from "@/lib/utils";
 
 /* =========================================================
@@ -173,11 +165,13 @@ export default function GoldRatePage() {
   const [syncMessage, setSyncMessage] = useState("");
   const [lastSync, setLastSync] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
-  const [activeSourceName, setActiveSourceName] = useState<string>("مرجع مرکزی");
+  const [activeSourceName, setActiveSourceName] =
+    useState<string>("مرجع مرکزی");
 
   /* Auto update controls */
   const [autoUpdate, setAutoUpdate] = useState(true);
-  const [secondsUntilUpdate, setSecondsUntilUpdate] = useState(AUTO_UPDATE_INTERVAL);
+  const [secondsUntilUpdate, setSecondsUntilUpdate] =
+    useState(AUTO_UPDATE_INTERVAL);
 
   /* Audio & Browser alarms */
   const [priceAlert, setPriceAlert] = useState<PriceChangeAlert | null>(null);
@@ -240,8 +234,14 @@ export default function GoldRatePage() {
       oscillator.frequency.setValueAtTime(660, audioContext.currentTime + 0.12);
 
       gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.18, audioContext.currentTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + 0.35);
+      gain.gain.exponentialRampToValueAtTime(
+        0.18,
+        audioContext.currentTime + 0.02,
+      );
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        audioContext.currentTime + 0.35,
+      );
 
       oscillator.connect(gain);
       gain.connect(audioContext.destination);
@@ -316,15 +316,15 @@ export default function GoldRatePage() {
         const direction = detectedChange.difference > 0 ? "افزایش" : "کاهش";
         new Notification(`نوسان نرخ ${detectedChange.name}`, {
           body: `${direction}: ${formatNumber(
-            Math.abs(detectedChange.difference)
+            Math.abs(detectedChange.difference),
           )} ${getPersianUnit(detectedChange.unit)}\nقیمت جدید: ${formatNumber(
-            detectedChange.newPrice
+            detectedChange.newPrice,
           )}`,
           tag: `gold-price-${detectedChange.symbol}`,
         });
       }
     },
-    [playPriceChangeSound]
+    [playPriceChangeSound],
   );
 
   /* Load rates from PocketBase */
@@ -337,12 +337,12 @@ export default function GoldRatePage() {
       });
 
       const filtered = records.filter((record) =>
-        GOLD_SYMBOLS.includes(record.symbol)
+        GOLD_SYMBOLS.includes(record.symbol),
       );
 
       filtered.sort(
         (a, b) =>
-          GOLD_SYMBOLS.indexOf(a.symbol) - GOLD_SYMBOLS.indexOf(b.symbol)
+          GOLD_SYMBOLS.indexOf(a.symbol) - GOLD_SYMBOLS.indexOf(b.symbol),
       );
 
       detectPriceChanges(filtered);
@@ -374,7 +374,9 @@ export default function GoldRatePage() {
         const response = await fetch("/api/sync-gold", {
           method: "GET",
           cache: "no-store",
-          headers: pb.authStore.token ? { Authorization: `Bearer ${pb.authStore.token}` } : undefined,
+          headers: pb.authStore.token
+            ? { Authorization: `Bearer ${pb.authStore.token}` }
+            : undefined,
         });
 
         let data: SyncResponse = {};
@@ -398,7 +400,7 @@ export default function GoldRatePage() {
           setSyncMessage(
             `${data.count || 0} شاخص طلا و نقره از «${
               data.sourceName || data.source || "API فعال"
-            }» با موفقیت همگام‌سازی شد.`
+            }» با موفقیت همگام‌سازی شد.`,
           );
         }
 
@@ -407,14 +409,14 @@ export default function GoldRatePage() {
       } catch (err) {
         console.error("Gold sync error:", err);
         setError(
-          err instanceof Error ? err.message : "بروزرسانی نرخ‌ها انجام نشد."
+          err instanceof Error ? err.message : "بروزرسانی نرخ‌ها انجام نشد.",
         );
       } finally {
         syncingRef.current = false;
         setSyncing(false);
       }
     },
-    [loadRates]
+    [loadRates],
   );
 
   /* Periodic sync */
@@ -422,7 +424,9 @@ export default function GoldRatePage() {
     if (!autoUpdate) return;
 
     const countdownInterval = window.setInterval(() => {
-      setSecondsUntilUpdate((current) => (current <= 1 ? AUTO_UPDATE_INTERVAL : current - 1));
+      setSecondsUntilUpdate((current) =>
+        current <= 1 ? AUTO_UPDATE_INTERVAL : current - 1,
+      );
     }, 1000);
 
     const syncInterval = window.setInterval(() => {
@@ -435,11 +439,14 @@ export default function GoldRatePage() {
     };
   }, [autoUpdate, syncGold]);
 
-  const handleApiSourceChanged = useCallback((active: GoldApiSourcePublic | null) => {
-    if (active?.name) {
-      setActiveSourceName(active.name);
-    }
-  }, []);
+  const handleApiSourceChanged = useCallback(
+    (active: GoldApiSourcePublic | null) => {
+      if (active?.name) {
+        setActiveSourceName(active.name);
+      }
+    },
+    [],
+  );
 
   const handleRatesSyncedFromPanel = useCallback(
     async (info?: { sourceName?: string; count?: number }) => {
@@ -450,12 +457,12 @@ export default function GoldRatePage() {
       setSyncMessage(
         `${info?.count ? `${info.count} ` : ""}نرخ‌های طلا از منبع «${
           info?.sourceName || "انتخاب‌شده"
-        }» با موفقیت تایید و همگام‌سازی شدند.`
+        }» با موفقیت تایید و همگام‌سازی شدند.`,
       );
       await loadRates();
       setSecondsUntilUpdate(AUTO_UPDATE_INTERVAL);
     },
-    [loadRates]
+    [loadRates],
   );
 
   const rateMap = useMemo(() => {
@@ -494,7 +501,10 @@ export default function GoldRatePage() {
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#3B0B14]/5 dark:bg-white/5">
-            <Loader2 size={24} className="animate-spin text-[#8B142D] dark:text-[#DFB76C]" />
+            <Loader2
+              size={24}
+              className="animate-spin text-[#8B142D] dark:text-[#DFB76C]"
+            />
           </div>
           <span className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
             در حال بارگذاری مظنه بازار طلا، نقره و انس...
@@ -543,7 +553,9 @@ export default function GoldRatePage() {
                   </span>
 
                   <Badge
-                    variant={priceAlert.difference > 0 ? "success" : "destructive"}
+                    variant={
+                      priceAlert.difference > 0 ? "success" : "destructive"
+                    }
                     className="font-mono text-[11px] font-bold"
                   >
                     {priceAlert.difference > 0 ? "+" : ""}
@@ -574,7 +586,8 @@ export default function GoldRatePage() {
             مظنه لحظه‌ای طلا و نقره
           </h1>
           <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-            دریافت زنده قیمت‌های طلای ۱۸ و ۲۴ عیار، آب‌شده، نقره و انس جهانی با سیستم اعلان صوتی و هشدار نوسان
+            دریافت زنده قیمت‌های طلای ۱۸ و ۲۴ عیار، آب‌شده، نقره و انس جهانی با
+            سیستم اعلان صوتی و هشدار نوسان
           </p>
         </div>
 
@@ -592,7 +605,9 @@ export default function GoldRatePage() {
             ) : (
               <RefreshCw size={16} />
             )}
-            <span>{syncing ? "در حال دریافت نرخ..." : "بروزرسانی مستقیم نرخ‌ها"}</span>
+            <span>
+              {syncing ? "در حال دریافت نرخ..." : "بروزرسانی مستقیم نرخ‌ها"}
+            </span>
           </Button>
 
           {/* Sound Alarm Toggle */}
@@ -601,10 +616,15 @@ export default function GoldRatePage() {
             size="default"
             onClick={() => setSoundEnabled((prev) => !prev)}
             className="gap-2"
-            title={soundEnabled ? "غیرفعال‌سازی هشدار صوتی" : "فعال‌سازی هشدار صوتی"}
+            title={
+              soundEnabled ? "غیرفعال‌سازی هشدار صوتی" : "فعال‌سازی هشدار صوتی"
+            }
           >
             {soundEnabled ? (
-              <Volume2 size={16} className="text-[#8B142D] dark:text-[#DFB76C]" />
+              <Volume2
+                size={16}
+                className="text-[#8B142D] dark:text-[#DFB76C]"
+              />
             ) : (
               <VolumeX size={16} className="text-zinc-400" />
             )}
@@ -616,7 +636,9 @@ export default function GoldRatePage() {
           {/* Browser Notification Toggle */}
           {notificationPermission !== "unsupported" && (
             <Button
-              variant={notificationPermission === "granted" ? "secondary" : "outline"}
+              variant={
+                notificationPermission === "granted" ? "secondary" : "outline"
+              }
               size="default"
               onClick={requestNotificationPermission}
               disabled={notificationPermission === "granted"}
@@ -641,7 +663,7 @@ export default function GoldRatePage() {
               "flex h-8 w-8 items-center justify-center rounded-xl",
               autoUpdate
                 ? "bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
-                : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800"
+                : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800",
             )}
           >
             <RefreshCw
@@ -663,7 +685,8 @@ export default function GoldRatePage() {
               </Badge>
             </div>
             <p className="text-[11px] text-[#6E3A44] dark:text-zinc-400">
-              سیستم هر ۶۰ ثانیه نوسانات را رصد کرده و در صورت تغییر قیمت اعلان ارسال می‌کند.
+              سیستم هر ۶۰ ثانیه نوسانات را رصد کرده و در صورت تغییر قیمت اعلان
+              ارسال می‌کند.
             </p>
           </div>
         </div>
@@ -671,7 +694,10 @@ export default function GoldRatePage() {
         <div className="flex items-center gap-3 self-end sm:self-center">
           {autoUpdate && (
             <div className="flex items-center gap-2 rounded-xl bg-[#FDF8F9] px-3 py-1.5 text-xs font-bold text-[#6E3A44] border border-[#3B0B14]/10 dark:bg-zinc-800/80 dark:border-white/10 dark:text-zinc-300">
-              <Clock3 size={14} className="text-[#8B142D] dark:text-[#DFB76C]" />
+              <Clock3
+                size={14}
+                className="text-[#8B142D] dark:text-[#DFB76C]"
+              />
               <span>استعلام بعدی:</span>
               <span className="font-mono font-black text-[#3B0B14] dark:text-white">
                 {secondsUntilUpdate} ثانیه
@@ -698,7 +724,11 @@ export default function GoldRatePage() {
             <div className="font-black">خطا در دریافت مظنه طلا</div>
             <div className="mt-0.5 font-medium">{error}</div>
           </div>
-          <button type="button" onClick={() => setError("")} className="text-rose-500">
+          <button
+            type="button"
+            onClick={() => setError("")}
+            className="text-rose-500"
+          >
             <X size={15} />
           </button>
         </div>
@@ -710,7 +740,11 @@ export default function GoldRatePage() {
             <CheckCircle2 size={17} className="text-emerald-600" />
             <span>{syncMessage}</span>
           </div>
-          <button type="button" onClick={() => setSyncMessage("")} className="text-emerald-600">
+          <button
+            type="button"
+            onClick={() => setSyncMessage("")}
+            className="text-emerald-600"
+          >
             <X size={15} />
           </button>
         </div>
@@ -734,7 +768,7 @@ export default function GoldRatePage() {
           trend={
             gold18k
               ? `${gold18k.change_percent >= 0 ? "+" : ""}${formatPercent(
-                  gold18k.change_percent
+                  gold18k.change_percent,
                 )}٪`
               : undefined
           }
@@ -742,17 +776,23 @@ export default function GoldRatePage() {
             gold18k && gold18k.change_percent > 0
               ? "positive"
               : gold18k && gold18k.change_percent < 0
-              ? "negative"
-              : "neutral"
+                ? "negative"
+                : "neutral"
           }
           secondaryInfo={{
             label: "نوسان ریالی",
             value: gold18k
               ? `${(Number.isFinite(Number(gold18k.change_value)) ? Number(gold18k.change_value) : 0) >= 0 ? "+" : ""}${formatNumber(
-                  Number.isFinite(Number(gold18k.change_value)) ? Number(gold18k.change_value) : 0
+                  Number.isFinite(Number(gold18k.change_value))
+                    ? Number(gold18k.change_value)
+                    : 0,
                 )} ت`
               : "—",
-            highlight: Boolean(gold18k && Number.isFinite(Number(gold18k.change_value)) && Number(gold18k.change_value) !== 0),
+            highlight: Boolean(
+              gold18k &&
+                Number.isFinite(Number(gold18k.change_value)) &&
+                Number(gold18k.change_value) !== 0,
+            ),
           }}
         />
 
@@ -765,7 +805,7 @@ export default function GoldRatePage() {
           trend={
             goldMelted
               ? `${goldMelted.change_percent >= 0 ? "+" : ""}${formatPercent(
-                  goldMelted.change_percent
+                  goldMelted.change_percent,
                 )}٪`
               : undefined
           }
@@ -773,8 +813,8 @@ export default function GoldRatePage() {
             goldMelted && goldMelted.change_percent > 0
               ? "positive"
               : goldMelted && goldMelted.change_percent < 0
-              ? "negative"
-              : "neutral"
+                ? "negative"
+                : "neutral"
           }
           secondaryInfo={{
             label: "ساعت بازار",
@@ -791,7 +831,7 @@ export default function GoldRatePage() {
           trend={
             gold24k
               ? `${gold24k.change_percent >= 0 ? "+" : ""}${formatPercent(
-                  gold24k.change_percent
+                  gold24k.change_percent,
                 )}٪`
               : undefined
           }
@@ -799,8 +839,8 @@ export default function GoldRatePage() {
             gold24k && gold24k.change_percent > 0
               ? "positive"
               : gold24k && gold24k.change_percent < 0
-              ? "negative"
-              : "neutral"
+                ? "negative"
+                : "neutral"
           }
           secondaryInfo={{
             label: "شمش استاندارد",
@@ -817,7 +857,7 @@ export default function GoldRatePage() {
           trend={
             goldOunce
               ? `${goldOunce.change_percent >= 0 ? "+" : ""}${formatPercent(
-                  goldOunce.change_percent
+                  goldOunce.change_percent,
                 )}٪`
               : undefined
           }
@@ -825,8 +865,8 @@ export default function GoldRatePage() {
             goldOunce && goldOunce.change_percent > 0
               ? "positive"
               : goldOunce && goldOunce.change_percent < 0
-              ? "negative"
-              : "neutral"
+                ? "negative"
+                : "neutral"
           }
           secondaryInfo={{
             label: "تاریخ بازار جهانی",
@@ -847,8 +887,9 @@ export default function GoldRatePage() {
                 ماشین‌حساب هوشمند قیمت طلا بر اساس مظنه لحظه‌ای
               </CardTitle>
               <CardDescription className="text-xs">
-                محاسبه خودکار ارزش طلای خام، اجرت، سود فروشنده و مالیات با نرخ روز ۱۸ عیار (
-                {gold18k ? formatNumber(gold18k.price) : "۰"} تومان)
+                محاسبه خودکار ارزش طلای خام، اجرت، سود فروشنده و مالیات با نرخ
+                روز ۱۸ عیار ({gold18k ? formatNumber(gold18k.price) : "۰"}{" "}
+                تومان)
               </CardDescription>
             </div>
           </div>
@@ -921,25 +962,33 @@ export default function GoldRatePage() {
         <div className="mt-5 rounded-2xl border border-[#3B0B14]/10 bg-white/90 p-4 dark:border-white/10 dark:bg-zinc-900/90">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs border-b border-[#3B0B14]/10 pb-3 dark:border-white/10">
             <div>
-              <span className="text-[#6E3A44] dark:text-zinc-400">طلای خام:</span>
+              <span className="text-[#6E3A44] dark:text-zinc-400">
+                طلای خام:
+              </span>
               <p className="mt-0.5 font-mono font-black text-[#3B0B14] dark:text-zinc-100">
                 {formatNumber(calculatedGold.rawGoldValue)} ت
               </p>
             </div>
             <div>
-              <span className="text-[#6E3A44] dark:text-zinc-400">مبلغ اجرت ({calcWage}٪):</span>
+              <span className="text-[#6E3A44] dark:text-zinc-400">
+                مبلغ اجرت ({calcWage}٪):
+              </span>
               <p className="mt-0.5 font-mono font-black text-[#3B0B14] dark:text-zinc-100">
                 {formatNumber(calculatedGold.wageValue)} ت
               </p>
             </div>
             <div>
-              <span className="text-[#6E3A44] dark:text-zinc-400">مبلغ سود ({calcProfit}٪):</span>
+              <span className="text-[#6E3A44] dark:text-zinc-400">
+                مبلغ سود ({calcProfit}٪):
+              </span>
               <p className="mt-0.5 font-mono font-black text-[#3B0B14] dark:text-zinc-100">
                 {formatNumber(calculatedGold.profitValue)} ت
               </p>
             </div>
             <div>
-              <span className="text-[#6E3A44] dark:text-zinc-400">مالیات اجرت و سود:</span>
+              <span className="text-[#6E3A44] dark:text-zinc-400">
+                مالیات اجرت و سود:
+              </span>
               <p className="mt-0.5 font-mono font-black text-[#3B0B14] dark:text-zinc-100">
                 {formatNumber(calculatedGold.taxValue)} ت
               </p>
@@ -1036,8 +1085,8 @@ export default function GoldRatePage() {
                       isUp
                         ? "from-emerald-500/40 via-emerald-500/10 to-transparent"
                         : isDown
-                        ? "from-[#8B142D]/40 via-[#8B142D]/10 to-transparent"
-                        : "from-[#DFB76C]/40 via-[#DFB76C]/10 to-transparent"
+                          ? "from-[#8B142D]/40 via-[#8B142D]/10 to-transparent"
+                          : "from-[#DFB76C]/40 via-[#DFB76C]/10 to-transparent",
                     )}
                   />
 
@@ -1049,7 +1098,7 @@ export default function GoldRatePage() {
                           "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border shadow-2xs transition-transform duration-300 group-hover:scale-105",
                           rate.symbol.includes("COIN")
                             ? "border-[#8B142D]/10 bg-[#8B142D]/10 text-[#8B142D] dark:border-rose-900/40 dark:bg-rose-950/40 dark:text-rose-300"
-                            : "border-[#3B0B14]/10 bg-emerald-500/10 text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-950/40 dark:text-emerald-300"
+                            : "border-[#3B0B14]/10 bg-emerald-500/10 text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-950/40 dark:text-emerald-300",
                         )}
                       >
                         <CardIcon size={20} />
@@ -1066,7 +1115,9 @@ export default function GoldRatePage() {
                     </div>
 
                     <Badge
-                      variant={isUp ? "success" : isDown ? "destructive" : "secondary"}
+                      variant={
+                        isUp ? "success" : isDown ? "destructive" : "secondary"
+                      }
                       className="font-mono text-[11px] font-bold gap-0.5"
                     >
                       {isUp ? (
@@ -1102,12 +1153,20 @@ export default function GoldRatePage() {
                           isUp
                             ? "text-emerald-600 dark:text-emerald-400"
                             : isDown
-                            ? "text-rose-600 dark:text-rose-400"
-                            : "text-zinc-500 dark:text-zinc-400"
+                              ? "text-rose-600 dark:text-rose-400"
+                              : "text-zinc-500 dark:text-zinc-400",
                         )}
                       >
-                        {(Number.isFinite(Number(rate.change_value)) ? Number(rate.change_value) : 0) > 0 ? "+" : ""}
-                        {formatNumber(Number.isFinite(Number(rate.change_value)) ? Number(rate.change_value) : 0)}{" "}
+                        {(Number.isFinite(Number(rate.change_value))
+                          ? Number(rate.change_value)
+                          : 0) > 0
+                          ? "+"
+                          : ""}
+                        {formatNumber(
+                          Number.isFinite(Number(rate.change_value))
+                            ? Number(rate.change_value)
+                            : 0,
+                        )}{" "}
                         {getPersianUnit(rate.unit)}
                       </span>
                     </div>
@@ -1116,7 +1175,10 @@ export default function GoldRatePage() {
                   {/* Card Footer: Market Time & Date */}
                   <div className="mt-4 flex items-center justify-between border-t border-[#3B0B14]/8 pt-3 text-[11px] font-medium text-[#6E3A44] dark:border-white/8 dark:text-zinc-400">
                     <div className="flex items-center gap-1.5 font-mono">
-                      <Clock3 size={13} className="text-[#8B142D] dark:text-[#DFB76C]" />
+                      <Clock3
+                        size={13}
+                        className="text-[#8B142D] dark:text-[#DFB76C]"
+                      />
                       <span>{rate.market_time || "—"}</span>
                     </div>
 
@@ -1154,12 +1216,20 @@ export default function GoldRatePage() {
                         <div className="flex items-center gap-2">
                           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FDF8F9] border border-[#3B0B14]/10 dark:bg-zinc-800 dark:border-white/10">
                             {rate.symbol.includes("COIN") ? (
-                              <Coins size={14} className="text-[#8B142D] dark:text-[#DFB76C]" />
+                              <Coins
+                                size={14}
+                                className="text-[#8B142D] dark:text-[#DFB76C]"
+                              />
                             ) : (
-                              <Gem size={14} className="text-[#3B0B14] dark:text-[#DFB76C]" />
+                              <Gem
+                                size={14}
+                                className="text-[#3B0B14] dark:text-[#DFB76C]"
+                              />
                             )}
                           </div>
-                          <span>{rate.name || getSymbolLabel(rate.symbol)}</span>
+                          <span>
+                            {rate.name || getSymbolLabel(rate.symbol)}
+                          </span>
                         </div>
                       </TableCell>
 
@@ -1177,7 +1247,13 @@ export default function GoldRatePage() {
 
                       <TableCell>
                         <Badge
-                          variant={isUp ? "success" : isDown ? "destructive" : "secondary"}
+                          variant={
+                            isUp
+                              ? "success"
+                              : isDown
+                                ? "destructive"
+                                : "secondary"
+                          }
                           className="font-mono text-[10px] gap-0.5"
                         >
                           {isUp ? (
@@ -1195,12 +1271,13 @@ export default function GoldRatePage() {
                           isUp
                             ? "text-emerald-600 dark:text-emerald-400"
                             : isDown
-                            ? "text-rose-600 dark:text-rose-400"
-                            : "text-zinc-500"
+                              ? "text-rose-600 dark:text-rose-400"
+                              : "text-zinc-500",
                         )}
                       >
                         {rate.change_value > 0 ? "+" : ""}
-                        {formatNumber(rate.change_value)} {getPersianUnit(rate.unit)}
+                        {formatNumber(rate.change_value)}{" "}
+                        {getPersianUnit(rate.unit)}
                       </TableCell>
 
                       <TableCell className="font-mono text-xs text-[#6E3A44] dark:text-zinc-400">

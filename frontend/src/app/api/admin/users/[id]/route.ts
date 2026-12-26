@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import { getAdminPb } from "@/lib/pocketbase";
 import { verifyRequestAuth } from "@/lib/server-auth";
 
@@ -30,7 +30,10 @@ export async function PATCH(
     const auth = await verifyRequestAuth(request);
     if (!auth) {
       return NextResponse.json(
-        { success: false, message: "نشست شما منقضی شده است. لطفاً مجدداً وارد شوید." },
+        {
+          success: false,
+          message: "نشست شما منقضی شده است. لطفاً مجدداً وارد شوید.",
+        },
         { status: 401 },
       );
     }
@@ -62,18 +65,25 @@ export async function PATCH(
     if (typeof body.email === "string") {
       const email = body.email.trim();
       if (!email) {
-        return NextResponse.json({ success: false, message: "ایمیل نمی‌تواند خالی باشد." }, { status: 400 });
+        return NextResponse.json(
+          { success: false, message: "ایمیل نمی‌تواند خالی باشد." },
+          { status: 400 },
+        );
       }
       updateData.email = email;
     }
     if (typeof body.phone === "string") updateData.phone = body.phone.trim();
     if (body.role !== undefined) {
       if (body.role !== "user" && body.role !== "admin") {
-        return NextResponse.json({ success: false, message: "نقش کاربر معتبر نیست." }, { status: 400 });
+        return NextResponse.json(
+          { success: false, message: "نقش کاربر معتبر نیست." },
+          { status: 400 },
+        );
       }
       updateData.role = body.role;
     }
-    if (typeof body.nationalId === "string") updateData.nationalId = body.nationalId.trim();
+    if (typeof body.nationalId === "string")
+      updateData.nationalId = body.nationalId.trim();
     if (typeof body.verified === "boolean") updateData.verified = body.verified;
 
     if (Object.keys(updateData).length === 0) {
@@ -91,7 +101,8 @@ export async function PATCH(
       return NextResponse.json(
         {
           success: false,
-          message: error?.response?.message || "ویرایش کاربر در PocketBase انجام نشد.",
+          message:
+            error?.response?.message || "ویرایش کاربر در PocketBase انجام نشد.",
           details: error?.response?.data || null,
         },
         { status: 400 },
@@ -106,7 +117,10 @@ export async function PATCH(
   } catch (error: any) {
     console.error("Admin users API error:", error);
     return NextResponse.json(
-      { success: false, message: error?.message || "خطای نامشخص در ویرایش کاربر." },
+      {
+        success: false,
+        message: error?.message || "خطای نامشخص در ویرایش کاربر.",
+      },
       { status: 500 },
     );
   }

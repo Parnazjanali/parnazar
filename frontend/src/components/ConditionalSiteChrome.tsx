@@ -1,10 +1,10 @@
 "use client";
 
-import React from "react";
 import { usePathname } from "next/navigation";
-import SiteHeader from "./SiteHeader";
-import SiteFooter from "./SiteFooter";
+import type React from "react";
 import MobileBottomNav from "./MobileBottomNav";
+import SiteFooter from "./SiteFooter";
+import SiteHeader from "./SiteHeader";
 
 type UserData = {
   name: string;

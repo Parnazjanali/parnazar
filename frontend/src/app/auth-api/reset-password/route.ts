@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getAdminPb } from "@/lib/pocketbase";
 import { createAuditLog } from "@/lib/audit-log";
+import { getAdminPb } from "@/lib/pocketbase";
 import {
   findUserByPhone,
   normalizeIranPhone,
@@ -20,21 +20,24 @@ export async function POST(request: Request) {
     if (!normalizedPhone) {
       return NextResponse.json(
         { success: false, message: "شماره موبایل معتبر نیست." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (newPassword.length < 8) {
       return NextResponse.json(
         { success: false, message: "رمز عبور جدید باید حداقل ۸ کاراکتر باشد." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (newPassword !== newPasswordConfirm) {
       return NextResponse.json(
-        { success: false, message: "تکرار رمز عبور جدید با رمز اصلی همخوانی ندارد." },
-        { status: 400 }
+        {
+          success: false,
+          message: "تکرار رمز عبور جدید با رمز اصلی همخوانی ندارد.",
+        },
+        { status: 400 },
       );
     }
 
@@ -42,7 +45,7 @@ export async function POST(request: Request) {
     if (!verification.valid) {
       return NextResponse.json(
         { success: false, message: verification.message },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -52,7 +55,7 @@ export async function POST(request: Request) {
     if (!user) {
       return NextResponse.json(
         { success: false, message: "کد تایید نامعتبر یا منقضی شده است." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -62,7 +65,7 @@ export async function POST(request: Request) {
         password: newPassword,
         passwordConfirm: newPasswordConfirm,
       },
-      { requestKey: null }
+      { requestKey: null },
     );
 
     void createAuditLog({
@@ -81,8 +84,11 @@ export async function POST(request: Request) {
   } catch (error: unknown) {
     console.error("Reset password error:", error);
     return NextResponse.json(
-      { success: false, message: "خطا در تغییر رمز عبور. لطفاً مجدداً تلاش کنید." },
-      { status: 500 }
+      {
+        success: false,
+        message: "خطا در تغییر رمز عبور. لطفاً مجدداً تلاش کنید.",
+      },
+      { status: 500 },
     );
   }
 }

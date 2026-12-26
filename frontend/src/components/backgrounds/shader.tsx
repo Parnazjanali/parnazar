@@ -13,7 +13,8 @@ import { cn } from "@/lib/utils";
  *   u_trail[8] (x, y, time of the last pointer moves), u_color0…u_color3 (sRGB 0–1),
  *   u_surface (parent background, used to composite opaque output for Safari)
  */
-export interface ShaderCanvasProps extends Omit<React.ComponentProps<"canvas">, "children"> {
+export interface ShaderCanvasProps
+  extends Omit<React.ComponentProps<"canvas">, "children"> {
   /** GLSL ES 1.00 fragment shader body with a `void main()`; the header above is prepended. */
   fragment: string;
   /** CSS custom properties resolved into u_color0…u_color3. */
@@ -47,7 +48,9 @@ float fbm(vec2 p){float v=0.0;float a=0.5;for(int i=0;i<5;i++){v+=a*noise(p);p=p
 `;
 
 /** WebKit (Safari, and iOS Chrome) ignores image-rendering on WebGL and bilinear-filters any backing-store mismatch. */
-const isWebKit = () => typeof navigator !== "undefined" && navigator.vendor === "Apple Computer, Inc.";
+const isWebKit = () =>
+  typeof navigator !== "undefined" &&
+  navigator.vendor === "Apple Computer, Inc.";
 
 function defaultScale() {
   const native = window.devicePixelRatio || 1;
@@ -74,7 +77,10 @@ export function cssColor(el: Element, token: string): [number, number, number] {
   if (probe === undefined) {
     const c = document.createElement("canvas");
     c.width = c.height = 1;
-    probe = c.getContext("2d", { willReadFrequently: true, colorSpace: "srgb" });
+    probe = c.getContext("2d", {
+      willReadFrequently: true,
+      colorSpace: "srgb",
+    });
   }
   const raw = getComputedStyle(el).getPropertyValue(token).trim();
   if (!probe || !raw) return [0.5, 0.5, 0.5];
@@ -167,11 +173,25 @@ export function ShaderCanvas({
     if (!canvas) return;
     // Opaque buffer: Safari ignores canvas alpha and would otherwise show premultiplied RGB on black.
     const gl =
-      canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, stencil: false }) ||
-      canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
+      canvas.getContext("webgl", {
+        alpha: false,
+        antialias: false,
+        depth: false,
+        stencil: false,
+      }) ||
+      canvas.getContext("webgl", {
+        alpha: true,
+        premultipliedAlpha: true,
+        antialias: false,
+        depth: false,
+        stencil: false,
+      });
     if (!gl) return;
-    const colored = gl as WebGLRenderingContext & { drawingBufferColorSpace?: PredefinedColorSpace };
-    if (colored.drawingBufferColorSpace) colored.drawingBufferColorSpace = "srgb";
+    const colored = gl as WebGLRenderingContext & {
+      drawingBufferColorSpace?: PredefinedColorSpace;
+    };
+    if (colored.drawingBufferColorSpace)
+      colored.drawingBufferColorSpace = "srgb";
     if (!losers.has(canvas)) {
       losers.set(canvas, gl.getExtension("WEBGL_lose_context"));
       // Must stay attached for the canvas's whole life: without preventDefault a lost context can never be restored.
@@ -183,7 +203,9 @@ export function ShaderCanvas({
     const tokens = colorKey.split(",");
     const extra = JSON.parse(uniformKey) as Record<string, number | number[]>;
     const scale = dpr ?? defaultScale();
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     const trail = new Float32Array(TRAIL * 3).fill(-1e3);
     let ti = 0;
     let px = 0.5;
@@ -206,7 +228,9 @@ export function ShaderCanvas({
     };
 
     const setColors = () => {
-      tokens.forEach((t, i) => gl.uniform3fv(loc(`u_color${i}`), cssColor(canvas, t)));
+      tokens.forEach((t, i) =>
+        gl.uniform3fv(loc(`u_color${i}`), cssColor(canvas, t)),
+      );
       const surface = cssSurface(canvas);
       gl.uniform3fv(loc("u_surface"), surface);
       gl.clearColor(surface[0], surface[1], surface[2], 1);
@@ -220,7 +244,9 @@ export function ShaderCanvas({
       if (cssW < 2 && cssH < 2) return;
       canvas.style.width = "100%";
       canvas.style.height = "100%";
-      const max = (!gl.isContextLost() && gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)) || 8192;
+      const max =
+        (!gl.isContextLost() && gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)) ||
+        8192;
       const w = Math.max(1, Math.min(max, Math.round(cssW * scale)));
       const h = Math.max(1, Math.min(max, Math.round(cssH * scale)));
       if (canvas.width !== w || canvas.height !== h) {
@@ -261,21 +287,27 @@ export function ShaderCanvas({
       const fs = compile(
         gl,
         gl.FRAGMENT_SHADER,
-        (ext ? "#extension GL_OES_standard_derivatives : enable\n" : "") + withSurface(HEADER + fragment),
+        (ext ? "#extension GL_OES_standard_derivatives : enable\n" : "") +
+          withSurface(HEADER + fragment),
       );
       if (!vs || !fs) return;
       program = gl.createProgram()!;
       gl.attachShader(program, vs);
       gl.attachShader(program, fs);
       gl.linkProgram(program);
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return console.warn("[ShaderCanvas]", gl.getProgramInfoLog(program));
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS))
+        return console.warn("[ShaderCanvas]", gl.getProgramInfoLog(program));
       gl.useProgram(program);
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
       const buf = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
       // Clip-space quad, not a giant triangle: fwidth/dFdx are stable on WebKit/Metal.
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+        gl.STATIC_DRAW,
+      );
       const a = gl.getAttribLocation(program, "a");
       gl.enableVertexAttribArray(a);
       gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
@@ -302,28 +334,32 @@ export function ShaderCanvas({
     const onLost = () => {
       stop();
       ready = false;
-      if (visible) setTimeout(() => !disposed && visible && lose?.restoreContext(), 0);
+      if (visible)
+        setTimeout(() => !disposed && visible && lose?.restoreContext(), 0);
     };
     canvas.addEventListener("webglcontextrestored", onRestored);
     canvas.addEventListener("webglcontextlost", onLost);
 
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      if (visible) {
-        // A no-op if the lost event has not fired yet; onLost then restores.
-        if (gl.isContextLost()) lose?.restoreContext();
-        else {
-          if (!ready) setup();
-          start();
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        if (visible) {
+          // A no-op if the lost event has not fired yet; onLost then restores.
+          if (gl.isContextLost()) lose?.restoreContext();
+          else {
+            if (!ready) setup();
+            start();
+          }
+        } else {
+          stop();
+          if (ready) {
+            ready = false;
+            if (!gl.isContextLost()) lose?.loseContext();
+          }
         }
-      } else {
-        stop();
-        if (ready) {
-          ready = false;
-          if (!gl.isContextLost()) lose?.loseContext();
-        }
-      }
-    }, { rootMargin: "80px" });
+      },
+      { rootMargin: "80px" },
+    );
     io.observe(canvas);
     // Safari sometimes skips the first IO callback on absolutely positioned canvases.
     requestAnimationFrame(() => {
@@ -350,7 +386,11 @@ export function ShaderCanvas({
       setColors();
       if (reduced) render(4);
     });
-    mo.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ["data-theme"] });
+    mo.observe(document.documentElement, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ["data-theme"],
+    });
 
     const onMove = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
@@ -358,7 +398,10 @@ export function ShaderCanvas({
       py = 1 - (e.clientY - r.top) / r.height;
       const t = now();
       const last = ((ti + TRAIL - 1) % TRAIL) * 3;
-      if (t - trail[last + 2] > 0.06 || Math.hypot(px - trail[last], py - trail[last + 1]) > 0.04) {
+      if (
+        t - trail[last + 2] > 0.06 ||
+        Math.hypot(px - trail[last], py - trail[last + 1]) > 0.04
+      ) {
         trail.set([px, py, t], ti * 3);
         ti = (ti + 1) % TRAIL;
       }
@@ -380,5 +423,15 @@ export function ShaderCanvas({
     };
   }, [fragment, colorKey, uniformKey, speed, pointer, dpr]);
 
-  return <canvas ref={ref} aria-hidden className={cn("pointer-events-none absolute inset-0 block size-full", className)} {...rest} />;
+  return (
+    <canvas
+      ref={ref}
+      aria-hidden
+      className={cn(
+        "pointer-events-none absolute inset-0 block size-full",
+        className,
+      )}
+      {...rest}
+    />
+  );
 }

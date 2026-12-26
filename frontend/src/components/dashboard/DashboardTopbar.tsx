@@ -1,35 +1,30 @@
 "use client";
-
-import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
+  ArrowDownRight,
+  ArrowUpRight,
   Bell,
   CheckCircle2,
   ChevronDown,
   Clock,
+  Coins,
+  CreditCard,
   ExternalLink,
   LogOut,
   Menu,
+  RefreshCw,
   Search,
+  Settings,
+  ShieldCheck,
   ShoppingBag,
   TriangleAlert,
-  X,
-  RefreshCw,
-  CreditCard,
-  Coins,
-  ShieldCheck,
   User,
-  Settings,
-  ArrowUpRight,
-  ArrowDownRight,
 } from "lucide-react";
-import Cookies from "js-cookie";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import ThemeToggle from "@/components/theme/ThemeToggle";
-import { pb } from "@/lib/pocketbase";
-import { performClientLogout } from "@/lib/client-session";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,7 +43,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { performClientLogout } from "@/lib/client-session";
+import { pb } from "@/lib/pocketbase";
 import { cn } from "@/lib/utils";
 
 interface DashboardTopbarProps {
@@ -56,17 +53,9 @@ interface DashboardTopbarProps {
 }
 
 type OrderStatus =
-  | "pending"
-  | "paid"
-  | "processing"
-  | "delivered"
-  | "cancelled";
+  "pending" | "paid" | "processing" | "delivered" | "cancelled";
 
-type PaymentStatus =
-  | "unpaid"
-  | "paid"
-  | "failed"
-  | "refunded";
+type PaymentStatus = "unpaid" | "paid" | "failed" | "refunded";
 
 interface UserRecord {
   id: string;
@@ -130,9 +119,7 @@ interface OrderRecord {
 function numberValue(value: unknown): number {
   const normalizedValue =
     typeof value === "string"
-      ? value.replace(/[۰-۹]/g, (digit) =>
-          String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))
-        )
+      ? value.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
       : value;
 
   const number = Number(normalizedValue);
@@ -140,11 +127,7 @@ function numberValue(value: unknown): number {
 }
 
 function getCustomerName(order: OrderRecord): string {
-  return (
-    order.shippingFullName ||
-    order.expand?.user?.name ||
-    "خریدار مهمان"
-  );
+  return order.shippingFullName || order.expand?.user?.name || "خریدار مهمان";
 }
 
 function getRelativeTime(dateString?: string): string {
@@ -234,7 +217,9 @@ export default function DashboardTopbar({
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState<boolean>(false);
   const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false);
 
-  const [notifications, setNotifications] = useState<DashboardNotification[]>([]);
+  const [notifications, setNotifications] = useState<DashboardNotification[]>(
+    [],
+  );
   const [quickSearch, setQuickSearch] = useState("");
   const [isCheckingNotifications, setIsCheckingNotifications] = useState(false);
   const [hasNewNotification, setHasNewNotification] = useState(false);
@@ -278,125 +263,120 @@ export default function DashboardTopbar({
   /* Fetch notifications & live rate                                        */
   /* ---------------------------------------------------------------------- */
 
-  const checkForNewOrders = useCallback(
-    async (initial = false) => {
-      if (checkingNotificationsRef.current || !pb.authStore.isValid) {
-        return;
+  const checkForNewOrders = useCallback(async (initial = false) => {
+    if (checkingNotificationsRef.current || !pb.authStore.isValid) {
+      return;
+    }
+
+    checkingNotificationsRef.current = true;
+    setIsCheckingNotifications(true);
+
+    try {
+      const [orderResult, goldRates] = await Promise.all([
+        pb.collection("orders").getList<OrderRecord>(1, 20, {
+          sort: "-created",
+          expand: "user",
+          requestKey: null,
+        }),
+        pb.collection("gold_rates").getFullList<GoldRateRecord>({
+          sort: "-updated",
+          requestKey: null,
+        }),
+      ]);
+
+      const currentOrders = orderResult.items;
+
+      const gold18k = goldRates.find((item) => item.symbol === "IR_GOLD_18K");
+
+      if (gold18k) {
+        const p = numberValue(gold18k.price);
+        setLive18kPrice(p);
+        setLive18kChange(Number(gold18k.change_percent) || 0);
       }
 
-      checkingNotificationsRef.current = true;
-      setIsCheckingNotifications(true);
-
-      try {
-        const [orderResult, goldRates] = await Promise.all([
-          pb.collection("orders").getList<OrderRecord>(1, 20, {
-            sort: "-created",
-            expand: "user",
-            requestKey: null,
-          }),
-          pb.collection("gold_rates").getFullList<GoldRateRecord>({
-            sort: "-updated",
-            requestKey: null,
-          }),
-        ]);
-
-        const currentOrders = orderResult.items;
-
-        const gold18k = goldRates.find(
-          (item) => item.symbol === "IR_GOLD_18K"
-        );
-
-        if (gold18k) {
-          const p = numberValue(gold18k.price);
-          setLive18kPrice(p);
-          setLive18kChange(Number(gold18k.change_percent) || 0);
-        }
-
-        if (initial || !notificationsInitializedRef.current) {
-          currentOrders.forEach((order) => {
-            knownOrderIdsRef.current.add(order.id);
-          });
-
-          if (gold18k) {
-            previousGoldPriceRef.current = numberValue(gold18k.price);
-          }
-
-          notificationsInitializedRef.current = true;
-          return;
-        }
-
-        const newOrders = currentOrders.filter(
-          (order) => !knownOrderIdsRef.current.has(order.id)
-        );
-
-        if (newOrders.length > 0) {
-          const newNotifications: NotificationOrder[] = newOrders.map(
-            (order) => ({
-              id: order.id,
-              type: "order",
-              orderNumber: order.orderNumber || order.id,
-              customerName: getCustomerName(order),
-              amount: numberValue(order.totalAmount),
-              created: order.created || new Date().toISOString(),
-              status: order.status,
-              paymentStatus: order.paymentStatus,
-            })
-          );
-
-          setNotifications((current) => {
-            const merged = [...newNotifications, ...current];
-            const unique = Array.from(
-              new Map(merged.map((item) => [item.id, item])).values()
-            );
-            return unique.slice(0, 20);
-          });
-
-          setHasNewNotification(true);
-          window.setTimeout(() => setHasNewNotification(false), 5000);
-        }
-
-        const currentGoldPrice = gold18k ? numberValue(gold18k.price) : null;
-        const previousGoldPrice = previousGoldPriceRef.current;
-
-        const goldPriceChanged =
-          currentGoldPrice !== null &&
-          previousGoldPrice !== null &&
-          currentGoldPrice !== previousGoldPrice;
-
-        if (goldPriceChanged && gold18k) {
-          const goldNotification: GoldNotification = {
-            id: `gold-price-${Date.now()}`,
-            type: "gold",
-            created: new Date().toISOString(),
-            goldName: gold18k.name || "طلای ۱۸ عیار",
-            oldPrice: previousGoldPrice,
-            newPrice: currentGoldPrice,
-          };
-
-          setNotifications((current) =>
-            [goldNotification, ...current].slice(0, 20)
-          );
-
-          setHasNewNotification(true);
-          window.setTimeout(() => setHasNewNotification(false), 5000);
-        }
-
-        if (currentGoldPrice !== null) {
-          previousGoldPriceRef.current = currentGoldPrice;
-        }
-
+      if (initial || !notificationsInitializedRef.current) {
         currentOrders.forEach((order) => {
           knownOrderIdsRef.current.add(order.id);
         });
-      } catch (error) {
-        console.error("Dashboard notifications error:", error);
-      } finally {
-        checkingNotificationsRef.current = false;
-        setIsCheckingNotifications(false);
+
+        if (gold18k) {
+          previousGoldPriceRef.current = numberValue(gold18k.price);
+        }
+
+        notificationsInitializedRef.current = true;
+        return;
       }
-    },
-    []
-  );
+
+      const newOrders = currentOrders.filter(
+        (order) => !knownOrderIdsRef.current.has(order.id),
+      );
+
+      if (newOrders.length > 0) {
+        const newNotifications: NotificationOrder[] = newOrders.map(
+          (order) => ({
+            id: order.id,
+            type: "order",
+            orderNumber: order.orderNumber || order.id,
+            customerName: getCustomerName(order),
+            amount: numberValue(order.totalAmount),
+            created: order.created || new Date().toISOString(),
+            status: order.status,
+            paymentStatus: order.paymentStatus,
+          }),
+        );
+
+        setNotifications((current) => {
+          const merged = [...newNotifications, ...current];
+          const unique = Array.from(
+            new Map(merged.map((item) => [item.id, item])).values(),
+          );
+          return unique.slice(0, 20);
+        });
+
+        setHasNewNotification(true);
+        window.setTimeout(() => setHasNewNotification(false), 5000);
+      }
+
+      const currentGoldPrice = gold18k ? numberValue(gold18k.price) : null;
+      const previousGoldPrice = previousGoldPriceRef.current;
+
+      const goldPriceChanged =
+        currentGoldPrice !== null &&
+        previousGoldPrice !== null &&
+        currentGoldPrice !== previousGoldPrice;
+
+      if (goldPriceChanged && gold18k) {
+        const goldNotification: GoldNotification = {
+          id: `gold-price-${Date.now()}`,
+          type: "gold",
+          created: new Date().toISOString(),
+          goldName: gold18k.name || "طلای ۱۸ عیار",
+          oldPrice: previousGoldPrice,
+          newPrice: currentGoldPrice,
+        };
+
+        setNotifications((current) =>
+          [goldNotification, ...current].slice(0, 20),
+        );
+
+        setHasNewNotification(true);
+        window.setTimeout(() => setHasNewNotification(false), 5000);
+      }
+
+      if (currentGoldPrice !== null) {
+        previousGoldPriceRef.current = currentGoldPrice;
+      }
+
+      currentOrders.forEach((order) => {
+        knownOrderIdsRef.current.add(order.id);
+      });
+    } catch (error) {
+      console.error("Dashboard notifications error:", error);
+    } finally {
+      checkingNotificationsRef.current = false;
+      setIsCheckingNotifications(false);
+    }
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -492,7 +472,10 @@ export default function DashboardTopbar({
                   پیشخوان مدیریت
                 </span>
                 <span className="hidden sm:inline-block">
-                  <Badge variant="outline" className="text-[10px] py-0 font-bold">
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] py-0 font-bold"
+                  >
                     نسخه ۲.۰
                   </Badge>
                 </span>
@@ -530,7 +513,7 @@ export default function DashboardTopbar({
                         "flex items-center text-[10px] font-extrabold mr-1",
                         live18kChange > 0
                           ? "text-emerald-600 dark:text-emerald-400"
-                          : "text-rose-600 dark:text-rose-400"
+                          : "text-rose-600 dark:text-rose-400",
                       )}
                     >
                       {live18kChange > 0 ? (
@@ -552,7 +535,9 @@ export default function DashboardTopbar({
                   e.preventDefault();
                   const q = quickSearch.trim();
                   if (!q) return;
-                  router.push(`/dashboard/products?search=${encodeURIComponent(q)}`);
+                  router.push(
+                    `/dashboard/products?search=${encodeURIComponent(q)}`,
+                  );
                 }}
                 className="relative block"
               >
@@ -590,7 +575,7 @@ export default function DashboardTopbar({
                 }}
                 className={cn(
                   "relative flex h-10 w-10 items-center justify-center rounded-2xl border border-[#3B0B14]/10 text-[#3B0B14] transition-all hover:bg-[#3B0B14]/5 focus:outline-none dark:border-white/10 dark:text-zinc-200 dark:hover:bg-white/5 cursor-pointer",
-                  hasNewNotification && "animate-[pulse_1s_ease-in-out_3]"
+                  hasNewNotification && "animate-[pulse_1s_ease-in-out_3]",
                 )}
                 aria-label="اعلان‌ها"
                 aria-expanded={notificationsOpen}
@@ -600,7 +585,9 @@ export default function DashboardTopbar({
                 {unreadCount > 0 && (
                   <>
                     <span className="absolute -left-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#8B142D] px-1 text-[10px] font-black text-white ring-2 ring-white dark:ring-[#140508]">
-                      {unreadCount > 99 ? "۹۹+" : unreadCount.toLocaleString("fa-IR")}
+                      {unreadCount > 99
+                        ? "۹۹+"
+                        : unreadCount.toLocaleString("fa-IR")}
                     </span>
                     {hasNewNotification && (
                       <span className="absolute -left-1 -top-1 h-5 w-5 animate-ping rounded-full bg-[#8B142D]/60 opacity-75" />
@@ -626,7 +613,9 @@ export default function DashboardTopbar({
                           مرکز اعلان‌ها
                         </h4>
                         <p className="text-[10px] text-[#6E3A44] dark:text-zinc-400">
-                          {isCheckingNotifications ? "در حال همگام‌سازی..." : "بروزرسانی لحظه‌ای"}
+                          {isCheckingNotifications
+                            ? "در حال همگام‌سازی..."
+                            : "بروزرسانی لحظه‌ای"}
                         </p>
                       </div>
                     </div>
@@ -641,7 +630,10 @@ export default function DashboardTopbar({
                           پاک کردن همه
                         </button>
                       )}
-                      <Badge variant="crimson" className="text-[10px] font-black">
+                      <Badge
+                        variant="crimson"
+                        className="text-[10px] font-black"
+                      >
                         {notifications.length.toLocaleString("fa-IR")} جدید
                       </Badge>
                     </div>
@@ -677,7 +669,8 @@ export default function DashboardTopbar({
                           اعلان جدیدی وجود ندارد
                         </p>
                         <p className="mt-1 text-[10px] text-[#6E3A44] dark:text-zinc-400">
-                          سفارش‌های جدید به صورت خودکار در این بخش نمایش داده می‌شوند.
+                          سفارش‌های جدید به صورت خودکار در این بخش نمایش داده
+                          می‌شوند.
                         </p>
                       </div>
                     ) : (
@@ -717,7 +710,7 @@ export default function DashboardTopbar({
                                     "mr-2 font-bold text-[10px]",
                                     isIncrease
                                       ? "text-emerald-600 dark:text-emerald-400"
-                                      : "text-rose-600 dark:text-rose-400"
+                                      : "text-rose-600 dark:text-rose-400",
                                   )}
                                 >
                                   ({isIncrease ? "افزایش" : "کاهش"})
@@ -727,9 +720,11 @@ export default function DashboardTopbar({
                           );
                         }
 
-                        const StatusIcon = getOrderStatusIcon(notification.status);
+                        const StatusIcon = getOrderStatusIcon(
+                          notification.status,
+                        );
                         const statusVariant = getOrderStatusBadgeVariant(
-                          notification.status
+                          notification.status,
                         );
 
                         return (
@@ -773,7 +768,9 @@ export default function DashboardTopbar({
                                 className="text-[10px] py-0 gap-1 font-bold"
                               >
                                 <StatusIcon size={11} />
-                                <span>{getOrderStatusText(notification.status)}</span>
+                                <span>
+                                  {getOrderStatusText(notification.status)}
+                                </span>
                               </Badge>
 
                               {notification.paymentStatus === "paid" && (
@@ -828,7 +825,10 @@ export default function DashboardTopbar({
                       <p className="text-xs font-black text-[#3B0B14] dark:text-zinc-100">
                         {adminName}
                       </p>
-                      <ShieldCheck size={13} className="text-emerald-600 dark:text-emerald-400" />
+                      <ShieldCheck
+                        size={13}
+                        className="text-emerald-600 dark:text-emerald-400"
+                      />
                     </div>
                     <p
                       className="max-w-[120px] truncate text-[10px] text-[#6E3A44] dark:text-zinc-400"
@@ -862,21 +862,30 @@ export default function DashboardTopbar({
                 <DropdownMenuSeparator />
 
                 <DropdownMenuItem asChild>
-                  <Link href="/dashboard/settings" className="flex items-center gap-2">
+                  <Link
+                    href="/dashboard/settings"
+                    className="flex items-center gap-2"
+                  >
                     <Settings size={14} />
                     <span>تنظیمات پیشخوان</span>
                   </Link>
                 </DropdownMenuItem>
 
                 <DropdownMenuItem asChild>
-                  <Link href="/dashboard/users" className="flex items-center gap-2">
+                  <Link
+                    href="/dashboard/users"
+                    className="flex items-center gap-2"
+                  >
                     <User size={14} />
                     <span>مدیریت کاربران</span>
                   </Link>
                 </DropdownMenuItem>
 
                 <DropdownMenuItem asChild>
-                  <Link href="/dashboard/logs" className="flex items-center gap-2">
+                  <Link
+                    href="/dashboard/logs"
+                    className="flex items-center gap-2"
+                  >
                     <Clock size={14} />
                     <span>رویدادهای امنیتی</span>
                   </Link>
@@ -917,7 +926,8 @@ export default function DashboardTopbar({
           </DialogHeader>
 
           <p className="text-xs leading-6 text-[#6E3A44] dark:text-zinc-300">
-            با خروج از حساب، برای دسترسی مجدد به پنل مدیریت لازم است اطلاعات حساب کاربری خود را وارد فرمایید.
+            با خروج از حساب، برای دسترسی مجدد به پنل مدیریت لازم است اطلاعات
+            حساب کاربری خود را وارد فرمایید.
           </p>
 
           <DialogFooter className="mt-4 gap-2 sm:gap-2">

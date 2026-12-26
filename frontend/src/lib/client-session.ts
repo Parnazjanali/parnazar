@@ -24,7 +24,7 @@ export function clearCartAndCheckoutStorage(): void {
     const keysToRemove: string[] = [];
     for (let i = 0; i < window.localStorage.length; i++) {
       const key = window.localStorage.key(i);
-      if (key && key.startsWith("checkout_shipping_information_")) {
+      if (key?.startsWith("checkout_shipping_information_")) {
         keysToRemove.push(key);
       }
     }
@@ -35,7 +35,7 @@ export function clearCartAndCheckoutStorage(): void {
     const sessionKeysToRemove: string[] = [];
     for (let i = 0; i < window.sessionStorage.length; i++) {
       const key = window.sessionStorage.key(i);
-      if (key && key.startsWith("parnazar_due_dismissed_")) {
+      if (key?.startsWith("parnazar_due_dismissed_")) {
         sessionKeysToRemove.push(key);
       }
     }

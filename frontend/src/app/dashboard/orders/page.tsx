@@ -1,58 +1,41 @@
 "use client";
 
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import {
+  AlertCircle,
+  ArrowUpDown,
+  Check,
+  CheckCheck,
+  CheckCircle2,
+  CircleDollarSign,
+  Clock3,
+  CreditCard,
+  Eye,
+  Filter,
+  PackageCheck,
+  Receipt,
+  RefreshCw,
+  Search,
+  ShoppingBag,
+  Sparkles,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  Search,
-  Filter,
-  CheckCircle2,
-  Clock3,
-  XCircle,
-  RefreshCw,
-  ShoppingBag,
-  Check,
-  X,
-  AlertCircle,
-  User,
-  Phone,
-  MapPin,
-  PackageCheck,
-  CreditCard,
-  RotateCcw,
-  ChevronLeft,
-  ArrowUpLeft,
-  WalletCards,
-  Truck,
-  CircleDollarSign,
-  ArrowUpDown,
-  FileText,
-  Eye,
-  CheckCheck,
-  Receipt,
-  Sparkles,
-  ExternalLink,
-  ShieldCheck,
-  Coins,
-  Send,
-} from "lucide-react";
-import pb from "@/lib/pocketbase";
-import { recordAuditLogClient } from "@/lib/audit-client";
-import {
-  syncOrderToInvoiceAndSettlement,
-  confirmOrderDepositAndSettle,
-  type InvoiceRecord,
-  type SettlementRecord,
-} from "@/lib/order-invoice-sync";
+import type React from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import DashboardStatCard from "@/components/dashboard/DashboardStatCard";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -61,15 +44,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { recordAuditLogClient } from "@/lib/audit-client";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+  confirmOrderDepositAndSettle,
+  type InvoiceRecord,
+  syncOrderToInvoiceAndSettlement,
+} from "@/lib/order-invoice-sync";
+import pb from "@/lib/pocketbase";
 import { cn } from "@/lib/utils";
 
 /* =========================================================
@@ -77,17 +58,9 @@ import { cn } from "@/lib/utils";
 ========================================================= */
 
 export type OrderStatus =
-  | "pending"
-  | "paid"
-  | "processing"
-  | "delivered"
-  | "cancelled";
+  "pending" | "paid" | "processing" | "delivered" | "cancelled";
 
-export type PaymentStatus =
-  | "unpaid"
-  | "paid"
-  | "failed"
-  | "refunded";
+export type PaymentStatus = "unpaid" | "paid" | "failed" | "refunded";
 
 interface UserRecord {
   id: string;
@@ -137,9 +110,7 @@ interface OrderRecord {
 function numberValue(value: unknown): number {
   const normalizedValue =
     typeof value === "string"
-      ? value.replace(/[۰-۹]/g, (digit) =>
-          String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))
-        )
+      ? value.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
       : value;
 
   const number = Number(normalizedValue);
@@ -169,25 +140,21 @@ function formatMoney(value: unknown): string {
 }
 
 function getCustomerName(order: OrderRecord): string {
-  return (
-    order.shippingFullName ||
-    order.expand?.user?.name ||
-    "خریدار مهمان"
-  );
+  return order.shippingFullName || order.expand?.user?.name || "خریدار مهمان";
 }
 
 function getCustomerPhone(order: OrderRecord): string {
-  return (
-    order.shippingPhone ||
-    order.expand?.user?.phone ||
-    "—"
-  );
+  return order.shippingPhone || order.expand?.user?.phone || "—";
 }
 
 function getOrderAddress(order: OrderRecord): string {
   const addr = order.expand?.address;
   const street = addr?.address || addr?.fullAddress || addr?.street || "";
-  const parts = [addr?.province || order.shippingProvince, addr?.city, street].filter(Boolean);
+  const parts = [
+    addr?.province || order.shippingProvince,
+    addr?.city,
+    street,
+  ].filter(Boolean);
   return parts.length > 0 ? parts.join(" - ") : "آدرس ثبت نشده";
 }
 
@@ -199,7 +166,7 @@ const statusLabelsMap: Record<OrderStatus, string> = {
   cancelled: "لغو شده",
 };
 
-const paymentStatusLabelsMap: Record<PaymentStatus, string> = {
+const _paymentStatusLabelsMap: Record<PaymentStatus, string> = {
   unpaid: "در انتظار پرداخت",
   paid: "تسویه کامل",
   failed: "ناموفق",
@@ -213,7 +180,9 @@ const paymentStatusLabelsMap: Record<PaymentStatus, string> = {
 export default function DashboardOrdersPage() {
   const router = useRouter();
   const [orders, setOrders] = useState<OrderRecord[]>([]);
-  const [orderInvoices, setOrderInvoices] = useState<Record<string, InvoiceRecord>>({});
+  const [orderInvoices, setOrderInvoices] = useState<
+    Record<string, InvoiceRecord>
+  >({});
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -228,7 +197,8 @@ export default function DashboardOrdersPage() {
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   // Settlement Dialog State
-  const [settleTargetOrder, setSettleTargetOrder] = useState<OrderRecord | null>(null);
+  const [settleTargetOrder, setSettleTargetOrder] =
+    useState<OrderRecord | null>(null);
   const [settlementMethod, setSettlementMethod] = useState("card_to_card");
   const [trackingCode, setTrackingCode] = useState("");
   const [settlementNotes, setSettlementNotes] = useState("");
@@ -283,10 +253,7 @@ export default function DashboardOrdersPage() {
      Status Update Trigger with Automatic Invoice Sync
   ======================================================= */
 
-  const updateOrderStatus = async (
-    orderId: string,
-    newStatus: OrderStatus
-  ) => {
+  const updateOrderStatus = async (orderId: string, newStatus: OrderStatus) => {
     setUpdatingId(orderId);
     setError("");
     setSuccessMessage("");
@@ -301,7 +268,7 @@ export default function DashboardOrdersPage() {
         .update<OrderRecord>(orderId, { status: newStatus });
 
       setOrders((current) =>
-        current.map((o) => (o.id === orderId ? { ...o, ...updatedRecord } : o))
+        current.map((o) => (o.id === orderId ? { ...o, ...updatedRecord } : o)),
       );
 
       // اجرای تریگر ساخت خودکار فاکتور
@@ -318,14 +285,16 @@ export default function DashboardOrdersPage() {
             }));
 
             setSuccessMessage(
-              `وضعیت سفارش به «${statusLabelsMap[newStatus]}» تغییر کرد و فاکتور شماره #${syncResult.invoice.invoiceNumber} خودکار صادر شد.`
+              `وضعیت سفارش به «${statusLabelsMap[newStatus]}» تغییر کرد و فاکتور شماره #${syncResult.invoice.invoiceNumber} خودکار صادر شد.`,
             );
           }
         } catch (syncErr) {
           console.error("Auto invoice sync failed:", syncErr);
         }
       } else {
-        setSuccessMessage(`وضعیت سفارش به «${statusLabelsMap[newStatus]}» تغییر یافت.`);
+        setSuccessMessage(
+          `وضعیت سفارش به «${statusLabelsMap[newStatus]}» تغییر یافت.`,
+        );
       }
 
       void recordAuditLogClient({
@@ -354,7 +323,10 @@ export default function DashboardOrdersPage() {
      Manual / Instant Settlement Trigger (کارت‌به‌کارت / اقساطی)
   ======================================================= */
 
-  const handleOpenSettlementModal = (order: OrderRecord, e: React.MouseEvent) => {
+  const handleOpenSettlementModal = (
+    order: OrderRecord,
+    e: React.MouseEvent,
+  ) => {
     e.stopPropagation();
     setSettleTargetOrder(order);
     setTrackingCode(`CARD-${Math.floor(100000 + Math.random() * 900000)}`);
@@ -382,8 +354,8 @@ export default function DashboardOrdersPage() {
         current.map((o) =>
           o.id === orderId
             ? { ...o, paymentStatus: "paid", status: "processing" }
-            : o
-        )
+            : o,
+        ),
       );
 
       if (res.invoice) {
@@ -394,7 +366,7 @@ export default function DashboardOrdersPage() {
       }
 
       setSuccessMessage(
-        `تسویه سفارش #${settleTargetOrder.orderNumber || settleTargetOrder.id.slice(0, 7)} با موفقیت ثبت شد و فاکتور #${res.invoice?.invoiceNumber || ""} به روز گردید.`
+        `تسویه سفارش #${settleTargetOrder.orderNumber || settleTargetOrder.id.slice(0, 7)} با موفقیت ثبت شد و فاکتور #${res.invoice?.invoiceNumber || ""} به روز گردید.`,
       );
       setSettleTargetOrder(null);
     } catch (err) {
@@ -409,7 +381,10 @@ export default function DashboardOrdersPage() {
      Direct 1-Click Invoice Generation Trigger
   ======================================================= */
 
-  const handleManualTriggerInvoice = async (orderId: string, e: React.MouseEvent) => {
+  const handleManualTriggerInvoice = async (
+    orderId: string,
+    e: React.MouseEvent,
+  ) => {
     e.stopPropagation();
     setUpdatingId(orderId);
     setError("");
@@ -421,7 +396,9 @@ export default function DashboardOrdersPage() {
           ...prev,
           [orderId]: res.invoice,
         }));
-        setSuccessMessage(`فاکتور رسمی شماره #${res.invoice.invoiceNumber} با موفقیت صادر گردید.`);
+        setSuccessMessage(
+          `فاکتور رسمی شماره #${res.invoice.invoiceNumber} با موفقیت صادر گردید.`,
+        );
       }
     } catch (err) {
       console.error("Trigger invoice error:", err);
@@ -438,10 +415,18 @@ export default function DashboardOrdersPage() {
   const stats = useMemo(() => {
     const pendingCount = orders.filter((o) => o.status === "pending").length;
     const paidCount = orders.filter((o) => o.paymentStatus === "paid").length;
-    const processingCount = orders.filter((o) => o.status === "processing").length;
-    const deliveredCount = orders.filter((o) => o.status === "delivered").length;
-    const cancelledCount = orders.filter((o) => o.status === "cancelled").length;
-    const unpaidCount = orders.filter((o) => o.paymentStatus === "unpaid").length;
+    const processingCount = orders.filter(
+      (o) => o.status === "processing",
+    ).length;
+    const deliveredCount = orders.filter(
+      (o) => o.status === "delivered",
+    ).length;
+    const cancelledCount = orders.filter(
+      (o) => o.status === "cancelled",
+    ).length;
+    const unpaidCount = orders.filter(
+      (o) => o.paymentStatus === "unpaid",
+    ).length;
 
     const totalRevenue = orders
       .filter((o) => o.paymentStatus === "paid" && o.status !== "cancelled")
@@ -468,10 +453,14 @@ export default function DashboardOrdersPage() {
     let result = orders.filter((order) => {
       const customerName = getCustomerName(order).toLocaleLowerCase("fa");
       const phone = getCustomerPhone(order).toLocaleLowerCase("fa");
-      const orderNum = (order.orderNumber || order.id || "").toLocaleLowerCase("fa");
+      const orderNum = (order.orderNumber || order.id || "").toLocaleLowerCase(
+        "fa",
+      );
       const addressText = getOrderAddress(order).toLocaleLowerCase("fa");
       const linkedInvoice = orderInvoices[order.id];
-      const invoiceNum = (linkedInvoice?.invoiceNumber || "").toLocaleLowerCase("fa");
+      const invoiceNum = (linkedInvoice?.invoiceNumber || "").toLocaleLowerCase(
+        "fa",
+      );
 
       const matchesSearch =
         !query ||
@@ -490,7 +479,7 @@ export default function DashboardOrdersPage() {
       const matchesInvoice =
         invoiceFilter === "all" ||
         (invoiceFilter === "has_invoice" && Boolean(linkedInvoice)) ||
-        (invoiceFilter === "no_invoice" && !Boolean(linkedInvoice));
+        (invoiceFilter === "no_invoice" && !linkedInvoice);
 
       return matchesSearch && matchesStatus && matchesPayment && matchesInvoice;
     });
@@ -504,20 +493,48 @@ export default function DashboardOrdersPage() {
     });
 
     return result;
-  }, [orders, searchTerm, statusFilter, paymentFilter, invoiceFilter, sortBy, orderInvoices]);
+  }, [
+    orders,
+    searchTerm,
+    statusFilter,
+    paymentFilter,
+    invoiceFilter,
+    sortBy,
+    orderInvoices,
+  ]);
 
   const getOrderStatusBadge = (status?: OrderStatus) => {
     switch (status) {
       case "pending":
-        return <Badge variant="warning" className="font-bold">در انتظار بررسی</Badge>;
+        return (
+          <Badge variant="warning" className="font-bold">
+            در انتظار بررسی
+          </Badge>
+        );
       case "paid":
-        return <Badge variant="success" className="font-bold">پرداخت شده</Badge>;
+        return (
+          <Badge variant="success" className="font-bold">
+            پرداخت شده
+          </Badge>
+        );
       case "processing":
-        return <Badge variant="secondary" className="font-bold">در حال ساخت و آماده‌سازی</Badge>;
+        return (
+          <Badge variant="secondary" className="font-bold">
+            در حال ساخت و آماده‌سازی
+          </Badge>
+        );
       case "delivered":
-        return <Badge variant="gold" className="font-bold">تحویل داده شد</Badge>;
+        return (
+          <Badge variant="gold" className="font-bold">
+            تحویل داده شد
+          </Badge>
+        );
       case "cancelled":
-        return <Badge variant="destructive" className="font-bold">لغو شده</Badge>;
+        return (
+          <Badge variant="destructive" className="font-bold">
+            لغو شده
+          </Badge>
+        );
       default:
         return <Badge variant="outline">نامشخص</Badge>;
     }
@@ -526,13 +543,29 @@ export default function DashboardOrdersPage() {
   const getPaymentStatusBadge = (status?: PaymentStatus) => {
     switch (status) {
       case "paid":
-        return <Badge variant="success" className="font-bold">تسویه کامل</Badge>;
+        return (
+          <Badge variant="success" className="font-bold">
+            تسویه کامل
+          </Badge>
+        );
       case "unpaid":
-        return <Badge variant="warning" className="font-bold">در انتظار پرداخت</Badge>;
+        return (
+          <Badge variant="warning" className="font-bold">
+            در انتظار پرداخت
+          </Badge>
+        );
       case "failed":
-        return <Badge variant="destructive" className="font-bold">ناموفق</Badge>;
+        return (
+          <Badge variant="destructive" className="font-bold">
+            ناموفق
+          </Badge>
+        );
       case "refunded":
-        return <Badge variant="secondary" className="font-bold">مسترد شده</Badge>;
+        return (
+          <Badge variant="secondary" className="font-bold">
+            مسترد شده
+          </Badge>
+        );
       default:
         return <Badge variant="outline">—</Badge>;
     }
@@ -554,10 +587,11 @@ export default function DashboardOrdersPage() {
           </div>
 
           <h1 className="mt-2 text-2xl font-black text-[#3B0B14] sm:text-3xl dark:text-zinc-100">
-            مدیریت سفارش‌  
+            مدیریت سفارش‌
           </h1>
           <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-            صدور هوشمند فاکتور با تغییر وضعیت به پرداخت موفق یا تایید سفارش و ثبت سند تسویه بلادرنگ
+            صدور هوشمند فاکتور با تغییر وضعیت به پرداخت موفق یا تایید سفارش و
+            ثبت سند تسویه بلادرنگ
           </p>
         </div>
 
@@ -570,7 +604,11 @@ export default function DashboardOrdersPage() {
             className="gap-2"
           >
             <RefreshCw
-              className={cn("h-4 w-4", isRefreshing && "animate-spin text-[#8B142D] dark:text-[#DFB76C]")}
+              className={cn(
+                "h-4 w-4",
+                isRefreshing &&
+                  "animate-spin text-[#8B142D] dark:text-[#DFB76C]",
+              )}
             />
             <span>{isRefreshing ? "در حال دریافت..." : "بروزرسانی لیست"}</span>
           </Button>
@@ -643,10 +681,17 @@ export default function DashboardOrdersPage() {
       {successMessage && (
         <div className="flex items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-bold text-emerald-800 dark:border-emerald-800/40 dark:bg-emerald-950/40 dark:text-emerald-300">
           <div className="flex items-center gap-2">
-            <CheckCircle2 size={17} className="text-emerald-600 dark:text-emerald-400" />
+            <CheckCircle2
+              size={17}
+              className="text-emerald-600 dark:text-emerald-400"
+            />
             <span>{successMessage}</span>
           </div>
-          <button type="button" onClick={() => setSuccessMessage("")} className="text-emerald-600">
+          <button
+            type="button"
+            onClick={() => setSuccessMessage("")}
+            className="text-emerald-600"
+          >
             <X size={15} />
           </button>
         </div>
@@ -659,7 +704,11 @@ export default function DashboardOrdersPage() {
             <AlertCircle size={17} className="text-rose-600" />
             <span>{error}</span>
           </div>
-          <button type="button" onClick={() => setError("")} className="text-rose-500">
+          <button
+            type="button"
+            onClick={() => setError("")}
+            className="text-rose-500"
+          >
             <X size={15} />
           </button>
         </div>
@@ -718,7 +767,9 @@ export default function DashboardOrdersPage() {
               >
                 <option value="all">همه پرداخت‌ها</option>
                 <option value="paid">تسویه کامل (پرداخت موفق)</option>
-                <option value="unpaid">در انتظار تسویه (کارت‌به‌کارت/اقساطی)</option>
+                <option value="unpaid">
+                  در انتظار تسویه (کارت‌به‌کارت/اقساطی)
+                </option>
                 <option value="failed">پرداخت ناموفق</option>
                 <option value="refunded">مسترد شده</option>
               </select>
@@ -753,7 +804,11 @@ export default function DashboardOrdersPage() {
             </div>
 
             {/* Reset Filters */}
-            {(searchTerm || statusFilter !== "all" || paymentFilter !== "all" || invoiceFilter !== "all" || sortBy !== "newest") && (
+            {(searchTerm ||
+              statusFilter !== "all" ||
+              paymentFilter !== "all" ||
+              invoiceFilter !== "all" ||
+              sortBy !== "newest") && (
               <Button
                 variant="ghost"
                 size="sm"
@@ -781,8 +836,9 @@ export default function DashboardOrdersPage() {
               لیست سفارش‌ها و پیوند فاکتور
             </CardTitle>
             <CardDescription className="text-xs text-[#6E3A44] dark:text-zinc-400">
-              نمایش {filteredOrders.length.toLocaleString("fa-IR")} سفارش از مجموع{" "}
-              {orders.length.toLocaleString("fa-IR")} سفارش ثبت‌شده در سامانه
+              نمایش {filteredOrders.length.toLocaleString("fa-IR")} سفارش از
+              مجموع {orders.length.toLocaleString("fa-IR")} سفارش ثبت‌شده در
+              سامانه
             </CardDescription>
           </div>
         </div>
@@ -825,7 +881,8 @@ export default function DashboardOrdersPage() {
                         سفارشی با این مشخصات یافت نشد
                       </p>
                       <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-                        فیلترهای انتخابی را تغییر داده یا عبارت جستجو را پاک کنید.
+                        فیلترهای انتخابی را تغییر داده یا عبارت جستجو را پاک
+                        کنید.
                       </p>
                     </div>
                   </TableCell>
@@ -842,7 +899,9 @@ export default function DashboardOrdersPage() {
                     <TableRow
                       key={order.id}
                       className="cursor-pointer transition hover:bg-[#FDF8F9] dark:hover:bg-white/5"
-                      onClick={() => router.push(`/dashboard/orders/${order.id}`)}
+                      onClick={() =>
+                        router.push(`/dashboard/orders/${order.id}`)
+                      }
                     >
                       {/* Order Number */}
                       <TableCell>
@@ -887,16 +946,19 @@ export default function DashboardOrdersPage() {
                       <TableCell>
                         <div className="space-y-1">
                           {getPaymentStatusBadge(order.paymentStatus)}
-                          {order.paymentStatus === "unpaid" && order.status !== "cancelled" && (
-                            <button
-                              type="button"
-                              disabled={isUpdating}
-                              onClick={(e) => handleOpenSettlementModal(order, e)}
-                              className="block text-[10px] font-black text-emerald-700 hover:underline dark:text-emerald-400"
-                            >
-                              + تایید واریز و تسویه
-                            </button>
-                          )}
+                          {order.paymentStatus === "unpaid" &&
+                            order.status !== "cancelled" && (
+                              <button
+                                type="button"
+                                disabled={isUpdating}
+                                onClick={(e) =>
+                                  handleOpenSettlementModal(order, e)
+                                }
+                                className="block text-[10px] font-black text-emerald-700 hover:underline dark:text-emerald-400"
+                              >
+                                + تایید واریز و تسویه
+                              </button>
+                            )}
                         </div>
                       </TableCell>
 
@@ -916,7 +978,9 @@ export default function DashboardOrdersPage() {
                               <span>{linkedInvoice.invoiceNumber}</span>
                             </Link>
                             <span className="text-[10px] text-[#6E3A44] dark:text-zinc-400">
-                              {linkedInvoice.paymentStatus === "paid" ? "تسویه شده" : "در انتظار پرداخت"}
+                              {linkedInvoice.paymentStatus === "paid"
+                                ? "تسویه شده"
+                                : "در انتظار پرداخت"}
                             </span>
                           </div>
                         ) : (
@@ -924,7 +988,9 @@ export default function DashboardOrdersPage() {
                             variant="outline"
                             size="sm"
                             disabled={isUpdating}
-                            onClick={(e) => void handleManualTriggerInvoice(order.id, e)}
+                            onClick={(e) =>
+                              void handleManualTriggerInvoice(order.id, e)
+                            }
                             className="h-7 text-[10px] gap-1 px-2 border-dashed"
                           >
                             <Sparkles size={11} />
@@ -939,7 +1005,10 @@ export default function DashboardOrdersPage() {
                       </TableCell>
 
                       {/* Actions Workflow */}
-                      <TableCell className="text-left" onClick={(e) => e.stopPropagation()}>
+                      <TableCell
+                        className="text-left"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <div className="flex items-center justify-end gap-1.5">
                           {order.status === "pending" && (
                             <>
@@ -947,7 +1016,9 @@ export default function DashboardOrdersPage() {
                                 variant="default"
                                 size="sm"
                                 disabled={isUpdating}
-                                onClick={() => void updateOrderStatus(order.id, "processing")}
+                                onClick={() =>
+                                  void updateOrderStatus(order.id, "processing")
+                                }
                                 className="h-7 px-2 text-[10px] bg-emerald-600 hover:bg-emerald-700"
                                 title="تایید سفارش و صدور خودکار فاکتور"
                               >
@@ -958,7 +1029,9 @@ export default function DashboardOrdersPage() {
                                 variant="destructive"
                                 size="sm"
                                 disabled={isUpdating}
-                                onClick={() => void updateOrderStatus(order.id, "cancelled")}
+                                onClick={() =>
+                                  void updateOrderStatus(order.id, "cancelled")
+                                }
                                 className="h-7 px-2 text-[10px]"
                                 title="لغو سفارش"
                               >
@@ -972,7 +1045,9 @@ export default function DashboardOrdersPage() {
                               variant="secondary"
                               size="sm"
                               disabled={isUpdating}
-                              onClick={() => void updateOrderStatus(order.id, "processing")}
+                              onClick={() =>
+                                void updateOrderStatus(order.id, "processing")
+                              }
                               className="h-7 px-2 text-[10px]"
                             >
                               <RefreshCw size={12} className="ml-1" />
@@ -985,7 +1060,9 @@ export default function DashboardOrdersPage() {
                               variant="gold"
                               size="sm"
                               disabled={isUpdating}
-                              onClick={() => void updateOrderStatus(order.id, "delivered")}
+                              onClick={() =>
+                                void updateOrderStatus(order.id, "delivered")
+                              }
                               className="h-7 px-2 text-[10px]"
                             >
                               <PackageCheck size={12} className="ml-1" />
@@ -1015,7 +1092,10 @@ export default function DashboardOrdersPage() {
       </Card>
 
       {/* 1-Click Settlement Modal (کارت‌به‌کارت / اقساطی / امانی) */}
-      <Dialog open={Boolean(settleTargetOrder)} onOpenChange={() => setSettleTargetOrder(null)}>
+      <Dialog
+        open={Boolean(settleTargetOrder)}
+        onOpenChange={() => setSettleTargetOrder(null)}
+      >
         <DialogContent className="max-w-md dark:border-white/10 dark:bg-[#1C080E]">
           <DialogHeader>
             <div className="flex items-center gap-3">
@@ -1027,8 +1107,14 @@ export default function DashboardOrdersPage() {
                   تأیید واریز و ثبت خودکار تسویه مالی
                 </DialogTitle>
                 <DialogDescription className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-                  سفارش #{settleTargetOrder?.orderNumber || settleTargetOrder?.id.slice(0, 7)} به مبلغ{" "}
-                  {settleTargetOrder ? formatMoney(settleTargetOrder.totalAmount) : 0} تومان
+                  سفارش #
+                  {settleTargetOrder?.orderNumber ||
+                    settleTargetOrder?.id.slice(0, 7)}{" "}
+                  به مبلغ{" "}
+                  {settleTargetOrder
+                    ? formatMoney(settleTargetOrder.totalAmount)
+                    : 0}{" "}
+                  تومان
                 </DialogDescription>
               </div>
             </div>
@@ -1078,7 +1164,8 @@ export default function DashboardOrdersPage() {
             </div>
 
             <div className="rounded-2xl bg-emerald-500/10 p-3 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-[11px] leading-5">
-              با تایید این بخش، وضعیت سفارش به «پرداخت شده»، فاکتور به «تسویه کامل» و سند مالی در کالکشن settlements ثبت می‌گردد.
+              با تایید این بخش، وضعیت سفارش به «پرداخت شده»، فاکتور به «تسویه
+              کامل» و سند مالی در کالکشن settlements ثبت می‌گردد.
             </div>
           </div>
 

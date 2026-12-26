@@ -1,6 +1,6 @@
+import { Sparkles } from "lucide-react";
 import type { Metadata } from "next";
-import { Sparkles, BookOpen } from "lucide-react";
-import BlogList, { BlogPost } from "@/components/BlogList";
+import BlogList, { type BlogPost } from "@/components/BlogList";
 import pb from "@/lib/pocketbase";
 
 export const dynamic = "force-dynamic";
@@ -49,7 +49,7 @@ type PocketBaseBlogPost = {
 function formatPersianDate(dateString: string): string {
   try {
     const d = new Date(dateString);
-    if (isNaN(d.getTime())) return "اخیراً";
+    if (Number.isNaN(d.getTime())) return "اخیراً";
     return d.toLocaleDateString("fa-IR", {
       year: "numeric",
       month: "long",
@@ -64,11 +64,13 @@ export default async function BlogPage() {
   let posts: BlogPost[] = [];
 
   try {
-    const records = await pb.collection("blog_posts").getFullList<PocketBaseBlogPost>({
-      filter: "published = true",
-      sort: "-featured,-sort_order",
-      requestKey: null,
-    });
+    const records = await pb
+      .collection("blog_posts")
+      .getFullList<PocketBaseBlogPost>({
+        filter: "published = true",
+        sort: "-featured,-sort_order",
+        requestKey: null,
+      });
 
     posts = records.map((r) => ({
       id: r.id,
@@ -150,7 +152,6 @@ export default async function BlogPage() {
       />
 
       <div className="max-w-[1300px] mx-auto px-4 sm:px-6 lg:px-8">
-        
         {/* هدر باشکوه بخش وبلاگ */}
         <header className="text-center max-w-3xl mx-auto mb-14 sm:mb-18">
           <div className="inline-flex items-center gap-2 rounded-full bg-[#DFB76C]/15 dark:bg-[#DFB76C]/10 px-4 py-1.5 text-xs font-black text-[#6E1226] dark:text-[#DFB76C] mb-4 border border-[#DFB76C]/35">
@@ -163,13 +164,13 @@ export default async function BlogPage() {
           </h1>
 
           <p className="text-xs sm:text-sm md:text-base leading-relaxed text-[#6E3A44] dark:text-zinc-300 font-medium">
-            جدیدترین راهنماهای خرید طلای ۱۸ عیار، شیوه‌های نگهداری سنگ‌های قیمتی، تحلیل فرمول قیمت‌گذاری و ترندهای طراحی طلا را در پرنا زر بخوانید.
+            جدیدترین راهنماهای خرید طلای ۱۸ عیار، شیوه‌های نگهداری سنگ‌های قیمتی،
+            تحلیل فرمول قیمت‌گذاری و ترندهای طراحی طلا را در پرنا زر بخوانید.
           </p>
         </header>
 
         {/* لیست و فیلتر مقالات */}
         <BlogList posts={posts} />
-
       </div>
     </main>
   );

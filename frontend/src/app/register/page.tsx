@@ -1,25 +1,25 @@
 "use client";
 
-import { useState, Suspense } from "react";
-import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { pb } from "@/lib/pocketbase";
-import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
 import Cookies from "js-cookie";
 import {
-  Loader2,
   Eye,
   EyeOff,
-  User,
+  Loader2,
+  Lock,
   Mail,
   Phone,
-  Lock,
   ShieldCheck,
   Sparkles,
+  User,
 } from "lucide-react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import * as z from "zod";
+import { pb } from "@/lib/pocketbase";
 
 function normalizeDigitsClient(val: string): string {
   const persian = "۰۱۲۳۴۵۶۷۸۹";
@@ -33,7 +33,8 @@ function normalizePhoneInput(val: string): string {
   const digits = normalizeDigitsClient(val).replace(/[\s\-()]/g, "");
   if (digits.startsWith("+98")) return `0${digits.slice(3)}`;
   if (digits.startsWith("0098")) return `0${digits.slice(4)}`;
-  if (digits.startsWith("98") && digits.length === 12) return `0${digits.slice(2)}`;
+  if (digits.startsWith("98") && digits.length === 12)
+    return `0${digits.slice(2)}`;
   if (digits.startsWith("9") && digits.length === 10) return `0${digits}`;
   return digits;
 }
@@ -54,7 +55,8 @@ const registerSchema = z
       .trim()
       .transform((v) => normalizePhoneInput(v))
       .refine((v) => /^09\d{9}$/.test(v), {
-        message: "شماره موبایل باید ۱۱ رقم بوده و با ۰۹ آغاز شود (مثال: 09123456789)",
+        message:
+          "شماره موبایل باید ۱۱ رقم بوده و با ۰۹ آغاز شود (مثال: 09123456789)",
       }),
     password: z
       .string()
@@ -87,8 +89,18 @@ const SarvIcon = () => (
       strokeWidth="1.8"
       strokeLinejoin="round"
     />
-    <path d="M12 7V22" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    <path d="M9 24H15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    <path
+      d="M12 7V22"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+    <path
+      d="M9 24H15"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
   </svg>
 );
 
@@ -154,7 +166,8 @@ function RegisterFormContent() {
 
       const payload = await res.json().catch(() => ({}));
       if (!res.ok || !payload?.success) {
-        const msg = payload?.message || "خطا در ثبت‌نام. لطفاً اطلاعات را بررسی کنید.";
+        const msg =
+          payload?.message || "خطا در ثبت‌نام. لطفاً اطلاعات را بررسی کنید.";
         setServerError(msg);
         toast.error(msg);
         return;
@@ -166,12 +179,14 @@ function RegisterFormContent() {
         expires: 7,
         path: "/",
         sameSite: "lax",
-        secure: typeof window !== "undefined" && window.location.protocol === "https:",
+        secure:
+          typeof window !== "undefined" &&
+          window.location.protocol === "https:",
       });
 
       toast.success("ثبت‌نام با موفقیت انجام شد! به گالری پرنا زر خوش آمدید.");
 
-      if (redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")) {
+      if (redirectParam?.startsWith("/") && !redirectParam.startsWith("//")) {
         router.replace(redirectParam);
       } else {
         router.replace("/");
@@ -187,7 +202,7 @@ function RegisterFormContent() {
   };
 
   const loginHref =
-    redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")
+    redirectParam?.startsWith("/") && !redirectParam.startsWith("//")
       ? `/login?redirect=${encodeURIComponent(redirectParam)}`
       : "/login";
 
@@ -227,7 +242,10 @@ function RegisterFormContent() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 relative z-10">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="space-y-4 relative z-10"
+        >
           <div>
             <label className="block text-xs font-bold mb-1.5 text-[#3B0B14] dark:text-zinc-200">
               نام و نام خانوادگی
@@ -404,7 +422,10 @@ function RegisterFormContent() {
         </p>
 
         <div className="mt-5 pt-4 border-t border-[#3B0B14]/10 dark:border-white/10 flex items-center justify-center gap-1.5 text-[11px] text-[#6E3A44]/80 dark:text-zinc-400">
-          <ShieldCheck size={14} className="text-emerald-600 dark:text-emerald-400" />
+          <ShieldCheck
+            size={14}
+            className="text-emerald-600 dark:text-emerald-400"
+          />
           <span>اطلاعات شما به‌صورت رمزنگاری‌شده در پرنا زر نگهداری می‌شود</span>
         </div>
       </div>
@@ -417,7 +438,10 @@ export default function RegisterPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#120306] flex items-center justify-center">
-          <Loader2 className="animate-spin text-[#3B0B14] dark:text-[#DFB76C]" size={32} />
+          <Loader2
+            className="animate-spin text-[#3B0B14] dark:text-[#DFB76C]"
+            size={32}
+          />
         </div>
       }
     >

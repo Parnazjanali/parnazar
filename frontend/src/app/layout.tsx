@@ -1,34 +1,34 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
-import { getServerUser } from "@/lib/auth";
 import { AuthUpdater } from "@/components/AuthUpdater";
-import { CartProvider } from "@/context/CartContext";
 import ConditionalSiteChrome from "@/components/ConditionalSiteChrome";
-import DynamicTypography from "@/components/DynamicTypography";
 import DueInstallmentModal from "@/components/DueInstallmentModal";
+import DynamicTypography from "@/components/DynamicTypography";
+import { CartProvider } from "@/context/CartContext";
+import { getServerUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://parnazar.ir"),
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://parnazar.ir",
+  ),
   title: {
     default: "گالری طلا پرنا زر | مثل زر بدرخش",
-    template: "%s | پرنا زر",
+    template: "%s",
   },
-  description: "گالری طلا پرنا زر؛ خرید مطمئن و آنلاین طلای ۱۸ عیار استاندارد ۷۵۰ با امکان پرداخت در ۳ قسط ماهانه بدون سود و کارمزد، همراه با فاکتور رسمی معتبر و شناسنامه طلا. مثل زر بدرخش.",
+  description:
+    "گالری طلا پرنا زر؛ خرید مطمئن و آنلاین طلای ۱۸ عیار استاندارد ۷۵۰ و نقره ۹۲۵ استرلینگ با قیمت‌گذاری شفاف و لحظه‌ای، همراه با فاکتور رسمی معتبر و شناسنامه اصالت. مثل زر بدرخش.",
   keywords: [
-    "طلا آنلاین", 
+    "طلا آنلاین",
     "خرید آنلاین طلا",
     "طلای ۱۸ عیار",
-    "اقساط طلا",
-    "خرید قسطی طلا",
+    "نقره ۹۲۵",
     "پرنا زر",
     "مثل زر بدرخش",
     "سفارش ساخت طلا",
     "دستبند طلا",
     "انگشتر طلا",
     "گردنبند طلا",
-    "طلای بدون سود",
-    "طلا بدون چک",
     "کالکشن طلا",
     "طلا با فاکتور رسمی",
   ],
@@ -50,7 +50,8 @@ export const metadata: Metadata = {
     url: "https://parnazar.ir",
     siteName: "پرنا زر",
     title: "گالری طلا پرنا زر | مثل زر بدرخش",
-    description: "خرید آنلاین دست‌ساخته‌های طلای ۱۸ عیار با طرح ویژه ۳ قسط ماهانه بدون سود و کارمزد به قیمت روز طلا با فاکتور رسمی.",
+    description:
+      "خرید آنلاین دست‌ساخته‌های طلای ۱۸ عیار و نقره ۹۲۵ با قیمت شفاف و لحظه‌ای همراه با فاکتور رسمی معتبر.",
     images: [
       {
         url: "/banner.webp",
@@ -63,7 +64,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "گالری طلا پرنا زر | مثل زر بدرخش",
-    description: "خرید آنلاین طلای ۱۸ عیار با طرح خرید در ۳ قسط ماهانه بدون سود.",
+    description:
+      "خرید آنلاین طلای ۱۸ عیار و نقره ۹۲۵ با فاکتور رسمی معتبر و ارسال بیمه‌شده.",
     images: ["/banner.webp"],
   },
   robots: {
@@ -91,11 +93,12 @@ const jsonLdOrgAndStore = {
       url: "https://parnazar.ir",
       logo: "https://parnazar.ir/banner.webp",
       image: "https://parnazar.ir/header.webp",
-      description: "گالری طلا پرنا زر؛ ساخت و عرضه تخصصی دست‌ساخته‌های طلای ۱۸ عیار استاندارد ۷۵۰ با طرح ویژه ۳ قسط ماهانه به قیمت روز طلا بدون سود و کارمزد، همراه با شناسنامه معتبر و فاکتور رسمی.",
+      description:
+        "گالری طلا پرنا زر؛ ساخت و عرضه تخصصی دست‌ساخته‌های طلای ۱۸ عیار استاندارد ۷۵۰ و نقره ۹۲۵ با قیمت‌گذاری شفاف و لحظه‌ای، همراه با شناسنامه معتبر و فاکتور رسمی.",
       telephone: "+989383080950",
       priceRange: "$$$",
       currenciesAccepted: "IRR",
-      paymentAccepted: "نقد، کارت به کارت، پرداخت آنلاین شتاب، اقساط طلایی ۳ ماهه",
+      paymentAccepted: "نقد، کارت به کارت، پرداخت آنلاین شتاب",
       address: {
         "@type": "PostalAddress",
         streetAddress: "بازار بزرگ، پاساژ تکیه دولت",
@@ -105,7 +108,14 @@ const jsonLdOrgAndStore = {
       },
       openingHoursSpecification: {
         "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
+        dayOfWeek: [
+          "Saturday",
+          "Sunday",
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+        ],
         opens: "10:00",
         closes: "19:00",
       },
@@ -120,7 +130,8 @@ const jsonLdOrgAndStore = {
       url: "https://parnazar.ir",
       name: "گالری طلا پرنا زر",
       alternateName: "پرنا زر",
-      description: "خرید آنلاین طلای ۱۸ عیار با اقساط ماهانه بدون سود - مثل زر بدرخش",
+      description:
+        "خرید آنلاین طلای ۱۸ عیار با اقساط ماهانه بدون سود - مثل زر بدرخش",
       inLanguage: "fa-IR",
       publisher: {
         "@id": "https://parnazar.ir/#store",
@@ -129,7 +140,8 @@ const jsonLdOrgAndStore = {
         "@type": "SearchAction",
         target: {
           "@type": "EntryPoint",
-          urlTemplate: "https://parnazar.ir/products?search={search_term_string}",
+          urlTemplate:
+            "https://parnazar.ir/products?search={search_term_string}",
         },
         "query-input": "required name=search_term_string",
       },
@@ -212,7 +224,9 @@ export default async function RootLayout({
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrgAndStore) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLdOrgAndStore),
+          }}
         />
       </head>
       <body className="min-h-screen bg-[#FAF8F5] text-[#3B0B14] antialiased transition-colors duration-300 dark:bg-[#140508] dark:text-[#FAF5EE]">

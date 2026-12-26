@@ -1,7 +1,5 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import {
   AlertCircle,
   AlertTriangle,
@@ -10,6 +8,7 @@ import {
   Banknote,
   Calendar,
   CheckCircle2,
+  ChevronLeft,
   Clock,
   Coins,
   CreditCard,
@@ -19,24 +18,35 @@ import {
   PackageOpen,
   RefreshCw,
   Scale,
+  ScrollText,
+  Settings2,
   ShoppingBag,
   ShoppingCart,
   Sparkles,
   UserPlus,
   X,
   Zap,
-  ScrollText,
-  Settings2,
-  ChevronLeft,
-  Activity,
-  Layers,
 } from "lucide-react";
-
-import { pb } from "@/lib/pocketbase";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import DashboardStatCard from "@/components/dashboard/DashboardStatCard";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   Table,
   TableBody,
@@ -45,14 +55,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
+import { pb } from "@/lib/pocketbase";
 import { cn } from "@/lib/utils";
 
 /* =========================================================
@@ -126,7 +129,9 @@ interface OrderRecord {
   receipt_status?: string;
   tracking_code?: string;
   paymentRefId?: string;
-  items?: Array<{ weight?: number; quantity?: number; productTitle?: string }> | string;
+  items?:
+    | Array<{ weight?: number; quantity?: number; productTitle?: string }>
+    | string;
   expand?: {
     user?: {
       id?: string;
@@ -256,21 +261,24 @@ const actionItems = [
     title: "افزودن محصول جدید",
     subtitle: "ثبت در ویترین طلا",
     icon: PackageCheck,
-    iconBg: "bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
+    iconBg:
+      "bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
   },
   {
     href: "/dashboard/invoices/new",
     title: "ثبت سفارش دستی",
     subtitle: "سفارش حضوری / تلفنی",
     icon: ShoppingCart,
-    iconBg: "bg-[#8B142D]/10 text-[#8B142D] dark:bg-[#8B142D]/20 dark:text-rose-300",
+    iconBg:
+      "bg-[#8B142D]/10 text-[#8B142D] dark:bg-[#8B142D]/20 dark:text-rose-300",
   },
   {
     href: "/dashboard/gold-rate",
     title: "تنظیم مظنه طلا",
     subtitle: "بروزرسانی نرخ پایه",
     icon: Coins,
-    iconBg: "bg-[#C5A059]/10 text-[#C5A059] dark:bg-[#DFB76C]/20 dark:text-[#DFB76C]",
+    iconBg:
+      "bg-[#C5A059]/10 text-[#C5A059] dark:bg-[#DFB76C]/20 dark:text-[#DFB76C]",
   },
   {
     href: "/dashboard/invoices/new",
@@ -284,14 +292,16 @@ const actionItems = [
     title: "خرید طلای متفرقه",
     subtitle: "سنجش عیار و تسویه",
     icon: Scale,
-    iconBg: "bg-purple-500/10 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300",
+    iconBg:
+      "bg-purple-500/10 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300",
   },
   {
     href: "/dashboard/users/new",
     title: "ثبت مشتری جدید",
     subtitle: "ایجاد پرونده خریدار",
     icon: UserPlus,
-    iconBg: "bg-[#3B0B14]/10 text-[#3B0B14] dark:bg-white/10 dark:text-zinc-200",
+    iconBg:
+      "bg-[#3B0B14]/10 text-[#3B0B14] dark:bg-white/10 dark:text-zinc-200",
   },
 ];
 
@@ -370,7 +380,9 @@ const isActiveOrder = (order: OrderRecord) => {
 };
 
 const isPaidOrder = (order: OrderRecord) => {
-  const payStatus = String(order.paymentStatus ?? order.payment_status ?? "").trim().toLowerCase();
+  const payStatus = String(order.paymentStatus ?? order.payment_status ?? "")
+    .trim()
+    .toLowerCase();
   return payStatus === "paid" && !isCancelledOrder(order);
 };
 
@@ -396,13 +408,15 @@ const getOrderWeight = (order: OrderRecord): number => {
   return parsed.reduce(
     (sum: number, it: { weight?: number; quantity?: number }) =>
       sum + (Number(it?.weight) || 0) * Math.max(1, Number(it?.quantity) || 1),
-    0
+    0,
   );
 };
 
 const isReceiptPending = (order: OrderRecord) => {
   const status = String(order.status || "").trim();
-  const paymentStatus = String(order.paymentStatus || order.payment_status || "").trim();
+  const paymentStatus = String(
+    order.paymentStatus || order.payment_status || "",
+  ).trim();
   const receiptStatus = String(order.receipt_status || "").trim();
 
   return (
@@ -470,7 +484,7 @@ const toGoldRateItem = (record: GoldRateRecord): GoldRateItem => {
   if (changeValue !== 0) {
     const valueSign = changeValue > 0 ? "+" : "-";
     changeValueText = `${valueSign}${formatNumber(
-      Math.abs(changeValue)
+      Math.abs(changeValue),
     )} ${record.unit === "دلار" ? "$" : "ت"}`;
   }
 
@@ -525,7 +539,7 @@ export default function DashboardPage() {
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [loadingOrders, setLoadingOrders] = useState(true);
   const [loadingLogs, setLoadingLogs] = useState(true);
-  const [loadingSettings, setLoadingSettings] = useState(true);
+  const [_loadingSettings, setLoadingSettings] = useState(true);
   const [dashboardError, setDashboardError] = useState("");
 
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
@@ -543,7 +557,7 @@ export default function DashboardPage() {
           hour: "2-digit",
           minute: "2-digit",
           second: "2-digit",
-        })
+        }),
       );
       setCurrentDate(
         now.toLocaleDateString("fa-IR", {
@@ -551,7 +565,7 @@ export default function DashboardPage() {
           day: "numeric",
           month: "long",
           year: "numeric",
-        })
+        }),
       );
     };
 
@@ -572,13 +586,11 @@ export default function DashboardPage() {
         .getFullList<GoldRateRecord>({ requestKey: null });
 
       const validRecords = records.filter((record) =>
-        GOLD_SYMBOLS.includes(record.symbol)
+        GOLD_SYMBOLS.includes(record.symbol),
       );
 
       const sortedRecords = [...validRecords].sort((a, b) => {
-        return (
-          GOLD_SYMBOLS.indexOf(a.symbol) - GOLD_SYMBOLS.indexOf(b.symbol)
-        );
+        return GOLD_SYMBOLS.indexOf(a.symbol) - GOLD_SYMBOLS.indexOf(b.symbol);
       });
 
       setGoldRates(sortedRecords.map(toGoldRateItem));
@@ -637,7 +649,7 @@ export default function DashboardPage() {
 
       if (records.length > 0) {
         const sorted = [...records].sort((a, b) =>
-          String(b.id).localeCompare(String(a.id))
+          String(b.id).localeCompare(String(a.id)),
         );
         setSettings(sorted[0]);
       } else {
@@ -710,7 +722,9 @@ export default function DashboardPage() {
       const response = await fetch("/api/sync-gold", {
         method: "GET",
         cache: "no-store",
-        headers: pb.authStore.token ? { Authorization: `Bearer ${pb.authStore.token}` } : undefined,
+        headers: pb.authStore.token
+          ? { Authorization: `Bearer ${pb.authStore.token}` }
+          : undefined,
       });
 
       let data: any = null;
@@ -729,9 +743,7 @@ export default function DashboardPage() {
     } catch (error) {
       console.error("خطا در بروزرسانی نرخ طلا:", error);
       setDashboardError(
-        error instanceof Error
-          ? error.message
-          : "بروزرسانی نرخ طلا انجام نشد."
+        error instanceof Error ? error.message : "بروزرسانی نرخ طلا انجام نشد.",
       );
     } finally {
       setIsRefreshingRate(false);
@@ -746,11 +758,11 @@ export default function DashboardPage() {
     const now = new Date();
 
     const todayOrders = allOrders.filter((order) =>
-      isSameDay(order.created, now)
+      isSameDay(order.created, now),
     );
 
     const monthlyOrders = allOrders.filter((order) =>
-      isSameMonth(order.created, now)
+      isSameMonth(order.created, now),
     );
 
     const validSalesOrders = allOrders.filter(isPaidOrder);
@@ -765,7 +777,7 @@ export default function DashboardPage() {
 
     const totalSales = validSalesOrders.reduce(
       (sum, order) => sum + getOrderAmount(order),
-      0
+      0,
     );
 
     const todayWeight = todayOrders
@@ -812,7 +824,8 @@ export default function DashboardPage() {
     const mapped = pendingReceiptOrders.map((order) => ({
       id: order.id,
       orderId: order.id,
-      invoiceNumber: order.orderNumber || order.invoice_number || `#${order.id.slice(0, 7)}`,
+      invoiceNumber:
+        order.orderNumber || order.invoice_number || `#${order.id.slice(0, 7)}`,
       customerName:
         order.shippingFullName ||
         order.customer_name ||
@@ -869,7 +882,7 @@ export default function DashboardPage() {
         id: "low-stock",
         title: "کالاهای نیازمند شارژ موجودی",
         message: `${formatNumber(
-          stats.lowStockCount
+          stats.lowStockCount,
         )} کالا در ویترین موجودی صفر یا زیر ۲ عدد دارند.`,
         type: "warning",
         time: "اکنون",
@@ -881,16 +894,16 @@ export default function DashboardPage() {
     if (pendingReceiptOrders.length > 0) {
       const receiptTotal = pendingReceiptOrders.reduce(
         (sum, order) => sum + (Number(order.total_price) || 0),
-        0
+        0,
       );
 
       result.push({
         id: "pending-receipts",
         title: "فیش‌های واریزی در انتظار تأیید",
         message: `${formatNumber(
-          pendingReceiptOrders.length
+          pendingReceiptOrders.length,
         )} سفارش به ارزش ${formatMoney(
-          receiptTotal
+          receiptTotal,
         )} منتظر بررسی کارشناس مالی هستند.`,
         type: "info",
         time: "اکنون",
@@ -911,17 +924,17 @@ export default function DashboardPage() {
 
     const values = days.map((day) => {
       const dayOrders = allOrders.filter(
-        (order) => isSameDay(order.created, day) && isPaidOrder(order)
+        (order) => isSameDay(order.created, day) && isPaidOrder(order),
       );
 
       const rial = dayOrders.reduce(
         (sum, order) => sum + getOrderAmount(order),
-        0
+        0,
       );
 
       const gram = dayOrders.reduce(
         (sum, order) => sum + getOrderWeight(order),
-        0
+        0,
       );
 
       return { day: getDayLabel(day), rial, gram };
@@ -935,13 +948,9 @@ export default function DashboardPage() {
       rialHeight: `${Math.max(6, (item.rial / maxRial) * 100)}%`,
       gramHeight: `${Math.max(6, (item.gram / maxGram) * 100)}%`,
       displayRial:
-        item.rial > 0
-          ? `${formatNumber(item.rial / 1_000_000, 1)} م`
-          : "۰ م",
+        item.rial > 0 ? `${formatNumber(item.rial / 1_000_000, 1)} م` : "۰ م",
       displayGram:
-        item.gram > 0
-          ? `${formatNumber(item.gram, 1)} گرم`
-          : "۰ گرم",
+        item.gram > 0 ? `${formatNumber(item.gram, 1)} گرم` : "۰ گرم",
     }));
   }, [allOrders]);
 
@@ -952,16 +961,10 @@ export default function DashboardPage() {
 
     for (const day of days) {
       const dayOrders = allOrders.filter(
-        (order) => isSameDay(order.created, day) && isPaidOrder(order)
+        (order) => isSameDay(order.created, day) && isPaidOrder(order),
       );
-      rial += dayOrders.reduce(
-        (sum, order) => sum + getOrderAmount(order),
-        0
-      );
-      gram += dayOrders.reduce(
-        (sum, order) => sum + getOrderWeight(order),
-        0
-      );
+      rial += dayOrders.reduce((sum, order) => sum + getOrderAmount(order), 0);
+      gram += dayOrders.reduce((sum, order) => sum + getOrderWeight(order), 0);
     }
 
     return { rial, gram };
@@ -971,7 +974,7 @@ export default function DashboardPage() {
     return products
       .slice()
       .sort((a, b) =>
-        String(b.created || "").localeCompare(String(a.created || ""))
+        String(b.created || "").localeCompare(String(a.created || "")),
       )
       .slice(0, 4);
   }, [products]);
@@ -1127,8 +1130,8 @@ export default function DashboardPage() {
                   isDanger
                     ? "border-rose-200 bg-rose-50/80 text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-100"
                     : isWarning
-                    ? "border-amber-200 bg-amber-50/80 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100"
-                    : "border-sky-200 bg-sky-50/80 text-sky-900 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-100"
+                      ? "border-amber-200 bg-amber-50/80 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100"
+                      : "border-sky-200 bg-sky-50/80 text-sky-900 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-100",
                 )}
               >
                 <div className="flex min-w-0 items-start gap-3">
@@ -1138,8 +1141,8 @@ export default function DashboardPage() {
                       isDanger
                         ? "bg-rose-200/80 text-rose-800 dark:bg-rose-900 dark:text-rose-200"
                         : isWarning
-                        ? "bg-amber-200/80 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
-                        : "bg-sky-200/80 text-sky-800 dark:bg-sky-900 dark:text-sky-200"
+                          ? "bg-amber-200/80 text-amber-800 dark:bg-amber-900 dark:text-amber-200"
+                          : "bg-sky-200/80 text-sky-800 dark:bg-sky-900 dark:text-sky-200",
                     )}
                   >
                     {isDanger ? (
@@ -1217,10 +1220,15 @@ export default function DashboardPage() {
               className="gap-1.5"
             >
               <RefreshCw
-                className={cn("h-3.5 w-3.5", isRefreshingRate && "animate-spin")}
+                className={cn(
+                  "h-3.5 w-3.5",
+                  isRefreshingRate && "animate-spin",
+                )}
               />
               <span>
-                {isRefreshingRate ? "در حال دریافت نرخ..." : "بروزرسانی نرخ طلا"}
+                {isRefreshingRate
+                  ? "در حال دریافت نرخ..."
+                  : "بروزرسانی نرخ طلا"}
               </span>
             </Button>
 
@@ -1246,7 +1254,9 @@ export default function DashboardPage() {
           ) : goldRates.length === 0 ? (
             <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-6 text-center text-xs text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
               <Coins className="mx-auto mb-2 h-6 w-6" />
-              <div className="font-bold">هنوز نرخ واقعی در سیستم ثبت نشده است.</div>
+              <div className="font-bold">
+                هنوز نرخ واقعی در سیستم ثبت نشده است.
+              </div>
               <div className="mt-1">
                 لطفاً جهت واکشی مظنه، دکمه «بروزرسانی نرخ طلا» را کلیک فرمایید.
               </div>
@@ -1260,7 +1270,7 @@ export default function DashboardPage() {
                     "IR_GOLD_24K",
                     "IR_GOLD_MELTED",
                     "XAUUSD",
-                  ].includes(rate.symbol)
+                  ].includes(rate.symbol),
                 )
                 .map((rate) => {
                   const isUp = rate.changeType === "up";
@@ -1282,8 +1292,8 @@ export default function DashboardPage() {
                             isNeutral
                               ? "secondary"
                               : isUp
-                              ? "success"
-                              : "destructive"
+                                ? "success"
+                                : "destructive"
                           }
                           className="px-1.5 py-0.5 text-[10px] font-black"
                         >
@@ -1314,8 +1324,8 @@ export default function DashboardPage() {
                             isNeutral
                               ? "text-zinc-500"
                               : isUp
-                              ? "text-emerald-600 dark:text-emerald-400"
-                              : "text-rose-600 dark:text-rose-400"
+                                ? "text-emerald-600 dark:text-emerald-400"
+                                : "text-rose-600 dark:text-rose-400",
                           )}
                         >
                           {rate.changeValue}
@@ -1436,7 +1446,7 @@ export default function DashboardPage() {
                   <div
                     className={cn(
                       "flex h-12 w-12 items-center justify-center rounded-2xl shadow-xs transition-transform duration-200 group-hover:scale-110",
-                      item.iconBg
+                      item.iconBg,
                     )}
                   >
                     <Icon className="h-5 w-5" strokeWidth={2.2} />
@@ -1482,7 +1492,9 @@ export default function DashboardPage() {
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="h-3 w-3 rounded-md bg-[#8B142D]" />
-                <span className="text-[#6E3A44] dark:text-zinc-300">وزن کل</span>
+                <span className="text-[#6E3A44] dark:text-zinc-300">
+                  وزن کل
+                </span>
               </div>
             </div>
           </div>
@@ -1648,13 +1660,19 @@ export default function DashboardPage() {
           <TableBody>
             {loadingOrders ? (
               <TableRow>
-                <TableCell colSpan={7} className="py-10 text-center text-[#6E3A44] dark:text-zinc-400">
+                <TableCell
+                  colSpan={7}
+                  className="py-10 text-center text-[#6E3A44] dark:text-zinc-400"
+                >
                   در حال دریافت اطلاعات سفارش‌ها...
                 </TableCell>
               </TableRow>
             ) : orders.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="py-10 text-center text-[#6E3A44] dark:text-zinc-400">
+                <TableCell
+                  colSpan={7}
+                  className="py-10 text-center text-[#6E3A44] dark:text-zinc-400"
+                >
                   هنوز سفارشی در سیستم ثبت نشده است.
                 </TableCell>
               </TableRow>
@@ -1662,7 +1680,11 @@ export default function DashboardPage() {
               orders.map((order) => (
                 <TableRow key={order.id}>
                   <TableCell className="font-mono font-bold text-[#8B142D] dark:text-rose-300">
-                    {String(order.orderNumber || order.invoice_number || `#${order.id.slice(0, 7)}`)}
+                    {String(
+                      order.orderNumber ||
+                        order.invoice_number ||
+                        `#${order.id.slice(0, 7)}`,
+                    )}
                   </TableCell>
 
                   <TableCell>
@@ -1671,7 +1693,7 @@ export default function DashboardPage() {
                         order.shippingFullName ||
                           order.customer_name ||
                           order.expand?.user?.name ||
-                          "مشتری مهمان"
+                          "مشتری مهمان",
                       )}
                     </div>
                     <div className="font-mono text-[10px] text-[#6E3A44] dark:text-zinc-400">
@@ -1679,7 +1701,7 @@ export default function DashboardPage() {
                         order.shippingPhone ||
                           order.customer_phone ||
                           order.expand?.user?.phone ||
-                          "—"
+                          "—",
                       )}
                     </div>
                   </TableCell>
@@ -1687,8 +1709,9 @@ export default function DashboardPage() {
                   <TableCell className="text-[#3B0B14] dark:text-zinc-200">
                     {String(
                       order.title ||
-                        (Array.isArray(order.items) && order.items[0]?.productTitle) ||
-                        "خرید طلا"
+                        (Array.isArray(order.items) &&
+                          order.items[0]?.productTitle) ||
+                        "خرید طلا",
                     )}
                   </TableCell>
 
@@ -1700,15 +1723,25 @@ export default function DashboardPage() {
 
                   <TableCell className="font-bold text-[#3B0B14] dark:text-zinc-100">
                     {Number(order.totalAmount ?? order.total_price ?? 0) > 0
-                      ? formatMoney(Number(order.totalAmount ?? order.total_price))
+                      ? formatMoney(
+                          Number(order.totalAmount ?? order.total_price),
+                        )
                       : "۰ تومان"}
                   </TableCell>
 
                   <TableCell>{getOrderStatusBadge(order.status)}</TableCell>
 
                   <TableCell className="text-left">
-                    <Button asChild variant="ghost" size="sm" className="h-7 px-2.5">
-                      <Link href={`/dashboard/orders/${order.id}`} className="gap-1 text-xs">
+                    <Button
+                      asChild
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 px-2.5"
+                    >
+                      <Link
+                        href={`/dashboard/orders/${order.id}`}
+                        className="gap-1 text-xs"
+                      >
                         <Eye className="h-3.5 w-3.5" />
                         <span>بررسی</span>
                       </Link>
@@ -1812,7 +1845,7 @@ export default function DashboardPage() {
                 <span
                   className={cn(
                     "h-2.5 w-2.5 rounded-full",
-                    goldRates.length > 0 ? "bg-emerald-500" : "bg-rose-500"
+                    goldRates.length > 0 ? "bg-emerald-500" : "bg-rose-500",
                   )}
                 />
                 <span className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200">
@@ -1834,7 +1867,7 @@ export default function DashboardPage() {
                     "h-2.5 w-2.5 rounded-full",
                     settings?.allowNewOrders !== false
                       ? "bg-emerald-500"
-                      : "bg-rose-500"
+                      : "bg-rose-500",
                   )}
                 />
                 <span className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200">
@@ -1858,7 +1891,7 @@ export default function DashboardPage() {
                     "h-2.5 w-2.5 rounded-full",
                     settings?.allowUserRegistration !== false
                       ? "bg-emerald-500"
-                      : "bg-rose-500"
+                      : "bg-rose-500",
                   )}
                 />
                 <span className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200">
@@ -1884,7 +1917,7 @@ export default function DashboardPage() {
                     "h-2.5 w-2.5 rounded-full",
                     settings?.maintenanceMode
                       ? "bg-rose-500"
-                      : "bg-emerald-500"
+                      : "bg-emerald-500",
                   )}
                 />
                 <span className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200">
@@ -1938,7 +1971,8 @@ export default function DashboardPage() {
                   فیش‌های بانکی منتظر تأیید و تسویه
                 </DialogTitle>
                 <DialogDescription className="mt-0.5 text-xs">
-                  {receiptsList.length} فیش واریزی در صف بررسی و صدور فاکتور رسمی
+                  {receiptsList.length} فیش واریزی در صف بررسی و صدور فاکتور
+                  رسمی
                 </DialogDescription>
               </div>
             </div>
@@ -1978,7 +2012,8 @@ export default function DashboardPage() {
                     </div>
 
                     <div>
-                      بانک مقصد: <span className="font-bold">{rec.bankName}</span>
+                      بانک مقصد:{" "}
+                      <span className="font-bold">{rec.bankName}</span>
                     </div>
 
                     <div>

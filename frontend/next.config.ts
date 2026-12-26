@@ -55,7 +55,8 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
-    const pbTarget = process.env.POCKETBASE_INTERNAL_URL || "http://127.0.0.1:8090";
+    const pbTarget =
+      process.env.POCKETBASE_INTERNAL_URL || "http://127.0.0.1:8090";
     return [
       {
         source: "/api/collections/:path*",

@@ -1,10 +1,13 @@
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import { getAdminPb } from "@/lib/pocketbase";
 
 export async function POST(req: NextRequest) {
   const cronSecret = process.env.CRON_SECRET;
-  const authHeader = req.headers.get("authorization") || req.headers.get("x-cron-secret") || "";
-  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : authHeader.trim();
+  const authHeader =
+    req.headers.get("authorization") || req.headers.get("x-cron-secret") || "";
+  const token = authHeader.startsWith("Bearer ")
+    ? authHeader.slice(7).trim()
+    : authHeader.trim();
 
   if (!cronSecret || token !== cronSecret) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -12,7 +15,10 @@ export async function POST(req: NextRequest) {
 
   try {
     const pb = await getAdminPb();
-    const cutoff = new Date(Date.now() - 15 * 60 * 1000).toISOString().replace("T", " ").slice(0, 19);
+    const cutoff = new Date(Date.now() - 15 * 60 * 1000)
+      .toISOString()
+      .replace("T", " ")
+      .slice(0, 19);
 
     const expiredOrders = await pb.collection("orders").getFullList({
       filter: `paymentStatus = "unpaid" && created < "${cutoff}"`,
@@ -34,6 +40,9 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     console.error("Cleanup expired orders error:", err);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Internal Server Error" },
+      { status: 500 },
+    );
   }
 }

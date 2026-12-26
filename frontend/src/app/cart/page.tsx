@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   Check,
   ChevronLeft,
@@ -13,14 +11,17 @@ import {
   ShoppingBag,
   Trash2,
 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { useCart, type CartProduct } from "@/context/CartContext";
+import { type CartProduct, useCart } from "@/context/CartContext";
 import { formatNumber, getPbFileUrl } from "@/lib/format";
-import { formatPrice } from "@/lib/products";
 import pb from "@/lib/pocketbase";
+import { formatPrice } from "@/lib/products";
 
 const SHIPPING_STEP_PATH = "/checkout/shipping";
 const LOGIN_PATH = "/login";
+const INSURED_SHIPPING_FEE = 120000;
 
 type CheckoutStep = {
   id: number;
@@ -258,7 +259,9 @@ export default function CartPage() {
         <CheckoutRoadmap />
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <div className="h-9 w-9 animate-spin rounded-full border-2 border-[#3B0B14] border-t-transparent" />
-          <p className="mt-3 text-xs font-bold text-[#6E3A44]">در حال بارگذاری سبد خرید...</p>
+          <p className="mt-3 text-xs font-bold text-[#6E3A44]">
+            در حال بارگذاری سبد خرید...
+          </p>
         </div>
       </div>
     );
@@ -291,11 +294,33 @@ export default function CartPage() {
           </Link>
 
           <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
-            <span className="w-full text-[11px] font-bold text-[#6E3A44] mb-1">دسته‌بندی‌های محبوب:</span>
-            <Link href="/products?category=ring" className="rounded-full border border-[#3B0B14]/15 bg-white px-4 py-1.5 text-xs font-bold text-[#3B0B14] hover:border-[#6E1226] hover:text-[#6E1226] transition">انگشتر طلا</Link>
-            <Link href="/products?category=necklace" className="rounded-full border border-[#3B0B14]/15 bg-white px-4 py-1.5 text-xs font-bold text-[#3B0B14] hover:border-[#6E1226] hover:text-[#6E1226] transition">گردنبند</Link>
-            <Link href="/products?category=bracelet" className="rounded-full border border-[#3B0B14]/15 bg-white px-4 py-1.5 text-xs font-bold text-[#3B0B14] hover:border-[#6E1226] hover:text-[#6E1226] transition">دستبند</Link>
-            <Link href="/products?metal=silver" className="rounded-full border border-[#3B0B14]/15 bg-white px-4 py-1.5 text-xs font-bold text-[#3B0B14] hover:border-[#6E1226] hover:text-[#6E1226] transition">نقره ۹۲۵</Link>
+            <span className="w-full text-[11px] font-bold text-[#6E3A44] mb-1">
+              دسته‌بندی‌های محبوب:
+            </span>
+            <Link
+              href="/products?category=ring"
+              className="rounded-full border border-[#3B0B14]/15 bg-white px-4 py-1.5 text-xs font-bold text-[#3B0B14] hover:border-[#6E1226] hover:text-[#6E1226] transition"
+            >
+              انگشتر طلا
+            </Link>
+            <Link
+              href="/products?category=necklace"
+              className="rounded-full border border-[#3B0B14]/15 bg-white px-4 py-1.5 text-xs font-bold text-[#3B0B14] hover:border-[#6E1226] hover:text-[#6E1226] transition"
+            >
+              گردنبند
+            </Link>
+            <Link
+              href="/products?category=bracelet"
+              className="rounded-full border border-[#3B0B14]/15 bg-white px-4 py-1.5 text-xs font-bold text-[#3B0B14] hover:border-[#6E1226] hover:text-[#6E1226] transition"
+            >
+              دستبند
+            </Link>
+            <Link
+              href="/products?metal=silver"
+              className="rounded-full border border-[#3B0B14]/15 bg-white px-4 py-1.5 text-xs font-bold text-[#3B0B14] hover:border-[#6E1226] hover:text-[#6E1226] transition"
+            >
+              نقره ۹۲۵
+            </Link>
           </div>
         </div>
       </div>
@@ -308,9 +333,7 @@ export default function CartPage() {
 
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-[#3B0B14]">
-            سبد خرید
-          </h1>
+          <h1 className="text-2xl font-black text-[#3B0B14]">سبد خرید</h1>
 
           <p className="mt-1 text-sm text-[#6E3A44]">
             {formatNumber(totalItems)} کالا در سبد خرید شما قرار دارد.
@@ -342,7 +365,17 @@ export default function CartPage() {
             const imageUrl = getProductImageUrl(product);
             const ayar = toFiniteNumber(product.ayar ?? product.karat);
             const weight = toFiniteNumber(product.weight);
-            const price = toFiniteNumber(product.price);
+            const price = toFiniteNumber(item.price ?? product.price);
+            const selectedSize =
+              typeof product.selectedSize === "string" &&
+              product.selectedSize.trim()
+                ? product.selectedSize.trim()
+                : typeof product.size === "string" && product.size.trim()
+                  ? product.size.trim()
+                  : typeof product.chainLength === "string" &&
+                      product.chainLength.trim()
+                    ? product.chainLength.trim()
+                    : "";
 
             return (
               <article
@@ -383,7 +416,17 @@ export default function CartPage() {
                     {ayar > 0 && <span>عیار {formatNumber(ayar)}</span>}
                     {ayar > 0 && weight > 0 && <span> · </span>}
                     {weight > 0 && <span>{formatNumber(weight)} گرم</span>}
-                    {ayar <= 0 && weight <= 0 && <span>جزئیات محصول ثبت نشده است</span>}
+                    {selectedSize && (
+                      <>
+                        {(ayar > 0 || weight > 0) && <span> · </span>}
+                        <span className="font-bold text-[#3B0B14]">
+                          سایز/طول: {selectedSize}
+                        </span>
+                      </>
+                    )}
+                    {ayar <= 0 && weight <= 0 && !selectedSize && (
+                      <span>جزئیات محصول ثبت نشده است</span>
+                    )}
                   </p>
 
                   <p className="text-sm font-black text-[#6E1226]">
@@ -436,26 +479,37 @@ export default function CartPage() {
         </div>
 
         <aside className="h-fit rounded-3xl border border-[#3B0B14]/15 bg-white p-6 lg:sticky lg:top-28 shadow-xs space-y-4">
-          <h2 className="text-base font-black text-[#3B0B14]">
-            خلاصه سفارش
-          </h2>
+          <h2 className="text-base font-black text-[#3B0B14]">خلاصه سفارش</h2>
 
           <div className="space-y-3 text-xs">
             <div className="flex items-center justify-between">
               <span className="text-[#6E3A44]">تعداد اقلام</span>
-              <span className="font-bold text-[#3B0B14]">{formatNumber(totalItems)}</span>
+              <span className="font-bold text-[#3B0B14]">
+                {formatNumber(totalItems)}
+              </span>
             </div>
 
             <div className="flex items-center justify-between">
               <span className="text-[#6E3A44]">جمع سبد خرید</span>
-              <span className="font-bold text-[#3B0B14]">{formatPrice(totalPrice)}</span>
+              <span className="font-bold text-[#3B0B14]">
+                {formatPrice(totalPrice)}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <span className="text-[#6E3A44]">ارسال پیشتاز (همراه با بیمه)</span>
+              <span className="font-bold text-[#3B0B14]">
+                {formatPrice(INSURED_SHIPPING_FEE)}
+              </span>
             </div>
 
             <div className="border-t border-[#3B0B14]/10 pt-3">
               <div className="flex items-center justify-between gap-3">
-                <span className="font-bold text-[#3B0B14]">مبلغ قابل پرداخت</span>
+                <span className="font-bold text-[#3B0B14]">
+                  مبلغ قابل پرداخت
+                </span>
                 <span className="text-base font-black text-[#6E1226]">
-                  {formatPrice(totalPrice)}
+                  {formatPrice(totalPrice + INSURED_SHIPPING_FEE)}
                 </span>
               </div>
             </div>
@@ -471,7 +525,7 @@ export default function CartPage() {
           </button>
 
           <p className="text-center text-[11px] text-[#6E3A44]">
-            قیمت‌ها به تومان و بر اساس ارزش روز طلا محاسبه می‌شوند.
+            قیمت‌ها به تومان و بر اساس نرخ لحظه‌ای طلا و نقره محاسبه می‌شوند.
           </p>
         </aside>
       </div>

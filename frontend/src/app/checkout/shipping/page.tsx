@@ -1,24 +1,25 @@
 "use client";
 
-import type { CSSProperties, FormEvent } from "react";
-import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   CheckCircle2,
   ChevronLeft,
   CreditCard,
+  Loader2,
   MapPin,
   PackageCheck,
   PlusCircle,
   ShoppingBag,
   Truck,
   UserRound,
-  Loader2,
 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { FormEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import pb from "@/lib/pocketbase";
+import { isValidIranNationalId } from "@/lib/utils";
 
 const IRAN_PROVINCES_AND_CITIES: Record<string, string[]> = {
   "آذربایجان شرقی": [
@@ -170,24 +171,8 @@ const IRAN_PROVINCES_AND_CITIES: Record<string, string[]> = {
     "رامهرمز",
     "امیدیه",
   ],
-  زنجان: [
-    "زنجان",
-    "ابهر",
-    "خرمدره",
-    "قیدار",
-    "هیدج",
-    "صائین‌قلعه",
-    "آب‌بر",
-  ],
-  سمنان: [
-    "سمنان",
-    "شاهرود",
-    "دامغان",
-    "گرمسار",
-    "مهدی‌شهر",
-    "ایوانکی",
-    "سرخه",
-  ],
+  زنجان: ["زنجان", "ابهر", "خرمدره", "قیدار", "هیدج", "صائین‌قلعه", "آب‌بر"],
+  سمنان: ["سمنان", "شاهرود", "دامغان", "گرمسار", "مهدی‌شهر", "ایوانکی", "سرخه"],
   "سیستان و بلوچستان": [
     "زاهدان",
     "زابل",
@@ -310,16 +295,7 @@ const IRAN_PROVINCES_AND_CITIES: Record<string, string[]> = {
     "فریدونکنار",
     "رامسر",
   ],
-  مرکزی: [
-    "اراک",
-    "ساوه",
-    "خمین",
-    "محلات",
-    "دلیجان",
-    "زرندیه",
-    "شازند",
-    "تفرش",
-  ],
+  مرکزی: ["اراک", "ساوه", "خمین", "محلات", "دلیجان", "زرندیه", "شازند", "تفرش"],
   هرمزگان: [
     "بندرعباس",
     "میناب",
@@ -371,6 +347,7 @@ type Address = {
 type ShippingFormData = {
   fullName: string;
   phone: string;
+  nationalId: string;
   province: string;
   city: string;
   postalCode: string;
@@ -380,6 +357,7 @@ type ShippingFormData = {
 const initialFormData: ShippingFormData = {
   fullName: "",
   phone: "",
+  nationalId: "",
   province: "",
   city: "",
   postalCode: "",
@@ -399,7 +377,9 @@ export default function ShippingPage() {
   const router = useRouter();
 
   const [addresses, setAddresses] = useState<Address[]>([]);
-  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
+    null,
+  );
   const [formData, setFormData] = useState<ShippingFormData>(initialFormData);
   const [loading, setLoading] = useState(true);
   const [isNewAddressMode, setIsNewAddressMode] = useState(false);
@@ -411,7 +391,7 @@ export default function ShippingPage() {
       try {
         setLoading(true);
         if (!pb.authStore.isValid || !pb.authStore.model) {
-          router.replace("/login");
+          router.replace("/login?redirect=%2Fcheckout%2Fshipping");
           return;
         }
 
@@ -427,15 +407,24 @@ export default function ShippingPage() {
         if (result.length > 0) {
           const defaultAddr = result.find((a) => a.isDefault) || result[0];
           setSelectedAddressId(defaultAddr.id);
+          const model = pb.authStore.model as Record<string, unknown> | null;
           setFormData({
-            fullName: defaultAddr.recipientName || "",
-            phone: defaultAddr.recipientPhone || "",
+            fullName: defaultAddr.recipientName || String(model?.name || ""),
+            phone: defaultAddr.recipientPhone || String(model?.phone || ""),
+            nationalId: String(model?.nationalId || ""),
             province: defaultAddr.province || "",
             city: defaultAddr.city || "",
             postalCode: defaultAddr.postalCode || "",
             address: defaultAddr.address || "",
           });
         } else {
+          const model = pb.authStore.model as Record<string, unknown> | null;
+          setFormData((prev) => ({
+            ...prev,
+            fullName: prev.fullName || String(model?.name || ""),
+            phone: prev.phone || String(model?.phone || ""),
+            nationalId: prev.nationalId || String(model?.nationalId || ""),
+          }));
           setIsNewAddressMode(true);
         }
       } catch (err) {
@@ -457,14 +446,16 @@ export default function ShippingPage() {
   const handleSelectAddress = (address: Address) => {
     setSelectedAddressId(address.id);
     setIsNewAddressMode(false);
-    setFormData({
-      fullName: address.recipientName || "",
-      phone: address.recipientPhone || "",
+    const model = pb.authStore.model as Record<string, unknown> | null;
+    setFormData((prev) => ({
+      fullName: address.recipientName || String(model?.name || ""),
+      phone: address.recipientPhone || String(model?.phone || ""),
+      nationalId: prev.nationalId || String(model?.nationalId || ""),
       province: address.province || "",
       city: address.city || "",
       postalCode: address.postalCode || "",
       address: address.address || "",
-    });
+    }));
     setErrorMessage("");
   };
 
@@ -488,11 +479,15 @@ export default function ShippingPage() {
     if (
       !formData.fullName.trim() ||
       !formData.phone.trim() ||
+      !formData.nationalId.trim() ||
+      !formData.postalCode.trim() ||
       !formData.province.trim() ||
       !formData.city.trim() ||
       !formData.address.trim()
     ) {
-      setErrorMessage("لطفاً تمامی فیلدهای ضروری آدرس را تکمیل کنید.");
+      setErrorMessage(
+        "لطفاً تمامی فیلدهای ضروری شامل کد ملی و کد پستی را تکمیل کنید.",
+      );
       return false;
     }
 
@@ -502,8 +497,19 @@ export default function ShippingPage() {
       return false;
     }
 
-    if (formData.postalCode.trim() && formData.postalCode.trim().length !== 10) {
-      setErrorMessage("کد پستی باید دقیقاً ۱۰ رقم باشد.");
+    const cleanNationalId = formData.nationalId.replace(/\D/g, "");
+    if (!isValidIranNationalId(cleanNationalId)) {
+      setErrorMessage(
+        "کد ملی واردشده معتبر نیست (لطفاً کد ملی ۱۰ رقمی صحیح را وارد کنید).",
+      );
+      return false;
+    }
+
+    const cleanPostalCode = formData.postalCode.replace(/\D/g, "");
+    if (cleanPostalCode.length !== 10) {
+      setErrorMessage(
+        "کد پستی باید دقیقاً ۱۰ رقم باشد (برای ارسال بیمه‌شده الزامی است).",
+      );
       return false;
     }
 
@@ -534,7 +540,9 @@ export default function ShippingPage() {
           isActive: true,
         };
 
-        const created = await pb.collection("addresses").create<Address>(newAddressData);
+        const created = await pb
+          .collection("addresses")
+          .create<Address>(newAddressData);
         effectiveAddressId = created.id;
         setSelectedAddressId(created.id);
       }
@@ -544,7 +552,7 @@ export default function ShippingPage() {
         JSON.stringify({
           ...formData,
           id: effectiveAddressId || undefined,
-        })
+        }),
       );
       router.push("/checkout/payment");
     } catch (err) {
@@ -558,22 +566,30 @@ export default function ShippingPage() {
       <main className="min-h-screen flex items-center justify-center pt-36 bg-[#FAF5EE]">
         <div className="flex flex-col items-center gap-3">
           <Loader2 size={32} className="animate-spin text-[#6E1226]" />
-          <p className="text-sm font-bold text-[#6E3A44]">در حال بارگذاری اطلاعات ارسال...</p>
+          <p className="text-sm font-bold text-[#6E3A44]">
+            در حال بارگذاری اطلاعات ارسال...
+          </p>
         </div>
       </main>
     );
   }
 
   return (
-    <main dir="rtl" className="min-h-screen pb-20 pt-32 lg:pt-40 bg-[#FAF5EE] text-[#3B0B14] font-sans">
+    <main
+      dir="rtl"
+      className="min-h-screen pb-20 pt-32 lg:pt-40 bg-[#FAF5EE] text-[#3B0B14] font-sans"
+    >
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        
         {/* مراحل خرید (Roadmap) */}
         <section className="mb-8 overflow-hidden rounded-3xl border border-[#3B0B14]/15 bg-white p-4 shadow-xs sm:p-6">
           <div className="mb-5 flex items-center justify-between gap-3">
             <div>
-              <h1 className="text-base font-black sm:text-lg text-[#3B0B14]">تکمیل فرآیند خرید</h1>
-              <p className="mt-1 text-xs sm:text-sm text-[#6E3A44]">مرحله دوم: نشانی و اطلاعات تحویل سفارش.</p>
+              <h1 className="text-base font-black sm:text-lg text-[#3B0B14]">
+                تکمیل فرآیند خرید
+              </h1>
+              <p className="mt-1 text-xs sm:text-sm text-[#6E3A44]">
+                مرحله دوم: نشانی و اطلاعات تحویل سفارش.
+              </p>
             </div>
             <span className="rounded-full bg-[#3B0B14]/5 px-3.5 py-1 text-xs font-bold text-[#6E1226]">
               مرحله ۲ از ۴
@@ -589,7 +605,10 @@ export default function ShippingPage() {
                 const isActive = step.id === 2;
 
                 return (
-                  <div key={step.id} className="flex min-w-0 flex-col items-center text-center">
+                  <div
+                    key={step.id}
+                    className="flex min-w-0 flex-col items-center text-center"
+                  >
                     <div
                       className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-full border-2 transition-all sm:h-11 sm:w-11 ${
                         isCompleted || isActive
@@ -597,7 +616,11 @@ export default function ShippingPage() {
                           : "bg-white border-[#3B0B14]/20 text-[#6E3A44]"
                       }`}
                     >
-                      {isCompleted ? <CheckCircle2 size={18} /> : <Icon size={17} />}
+                      {isCompleted ? (
+                        <CheckCircle2 size={18} />
+                      ) : (
+                        <Icon size={17} />
+                      )}
                     </div>
                     <span
                       className={`mt-2 max-w-20 text-[10px] font-bold leading-4 sm:max-w-none sm:text-xs ${
@@ -620,8 +643,12 @@ export default function ShippingPage() {
                 <MapPin size={21} />
               </div>
               <div>
-                <h2 className="text-lg font-black text-[#3B0B14]">انتخاب آدرس ارسال</h2>
-                <p className="mt-1 text-xs text-[#6E3A44]">از بین آدرس‌های ذخیره‌شده انتخاب کنید یا آدرس جدید وارد نمایید.</p>
+                <h2 className="text-lg font-black text-[#3B0B14]">
+                  انتخاب آدرس ارسال
+                </h2>
+                <p className="mt-1 text-xs text-[#6E3A44]">
+                  از بین آدرس‌های ذخیره‌شده انتخاب کنید یا آدرس جدید وارد نمایید.
+                </p>
               </div>
             </div>
 
@@ -629,7 +656,9 @@ export default function ShippingPage() {
             {addresses.length > 0 && (
               <div className="mb-6 space-y-3">
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-sm font-bold text-[#3B0B14]">آدرس‌های ثبت‌ شده شما</h3>
+                  <h3 className="text-sm font-bold text-[#3B0B14]">
+                    آدرس‌های ثبت‌ شده شما
+                  </h3>
                   <button
                     type="button"
                     onClick={handleEnableNewAddress}
@@ -658,13 +687,17 @@ export default function ShippingPage() {
                             {address.title || "آدرس"}
                           </h4>
                           <p className="mt-2 text-xs sm:text-sm text-[#6E3A44]">
-                            گیرنده: {address.recipientName} | تلفن: {address.recipientPhone}
+                            گیرنده: {address.recipientName} | تلفن:{" "}
+                            {address.recipientPhone}
                           </p>
                           <p className="mt-1 text-xs leading-6 sm:text-sm text-[#3B0B14]">
-                            {address.province}، {address.city}، {address.address}
+                            {address.province}، {address.city}،{" "}
+                            {address.address}
                           </p>
                           {address.postalCode && (
-                            <p className="mt-1 text-xs text-[#6E3A44]">کد پستی: {address.postalCode}</p>
+                            <p className="mt-1 text-xs text-[#6E3A44]">
+                              کد پستی: {address.postalCode}
+                            </p>
                           )}
                         </div>
                         {address.isDefault && (
@@ -690,13 +723,16 @@ export default function ShippingPage() {
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <label className="block">
                   <span className="mb-2 block text-xs font-bold text-[#3B0B14]">
-                    نام و نام خانوادگی تحویل‌گیرنده <span className="text-red-500">*</span>
+                    نام و نام خانوادگی تحویل‌گیرنده{" "}
+                    <span className="text-red-500">*</span>
                   </span>
                   <input
                     type="text"
                     required
                     value={formData.fullName}
-                    onChange={(e) => handleInputChange("fullName", e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange("fullName", e.target.value)
+                    }
                     placeholder="مثلاً رضا محمدی"
                     className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] px-4 py-3.5 text-xs text-[#3B0B14] outline-none transition focus:border-[#3B0B14]"
                   />
@@ -713,7 +749,12 @@ export default function ShippingPage() {
                     inputMode="numeric"
                     dir="ltr"
                     value={formData.phone}
-                    onChange={(e) => handleInputChange("phone", e.target.value.replace(/\D/g, "").slice(0, 11))}
+                    onChange={(e) =>
+                      handleInputChange(
+                        "phone",
+                        e.target.value.replace(/\D/g, "").slice(0, 11),
+                      )
+                    }
                     placeholder="09123456789"
                     className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] px-4 py-3.5 text-right text-xs text-[#3B0B14] outline-none transition focus:border-[#3B0B14] font-mono"
                   />
@@ -728,7 +769,9 @@ export default function ShippingPage() {
                   <select
                     required
                     value={formData.province}
-                    onChange={(e) => handleInputChange("province", e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange("province", e.target.value)
+                    }
                     className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] px-4 py-3.5 text-xs text-[#3B0B14] outline-none transition focus:border-[#3B0B14] cursor-pointer"
                   >
                     <option value="">-- انتخاب استان --</option>
@@ -752,7 +795,9 @@ export default function ShippingPage() {
                     className="w-full cursor-pointer rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] px-4 py-3.5 text-xs text-[#3B0B14] outline-none transition focus:border-[#3B0B14] disabled:cursor-not-allowed disabled:bg-gray-100"
                   >
                     <option value="">
-                      {formData.province ? "-- انتخاب شهر --" : "-- ابتدا استان را انتخاب کنید --"}
+                      {formData.province
+                        ? "-- انتخاب شهر --"
+                        : "-- ابتدا استان را انتخاب کنید --"}
                     </option>
                     {availableCities.map((city) => (
                       <option key={city} value={city}>
@@ -763,21 +808,51 @@ export default function ShippingPage() {
                 </label>
               </div>
 
-              <label className="block">
-                <span className="mb-2 block text-xs font-bold text-[#3B0B14]">
-                  کد پستی (۱۰ رقم)
-                </span>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={10}
-                  dir="ltr"
-                  value={formData.postalCode}
-                  onChange={(e) => handleInputChange("postalCode", e.target.value.replace(/\D/g, "").slice(0, 10))}
-                  placeholder="1234567890"
-                  className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] px-4 py-3.5 text-right text-xs text-[#3B0B14] outline-none transition focus:border-[#3B0B14] font-mono"
-                />
-              </label>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-2 block text-xs font-bold text-[#3B0B14]">
+                    کد ملی (۱۰ رقم) <span className="text-rose-600">*</span>
+                  </span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={10}
+                    dir="ltr"
+                    required
+                    value={formData.nationalId}
+                    onChange={(e) =>
+                      handleInputChange(
+                        "nationalId",
+                        e.target.value.replace(/\D/g, "").slice(0, 10),
+                      )
+                    }
+                    placeholder="0012345678"
+                    className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] px-4 py-3.5 text-right text-xs text-[#3B0B14] outline-none transition focus:border-[#3B0B14] font-mono"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="mb-2 block text-xs font-bold text-[#3B0B14]">
+                    کد پستی (۱۰ رقم) <span className="text-rose-600">*</span>
+                  </span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={10}
+                    dir="ltr"
+                    required
+                    value={formData.postalCode}
+                    onChange={(e) =>
+                      handleInputChange(
+                        "postalCode",
+                        e.target.value.replace(/\D/g, "").slice(0, 10),
+                      )
+                    }
+                    placeholder="1415563111"
+                    className="w-full rounded-2xl border border-[#3B0B14]/15 bg-[#FAF5EE] px-4 py-3.5 text-right text-xs text-[#3B0B14] outline-none transition focus:border-[#3B0B14] font-mono"
+                  />
+                </label>
+              </div>
 
               <label className="block">
                 <span className="mb-2 block text-xs font-bold text-[#3B0B14]">
@@ -794,7 +869,10 @@ export default function ShippingPage() {
               </label>
 
               {errorMessage && (
-                <div role="alert" className="rounded-2xl border border-red-500/30 bg-red-50 px-4 py-3 text-xs font-bold text-red-700">
+                <div
+                  role="alert"
+                  className="rounded-2xl border border-red-500/30 bg-red-50 px-4 py-3 text-xs font-bold text-red-700"
+                >
                   {errorMessage}
                 </div>
               )}
@@ -826,9 +904,12 @@ export default function ShippingPage() {
                   <Truck size={19} />
                 </div>
                 <div>
-                  <h2 className="text-sm font-black sm:text-base text-[#3B0B14]">ارسال بیمه‌شده و امن</h2>
+                  <h2 className="text-sm font-black sm:text-base text-[#3B0B14]">
+                    ارسال بیمه‌شده و امن
+                  </h2>
                   <p className="mt-2 text-xs leading-6 text-[#6E3A44]">
-                    تمامی مرسولات طلا و زیورآلات با بسته‌بندی امن و بیمه کامل پستی تا لحظه تحویل به شما ارسال خواهند شد.
+                    تمامی مرسولات طلا و زیورآلات با بسته‌بندی امن و بیمه کامل
+                    پستی تا لحظه تحویل به شما ارسال خواهند شد.
                   </p>
                 </div>
               </div>
@@ -840,9 +921,12 @@ export default function ShippingPage() {
                   <UserRound size={19} />
                 </div>
                 <div>
-                  <h2 className="text-sm font-black sm:text-base text-[#3B0B14]">مشخصات گیرنده</h2>
+                  <h2 className="text-sm font-black sm:text-base text-[#3B0B14]">
+                    مشخصات گیرنده
+                  </h2>
                   <p className="mt-2 text-xs leading-6 text-[#6E3A44]">
-                    ارائه کارت شناسایی معتبر شخص تحویل‌گیرنده هنگام دریافت سفارش الزامی است.
+                    ارائه کارت شناسایی معتبر شخص تحویل‌گیرنده هنگام دریافت سفارش
+                    الزامی است.
                   </p>
                 </div>
               </div>

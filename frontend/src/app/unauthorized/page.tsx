@@ -1,8 +1,7 @@
 "use client";
 
-import React from "react";
+import { ArrowRight, Home, Lock, ShieldAlert } from "lucide-react";
 import Link from "next/link";
-import { ShieldAlert, ArrowRight, Home, Lock } from "lucide-react";
 
 export default function UnauthorizedPage() {
   return (
@@ -27,7 +26,8 @@ export default function UnauthorizedPage() {
         </h1>
 
         <p className="mt-3 text-sm leading-6 text-[#6E3A44]">
-          این بخش فقط مخصوص مدیران ارشد پرنا زر است. حساب کاربری شما اجازه ورود به پنل مدیریت را ندارد.
+          این بخش فقط مخصوص مدیران ارشد پرنا زر است. حساب کاربری شما اجازه ورود
+          به پنل مدیریت را ندارد.
         </p>
 
         <div className="mt-8 flex flex-col gap-3">

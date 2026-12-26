@@ -34,7 +34,7 @@ export function getTrustedSiteUrl(): string {
 }
 
 export function isAdminRecord(
-  record: Record<string, unknown> | null | undefined
+  record: Record<string, unknown> | null | undefined,
 ): boolean {
   if (!record) return false;
   const role = typeof record.role === "string" ? record.role.toLowerCase() : "";
@@ -43,12 +43,12 @@ export function isAdminRecord(
       record.isAdmin === true ||
       role === "admin" ||
       role === "superadmin" ||
-      role === "administrator"
+      role === "administrator",
   );
 }
 
 export function extractTokenFromCookieString(
-  rawCookieValueOrHeader: string | null | undefined
+  rawCookieValueOrHeader: string | null | undefined,
 ): string | null {
   if (!rawCookieValueOrHeader) return null;
   const trimmed = rawCookieValueOrHeader.trim();
@@ -57,7 +57,9 @@ export function extractTokenFromCookieString(
   try {
     const tempPb = new PocketBase();
     const hasCookieKey = /(?:^|;\s*)pb_auth=/.test(trimmed);
-    tempPb.authStore.loadFromCookie(hasCookieKey ? trimmed : `pb_auth=${trimmed}`);
+    tempPb.authStore.loadFromCookie(
+      hasCookieKey ? trimmed : `pb_auth=${trimmed}`,
+    );
     if (tempPb.authStore.isValid && tempPb.authStore.token) {
       return tempPb.authStore.token;
     }
@@ -83,7 +85,7 @@ export function extractTokenFromRequest(request: Request): string | null {
  * اعتبارسنجی رمزنگاری‌شده امضای JWT و سلامت نشست در برابر سرور PocketBase با auth-refresh
  */
 export async function verifyPbToken(
-  token: string | null | undefined
+  token: string | null | undefined,
 ): Promise<VerifiedAuthResult | null> {
   if (!token || typeof token !== "string") return null;
   const cleanToken = token.trim();
@@ -101,7 +103,7 @@ export async function verifyPbToken(
             Authorization: cleanToken,
           },
           cache: "no-store",
-        }
+        },
       );
 
       if (!response.ok) continue;
@@ -132,7 +134,7 @@ export async function verifyPbToken(
 }
 
 export async function verifyRequestAuth(
-  request: Request
+  request: Request,
 ): Promise<VerifiedAuthResult | null> {
   const token = extractTokenFromRequest(request);
   return verifyPbToken(token);

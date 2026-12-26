@@ -1,26 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
 import {
-  Type,
-  Upload,
-  Sparkles,
-  Printer,
-  Heading as HeadingIcon,
   FileText,
-  Trash2,
+  Heading as HeadingIcon,
   Loader2,
+  Printer,
   RefreshCw,
   Sliders,
-  Check,
+  Sparkles,
+  Trash2,
+  Type,
+  Upload,
 } from "lucide-react";
+import type React from "react";
+import { useState } from "react";
 import { toast } from "sonner";
-import { pb } from "@/lib/pocketbase";
 import {
   applyTypography,
-  CustomFont,
+  type CustomFont,
   resolveFontFamily,
 } from "@/components/DynamicTypography";
+import { pb } from "@/lib/pocketbase";
 
 export type FontOption = {
   id: string;
@@ -44,7 +44,8 @@ const PRESET_FONTS: FontOption[] = [
     id: "IRANSans",
     name: "ایران سنس (IRANSans)",
     family: "IRANSans",
-    description: "خوانایی فوق‌العاده بالا، بهینه‌شده برای متون وب و گزارش‌های مالی",
+    description:
+      "خوانایی فوق‌العاده بالا، بهینه‌شده برای متون وب و گزارش‌های مالی",
     tag: "پیش‌فرض بدنه و پرینت",
   },
   {
@@ -138,9 +139,15 @@ export default function TypographySettingsTab({
     })),
   ];
 
-  const headingCssFamily = resolveFontFamily(fontHeading || "Doran", customFonts);
+  const headingCssFamily = resolveFontFamily(
+    fontHeading || "Doran",
+    customFonts,
+  );
   const bodyCssFamily = resolveFontFamily(fontBody || "IRANSans", customFonts);
-  const printCssFamily = resolveFontFamily(fontPrint || "IRANSans", customFonts);
+  const printCssFamily = resolveFontFamily(
+    fontPrint || "IRANSans",
+    customFonts,
+  );
 
   const handleLivePreview = () => {
     applyTypography({
@@ -155,7 +162,9 @@ export default function TypographySettingsTab({
     toast.success("پیش‌نمایش فونت و سایزها در کل این صفحه اعمال شد.");
   };
 
-  const handleFontUpload = async (e?: React.FormEvent | React.MouseEvent | React.KeyboardEvent) => {
+  const handleFontUpload = async (
+    e?: React.FormEvent | React.MouseEvent | React.KeyboardEvent,
+  ) => {
     if (e) e.preventDefault();
 
     if (!selectedFile) {
@@ -212,13 +221,17 @@ export default function TypographySettingsTab({
         customFonts: updatedList,
       });
 
-      toast.success(resData.message || `فونت «${newFont.name}» با موفقیت افزوده شد.`);
+      toast.success(
+        resData.message || `فونت «${newFont.name}» با موفقیت افزوده شد.`,
+      );
 
       // Reset form
       setNewFontName("");
       setNewFontFamily("");
       setSelectedFile(null);
-      const fileInput = document.getElementById("font-file-input") as HTMLInputElement;
+      const fileInput = document.getElementById(
+        "font-file-input",
+      ) as HTMLInputElement;
       if (fileInput) fileInput.value = "";
     } catch (err) {
       console.error("Font upload error:", err);
@@ -240,7 +253,9 @@ export default function TypographySettingsTab({
       if (fontPrint === fontToRemove.family) onPrintChange("IRANSans");
     }
 
-    toast.info("فونت از لیست حذف شد. برای ذخیره نهایی، دکمه ذخیره تنظیمات را بزنید.");
+    toast.info(
+      "فونت از لیست حذف شد. برای ذخیره نهایی، دکمه ذخیره تنظیمات را بزنید.",
+    );
   };
 
   return (
@@ -257,7 +272,10 @@ export default function TypographySettingsTab({
                 تنظیمات قلم و سایز تایپوگرافی سایت
               </h2>
               <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400 leading-relaxed">
-                نوع قلم و مقیاس اندازه فونت‌ها را برای سربرگ‌ها، متون بدنه و چاپ اسناد شخصی‌سازی کنید. تغییرات فونت و اندازه به شکل سراسری در تمامی بخش‌های سایت (هدر، فوتر، ویترین، مقالات، کارت‌ها و فاکتورها) اعمال می‌شوند.
+                نوع قلم و مقیاس اندازه فونت‌ها را برای سربرگ‌ها، متون بدنه و چاپ
+                اسناد شخصی‌سازی کنید. تغییرات فونت و اندازه به شکل سراسری در
+                تمامی بخش‌های سایت (هدر، فوتر، ویترین، مقالات، کارت‌ها و فاکتورها)
+                اعمال می‌شوند.
               </p>
             </div>
           </div>
@@ -288,7 +306,8 @@ export default function TypographySettingsTab({
               </span>
             </div>
             <p className="text-[11px] text-[#6E3A44] dark:text-zinc-400 leading-5">
-              برای تمام عنوان‌ها (h1 تا h6)، لوگو، منوی سایت و تیترهای ویترین استفاده می‌شود.
+              برای تمام عنوان‌ها (h1 تا h6)، لوگو، منوی سایت و تیترهای ویترین
+              استفاده می‌شود.
             </p>
 
             {/* Font Family Selection */}
@@ -380,7 +399,8 @@ export default function TypographySettingsTab({
               </span>
             </div>
             <p className="text-[11px] text-[#6E3A44] dark:text-zinc-400 leading-5">
-              برای تمام پاراگراف‌ها، کارت محصولات، دکمه‌ها، جداول و مقادیر متنی سایت اعمال می‌شود.
+              برای تمام پاراگراف‌ها، کارت محصولات، دکمه‌ها، جداول و مقادیر متنی
+              سایت اعمال می‌شود.
             </p>
 
             {/* Font Family Selection */}
@@ -454,7 +474,8 @@ export default function TypographySettingsTab({
               }}
               className="mt-1.5 text-[#3B0B14] dark:text-zinc-200 line-clamp-2 leading-relaxed"
             >
-              خرید مطمئن و آنلاین انواع طلا و زیورآلات ۱۸ عیار با ضمانت اصالت فاکتور.
+              خرید مطمئن و آنلاین انواع طلا و زیورآلات ۱۸ عیار با ضمانت اصالت
+              فاکتور.
             </div>
           </div>
         </div>
@@ -472,7 +493,8 @@ export default function TypographySettingsTab({
               </span>
             </div>
             <p className="text-[11px] text-[#6E3A44] dark:text-zinc-400 leading-5">
-              برای خروجی پرینت فاکتورها، گزارش‌های سود و زیان و نسخه‌های چاپی A4 اعمال می‌گردد.
+              برای خروجی پرینت فاکتورها، گزارش‌های سود و زیان و نسخه‌های چاپی A4
+              اعمال می‌گردد.
             </p>
 
             {/* Font Family Selection */}
@@ -561,7 +583,8 @@ export default function TypographySettingsTab({
               استودیوی پیش‌نمایش زنده تایپوگرافی و مقیاس‌ها
             </h3>
             <p className="text-xs text-[#6E3A44] dark:text-zinc-400 mt-0.5">
-              نحوه نمایش همزمان تیترها، متون بدنه و اعداد فارسی با مقیاس اندازه و فونت‌های تنظیمی
+              نحوه نمایش همزمان تیترها، متون بدنه و اعداد فارسی با مقیاس اندازه
+              و فونت‌های تنظیمی
             </p>
           </div>
         </div>
@@ -583,7 +606,8 @@ export default function TypographySettingsTab({
             {/* Heading in chosen Heading font & scale */}
             <div>
               <span className="text-[10px] font-bold text-[#8B142D] dark:text-[#DFB76C] block mb-1">
-                تیتر اول [فونت: {fontHeading || "Doran"} - مقیاس: {fontHeadingSize}%]
+                تیتر اول [فونت: {fontHeading || "Doran"} - مقیاس:{" "}
+                {fontHeadingSize}%]
               </span>
               <h1
                 style={{
@@ -599,7 +623,8 @@ export default function TypographySettingsTab({
             {/* Paragraph in chosen Body font & size */}
             <div>
               <span className="text-[10px] font-bold text-[#6E3A44] dark:text-zinc-400 block mb-1">
-                متن بدنه و اعداد [فونت: {fontBody || "IRANSans"} - سایز: {fontBodySize}px]
+                متن بدنه و اعداد [فونت: {fontBody || "IRANSans"} - سایز:{" "}
+                {fontBodySize}px]
               </span>
               <p
                 style={{
@@ -608,8 +633,9 @@ export default function TypographySettingsTab({
                 }}
                 className="text-[#6E3A44] dark:text-zinc-300 leading-6"
               >
-                کلیه زیورآلات با عیار استاندارد ۷۵۰ (۱۸ عیار) و با فاکتور رسمی معتبر ارائه می‌شوند.
-                طرح پرداخت در ۳ قسط طلایی با قیمت روز طلا، خریدی آسان و هوشمندانه را برای شما فراهم می‌سازد.
+                کلیه زیورآلات با عیار استاندارد ۷۵۰ (۱۸ عیار) و با فاکتور رسمی
+                معتبر ارائه می‌شوند. طرح پرداخت در ۳ قسط طلایی با قیمت روز طلا،
+                خریدی آسان و هوشمندانه را برای شما فراهم می‌سازد.
               </p>
             </div>
 
@@ -622,10 +648,20 @@ export default function TypographySettingsTab({
                 <span style={{ fontFamily: headingCssFamily }}>
                   تیتر: ۰ ۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹
                 </span>
-                <span style={{ fontFamily: bodyCssFamily, fontSize: `${fontBodySize}px` }}>
+                <span
+                  style={{
+                    fontFamily: bodyCssFamily,
+                    fontSize: `${fontBodySize}px`,
+                  }}
+                >
                   بدنه: ۰ ۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹
                 </span>
-                <span style={{ fontFamily: printCssFamily, fontSize: `${fontPrintSize}px` }}>
+                <span
+                  style={{
+                    fontFamily: printCssFamily,
+                    fontSize: `${fontPrintSize}px`,
+                  }}
+                >
                   چاپ: ۰ ۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹
                 </span>
               </div>
@@ -652,27 +688,45 @@ export default function TypographySettingsTab({
               className="space-y-3"
             >
               <div className="flex justify-between border-b border-zinc-200 pb-2 dark:border-zinc-800">
-                <span className="font-bold text-zinc-600 dark:text-zinc-400">شماره فاکتور:</span>
-                <span className="font-mono font-black text-zinc-900 dark:text-zinc-100">INV-1403-9024</span>
+                <span className="font-bold text-zinc-600 dark:text-zinc-400">
+                  شماره فاکتور:
+                </span>
+                <span className="font-mono font-black text-zinc-900 dark:text-zinc-100">
+                  INV-1403-9024
+                </span>
               </div>
 
               <div className="flex justify-between border-b border-zinc-200 pb-2 dark:border-zinc-800">
-                <span className="font-bold text-zinc-600 dark:text-zinc-400">شرح کالا:</span>
-                <span className="font-bold text-zinc-900 dark:text-zinc-100">دستبند کارتیه ۱۸ عیار طلایی</span>
+                <span className="font-bold text-zinc-600 dark:text-zinc-400">
+                  شرح کالا:
+                </span>
+                <span className="font-bold text-zinc-900 dark:text-zinc-100">
+                  دستبند کارتیه ۱۸ عیار طلایی
+                </span>
               </div>
 
               <div className="flex justify-between border-b border-zinc-200 pb-2 dark:border-zinc-800">
-                <span className="font-bold text-zinc-600 dark:text-zinc-400">وزن خالص:</span>
-                <span className="font-mono font-black text-zinc-900 dark:text-zinc-100">۴.۳۲۰ گرم</span>
+                <span className="font-bold text-zinc-600 dark:text-zinc-400">
+                  وزن خالص:
+                </span>
+                <span className="font-mono font-black text-zinc-900 dark:text-zinc-100">
+                  ۴.۳۲۰ گرم
+                </span>
               </div>
 
               <div className="flex justify-between border-b border-zinc-200 pb-2 dark:border-zinc-800">
-                <span className="font-bold text-zinc-600 dark:text-zinc-400">نرخ طلای ۱۸ عیار:</span>
-                <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">۲۵,۶۵۸,۶۰۰ تومان</span>
+                <span className="font-bold text-zinc-600 dark:text-zinc-400">
+                  نرخ طلای ۱۸ عیار:
+                </span>
+                <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                  ۲۵,۶۵۸,۶۰۰ تومان
+                </span>
               </div>
 
               <div className="flex justify-between items-center rounded-xl bg-[#FAF9F5] p-3 dark:bg-zinc-900/60 font-black">
-                <span className="text-[#3B0B14] dark:text-zinc-100">مبلغ نهایی فاکتور:</span>
+                <span className="text-[#3B0B14] dark:text-zinc-100">
+                  مبلغ نهایی فاکتور:
+                </span>
                 <span className="text-sm font-mono text-[#8B142D] dark:text-[#DFB76C]">
                   ۱۱۸,۹۴۰,۰۰۰ تومان
                 </span>
@@ -691,7 +745,8 @@ export default function TypographySettingsTab({
               افزودن و آپلود فونت جدید
             </h3>
             <p className="text-xs text-[#6E3A44] dark:text-zinc-400 mt-0.5">
-              می‌توانید فونت‌های دلخواه خود را با فرمت‌های woff2، woff یا ttf در سرور بارگذاری کنید.
+              می‌توانید فونت‌های دلخواه خود را با فرمت‌های woff2، woff یا ttf در
+              سرور بارگذاری کنید.
             </p>
           </div>
         </div>
@@ -773,7 +828,8 @@ export default function TypographySettingsTab({
               </button>
             </div>
             <p className="text-[11px] text-[#6E3A44]/70 dark:text-zinc-500">
-              فایل‌های woff2 به دلیل فشرده‌سازی بالا و بارگذاری سریع، بهترین گزینه برای وب هستند.
+              فایل‌های woff2 به دلیل فشرده‌سازی بالا و بارگذاری سریع، بهترین گزینه
+              برای وب هستند.
             </p>
           </div>
         </div>

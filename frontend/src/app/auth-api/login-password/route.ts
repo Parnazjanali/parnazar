@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import PocketBase from "pocketbase";
-import { getAdminPb } from "@/lib/pocketbase";
 import { createAuditLog } from "@/lib/audit-log";
-import { checkRateLimit, getClientIp, resetRateLimit } from "@/lib/rate-limiter";
+import { getAdminPb } from "@/lib/pocketbase";
+import {
+  checkRateLimit,
+  getClientIp,
+  resetRateLimit,
+} from "@/lib/rate-limiter";
 import {
   escapePbFilterValue,
   findUsersByPhone,
@@ -28,18 +32,23 @@ export async function POST(request: Request) {
         {
           status: 429,
           headers: { "Retry-After": String(ipLimit.retryAfterSec) },
-        }
+        },
       );
     }
 
     const body = await request.json().catch(() => ({}));
-    const rawIdentifier = normalizeDigits(String(body?.identifier || "")).trim();
+    const rawIdentifier = normalizeDigits(
+      String(body?.identifier || ""),
+    ).trim();
     const password = String(body?.password || "");
 
     if (!rawIdentifier || !password) {
       return NextResponse.json(
-        { success: false, message: "لطفاً شناسه کاربری و رمز عبور را وارد کنید." },
-        { status: 400 }
+        {
+          success: false,
+          message: "لطفاً شناسه کاربری و رمز عبور را وارد کنید.",
+        },
+        { status: 400 },
       );
     }
 
@@ -54,7 +63,7 @@ export async function POST(request: Request) {
         {
           status: 429,
           headers: { "Retry-After": String(idLimit.retryAfterSec) },
-        }
+        },
       );
     }
 
@@ -76,10 +85,12 @@ export async function POST(request: Request) {
     } else {
       if (!rawIdentifier.includes("@")) {
         try {
-          const usersByUsername = await adminPb.collection("users").getList(1, 1, {
-            filter: `username = "${escapePbFilterValue(rawIdentifier)}"`,
-            requestKey: null,
-          });
+          const usersByUsername = await adminPb
+            .collection("users")
+            .getList(1, 1, {
+              filter: `username = "${escapePbFilterValue(rawIdentifier)}"`,
+              requestKey: null,
+            });
           if (usersByUsername.items[0]?.email) {
             candidateIdentities.push(String(usersByUsername.items[0].email));
           }
@@ -92,13 +103,19 @@ export async function POST(request: Request) {
       }
     }
 
-    let authData: { token: string; record: Record<string, unknown> } | null = null;
+    let authData: { token: string; record: Record<string, unknown> } | null =
+      null;
     let isAdmin = false;
 
     for (const identity of candidateIdentities) {
       try {
-        const res = await clientPb.collection("users").authWithPassword(identity, password);
-        authData = { token: res.token, record: res.record as Record<string, unknown> };
+        const res = await clientPb
+          .collection("users")
+          .authWithPassword(identity, password);
+        authData = {
+          token: res.token,
+          record: res.record as Record<string, unknown>,
+        };
         isAdmin = isUserAdminRecord(authData.record);
         break;
       } catch {
@@ -120,7 +137,7 @@ export async function POST(request: Request) {
         // یکسان‌سازی پیام و کد وضعیت جهت جلوگیری از شمارش کاربران (User Enumeration)
         return NextResponse.json(
           { success: false, message: GENERIC_AUTH_ERROR },
-          { status: 401 }
+          { status: 401 },
         );
       }
     }
@@ -145,8 +162,11 @@ export async function POST(request: Request) {
   } catch (error: unknown) {
     console.error("Login password error:", error);
     return NextResponse.json(
-      { success: false, message: "خطای سرور هنگام ورود. لطفاً مجدداً تلاش کنید." },
-      { status: 500 }
+      {
+        success: false,
+        message: "خطای سرور هنگام ورود. لطفاً مجدداً تلاش کنید.",
+      },
+      { status: 500 },
     );
   }
 }

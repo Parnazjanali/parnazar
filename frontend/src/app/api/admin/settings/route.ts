@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import { getAdminPb } from "@/lib/pocketbase";
 import { verifyRequestAuth } from "@/lib/server-auth";
 
@@ -6,22 +6,18 @@ export async function GET(request: NextRequest) {
   try {
     const auth = await verifyRequestAuth(request);
 
-    if (!auth || !auth.isAdmin) {
-      return NextResponse.json(
-        { error: "دسترسی غیرمجاز" },
-        { status: 401 }
-      );
+    if (!auth?.isAdmin) {
+      return NextResponse.json({ error: "دسترسی غیرمجاز" }, { status: 401 });
     }
 
     const pb = await getAdminPb();
 
-    const records = await pb.collection("settings").getList(1, 1, { sort: "-id", requestKey: null });
+    const records = await pb
+      .collection("settings")
+      .getList(1, 1, { sort: "-id", requestKey: null });
 
     if (!records.items.length) {
-      return NextResponse.json(
-        { error: "تنظیمات پیدا نشد" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "تنظیمات پیدا نشد" }, { status: 404 });
     }
 
     return NextResponse.json({
@@ -33,7 +29,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(
       { error: "خطا در دریافت تنظیمات" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -42,11 +38,8 @@ export async function PUT(request: NextRequest) {
   try {
     const auth = await verifyRequestAuth(request);
 
-    if (!auth || !auth.isAdmin) {
-      return NextResponse.json(
-        { error: "دسترسی غیرمجاز" },
-        { status: 401 }
-      );
+    if (!auth?.isAdmin) {
+      return NextResponse.json({ error: "دسترسی غیرمجاز" }, { status: 401 });
     }
 
     const pb = await getAdminPb();
@@ -54,12 +47,14 @@ export async function PUT(request: NextRequest) {
 
     const body = await request.json();
 
-    const records = await pb.collection("settings").getList(1, 1, { sort: "-id", requestKey: null });
+    const records = await pb
+      .collection("settings")
+      .getList(1, 1, { sort: "-id", requestKey: null });
 
     if (!records.items.length) {
       return NextResponse.json(
         { error: "رکورد تنظیمات پیدا نشد" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -115,7 +110,7 @@ export async function PUT(request: NextRequest) {
     const updateData: Record<string, unknown> = {};
 
     for (const field of allowedFields) {
-      if (Object.prototype.hasOwnProperty.call(body, field)) {
+      if (Object.hasOwn(body, field)) {
         updateData[field] = body[field];
       }
     }
@@ -151,7 +146,7 @@ export async function PUT(request: NextRequest) {
 
     return NextResponse.json(
       { error: "خطا در ذخیره تنظیمات" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

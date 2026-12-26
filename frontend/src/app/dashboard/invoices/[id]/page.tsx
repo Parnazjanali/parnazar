@@ -1,35 +1,25 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
-import Link from "next/link";
 import {
   ArrowRight,
-  Printer,
-  CheckCircle2,
-  Clock3,
-  XCircle,
-  Gem,
-  Coins,
-  ShieldCheck,
-  Building2,
-  User,
-  Phone,
-  CreditCard,
-  Download,
-  Share2,
-  Calendar,
-  Scale,
   Edit3,
-  X,
+  Gem,
+  Printer,
   Save,
+  Scale,
+  ShieldCheck,
+  User,
+  X,
 } from "lucide-react";
-import { pb } from "@/lib/pocketbase";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import type React from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { numberToWordsPersian } from "@/lib/format";
-import { cn } from "@/lib/utils";
-import { toast } from "sonner";
+import { pb } from "@/lib/pocketbase";
 
 /* =========================================================
    Types
@@ -128,16 +118,22 @@ export default function InvoiceDetailsPage() {
     if (!invoiceId) return;
     try {
       setLoading(true);
-      const record = await pb.collection("invoices").getOne<InvoiceRecord>(invoiceId, {
-        expand: "user,product",
-        requestKey: null,
-      });
+      const record = await pb
+        .collection("invoices")
+        .getOne<InvoiceRecord>(invoiceId, {
+          expand: "user,product",
+          requestKey: null,
+        });
       setInvoice(record);
       // مقداردهی فرم ویرایش
       setEditForm({
         customerName: record.customerName || record.expand?.user?.name || "",
         customerPhone: record.customerPhone || record.expand?.user?.phone || "",
-        customerNationalId: record.customerNationalId || record.expand?.user?.nationalId || record.expand?.user?.national_id || "",
+        customerNationalId:
+          record.customerNationalId ||
+          record.expand?.user?.nationalId ||
+          record.expand?.user?.national_id ||
+          "",
         customerAddress: record.customerAddress || "",
         paymentStatus: record.paymentStatus || "paid",
         paidAmount: Number(record.paidAmount) || 0,
@@ -154,7 +150,7 @@ export default function InvoiceDetailsPage() {
 
   useEffect(() => {
     void loadInvoice();
-  }, [invoiceId]);
+  }, [loadInvoice]);
 
   const handleUpdateInvoice = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -198,7 +194,9 @@ export default function InvoiceDetailsPage() {
   if (!invoice) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center font-sans text-center">
-        <h2 className="text-base font-black text-[#3B0B14] dark:text-zinc-100">فاکتور مورد نظر یافت نشد.</h2>
+        <h2 className="text-base font-black text-[#3B0B14] dark:text-zinc-100">
+          فاکتور مورد نظر یافت نشد.
+        </h2>
         <Button
           onClick={() => router.push("/dashboard/invoices")}
           variant="default"
@@ -212,9 +210,17 @@ export default function InvoiceDetailsPage() {
 
   // داده‌های خریدار
   const customerUser = invoice.expand?.user;
-  const customerName = invoice.customerName || customerUser?.name || customerUser?.email || "خریدار محترم";
+  const customerName =
+    invoice.customerName ||
+    customerUser?.name ||
+    customerUser?.email ||
+    "خریدار محترم";
   const customerPhone = invoice.customerPhone || customerUser?.phone || "—";
-  const customerNationalId = invoice.customerNationalId || customerUser?.nationalId || customerUser?.national_id || "—";
+  const customerNationalId =
+    invoice.customerNationalId ||
+    customerUser?.nationalId ||
+    customerUser?.national_id ||
+    "—";
   const customerAddress = invoice.customerAddress || "—";
 
   // تاریخ و ساعت صدور
@@ -271,19 +277,34 @@ export default function InvoiceDetailsPage() {
 
   // بررسی وضعیت فروش اقساطی
   const installmentItem = invoiceItems.find((it: any) => it.isInstallment);
-  const isInstallmentInvoice = Boolean(installmentItem) || Boolean(invoice.notes?.includes("طرح اقساط") || invoice.notes?.includes("فروش اقساطی"));
-  const installmentMode = (installmentItem as any)?.installmentMode || (invoice.notes?.includes("گرمی") ? "weight_based" : "amount_based");
-  const installmentMonths = Number((installmentItem as any)?.installmentMonths) || 3;
-  const installmentShareWeight = Number((installmentItem as any)?.installmentShareWeight) || (Number(invoice.totalWeight || 0) / installmentMonths);
+  const isInstallmentInvoice =
+    Boolean(installmentItem) ||
+    Boolean(
+      invoice.notes?.includes("طرح اقساط") ||
+        invoice.notes?.includes("فروش اقساطی"),
+    );
+  const installmentMode =
+    (installmentItem as any)?.installmentMode ||
+    (invoice.notes?.includes("گرمی") ? "weight_based" : "amount_based");
+  const installmentMonths =
+    Number((installmentItem as any)?.installmentMonths) || 3;
+  const installmentShareWeight =
+    Number((installmentItem as any)?.installmentShareWeight) ||
+    Number(invoice.totalWeight || 0) / installmentMonths;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 font-sans text-[#3B0B14] dark:text-zinc-100 print:max-w-none print:m-0 print:p-0" dir="rtl">
-      
+    <div
+      className="max-w-4xl mx-auto space-y-6 font-sans text-[#3B0B14] dark:text-zinc-100 print:max-w-none print:m-0 print:p-0"
+      dir="rtl"
+    >
       {/* دکمه‌های کنترل بالا */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-3xl border border-[#3B0B14]/12 bg-white/80 p-4 shadow-xs backdrop-blur-md dark:border-white/10 dark:bg-[#1C080E]/80 print:hidden">
         <div className="flex items-center gap-3">
           <Button asChild variant="outline" size="sm">
-            <Link href="/dashboard/invoices" className="gap-2 text-xs font-bold">
+            <Link
+              href="/dashboard/invoices"
+              className="gap-2 text-xs font-bold"
+            >
               <ArrowRight className="h-4 w-4" />
               <span>بازگشت به لیست</span>
             </Link>
@@ -294,16 +315,16 @@ export default function InvoiceDetailsPage() {
               paymentStatus === "paid"
                 ? "success"
                 : paymentStatus === "partial"
-                ? "secondary"
-                : "warning"
+                  ? "secondary"
+                  : "warning"
             }
             className="text-xs font-bold px-3 py-1"
           >
             {paymentStatus === "paid"
               ? "تسویه کامل"
               : paymentStatus === "partial"
-              ? "بیعانه (پرداخت ناقص)"
-              : "در انتظار پرداخت"}
+                ? "بیعانه (پرداخت ناقص)"
+                : "در انتظار پرداخت"}
           </Badge>
         </div>
 
@@ -341,7 +362,6 @@ export default function InvoiceDetailsPage() {
         {/* سربرگ رسمی گالری طلا */}
         <div className="border-b-2 border-[#3B0B14] pb-6 dark:border-[#DFB76C] print:border-black">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-            
             {/* مشخصات فروشگاه / گالری */}
             <div className="space-y-1">
               <div className="flex items-center gap-2">
@@ -359,7 +379,8 @@ export default function InvoiceDetailsPage() {
               </div>
 
               <p className="pt-2 text-[11px] text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600 leading-5">
-                فروشگاه مرکزی: تهران، بازار طلا • تلفن: ۰۲۱-۸۸۴۵۰۰۰۰ • شماره پروانه کسب: ۱۸۳۰۴۹۲
+                فروشگاه مرکزی: تهران، بازار طلا • تلفن: ۰۲۱-۸۸۴۵۰۰۰۰ • شماره
+                پروانه کسب: ۱۸۳۰۴۹۲
               </p>
             </div>
 
@@ -375,14 +396,18 @@ export default function InvoiceDetailsPage() {
               </div>
 
               <div className="flex items-center justify-between pt-2 text-[11px]">
-                <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">تاریخ صدور:</span>
+                <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">
+                  تاریخ صدور:
+                </span>
                 <span className="font-mono font-bold text-[#3B0B14] dark:text-zinc-200 print:text-black">
                   {issueDate}
                 </span>
               </div>
 
               <div className="flex items-center justify-between pt-1 text-[11px]">
-                <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">ساعت صدور:</span>
+                <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">
+                  ساعت صدور:
+                </span>
                 <span className="font-mono font-bold text-[#3B0B14] dark:text-zinc-200 print:text-black">
                   {issueTime}
                 </span>
@@ -390,43 +415,63 @@ export default function InvoiceDetailsPage() {
 
               {invoice.goldRate && invoice.goldRate > 0 ? (
                 <div className="mt-2 flex items-center justify-between border-t border-[#3B0B14]/10 pt-2 text-[10px] dark:border-white/10 print:border-zinc-300">
-                  <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">مظنه ۱۸ عیار:</span>
+                  <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">
+                    مظنه ۱۸ عیار:
+                  </span>
                   <span className="font-mono font-bold text-[#3B0B14] dark:text-zinc-200 print:text-black">
                     {Number(invoice.goldRate).toLocaleString("fa-IR")} ت
                   </span>
                 </div>
               ) : null}
             </div>
-
           </div>
         </div>
 
         {/* کادر مشخصات خریدار */}
         <div className="mt-6 rounded-2xl border border-[#3B0B14]/15 bg-[#FDF8F9]/80 p-4 text-xs dark:border-white/10 dark:bg-zinc-900/60 print:border-zinc-300 print:bg-white">
           <div className="mb-2 flex items-center gap-2 font-black text-xs text-[#3B0B14] dark:text-zinc-100 print:text-black">
-            <User size={15} className="text-[#8B142D] dark:text-[#DFB76C] print:text-black" />
+            <User
+              size={15}
+              className="text-[#8B142D] dark:text-[#DFB76C] print:text-black"
+            />
             <span>مشخصات خریدار (مشتری):</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-[11px]">
             <div>
-              <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">نام و نام خانوادگی: </span>
-              <span className="font-bold text-[#3B0B14] dark:text-zinc-100 print:text-black">{customerName}</span>
+              <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">
+                نام و نام خانوادگی:{" "}
+              </span>
+              <span className="font-bold text-[#3B0B14] dark:text-zinc-100 print:text-black">
+                {customerName}
+              </span>
             </div>
 
             <div>
-              <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">کد ملی خریدار: </span>
-              <span className="font-mono font-bold text-[#3B0B14] dark:text-zinc-100 print:text-black">{customerNationalId}</span>
+              <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">
+                کد ملی خریدار:{" "}
+              </span>
+              <span className="font-mono font-bold text-[#3B0B14] dark:text-zinc-100 print:text-black">
+                {customerNationalId}
+              </span>
             </div>
 
             <div>
-              <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">شماره تلفن: </span>
-              <span className="font-mono font-bold text-[#3B0B14] dark:text-zinc-100 print:text-black">{customerPhone}</span>
+              <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">
+                شماره تلفن:{" "}
+              </span>
+              <span className="font-mono font-bold text-[#3B0B14] dark:text-zinc-100 print:text-black">
+                {customerPhone}
+              </span>
             </div>
 
             <div>
-              <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">نشانی / شهر: </span>
-              <span className="font-medium text-[#3B0B14] dark:text-zinc-200 print:text-black">{customerAddress}</span>
+              <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">
+                نشانی / شهر:{" "}
+              </span>
+              <span className="font-medium text-[#3B0B14] dark:text-zinc-200 print:text-black">
+                {customerAddress}
+              </span>
             </div>
           </div>
         </div>
@@ -450,7 +495,10 @@ export default function InvoiceDetailsPage() {
 
             <tbody className="divide-y divide-[#3B0B14]/10 dark:divide-white/10 print:divide-zinc-300">
               {invoiceItems.map((item, idx) => (
-                <tr key={idx} className="transition hover:bg-[#FDF8F9] dark:hover:bg-white/5 print:hover:bg-transparent">
+                <tr
+                  key={idx}
+                  className="transition hover:bg-[#FDF8F9] dark:hover:bg-white/5 print:hover:bg-transparent"
+                >
                   <td className="py-3.5 px-3 text-center font-mono font-bold text-[#6E3A44] dark:text-zinc-400 print:text-black">
                     {idx + 1}
                   </td>
@@ -470,7 +518,9 @@ export default function InvoiceDetailsPage() {
                   </td>
 
                   <td className="py-3.5 px-3 text-left font-mono font-bold text-[#6E3A44] dark:text-zinc-300 print:text-black">
-                    {item.rawGoldValue ? Math.round(item.rawGoldValue).toLocaleString("fa-IR") : "—"}
+                    {item.rawGoldValue
+                      ? Math.round(item.rawGoldValue).toLocaleString("fa-IR")
+                      : "—"}
                   </td>
 
                   <td className="py-3.5 px-3 text-center font-mono text-[11px] text-[#6E3A44] dark:text-zinc-400 print:text-black">
@@ -486,7 +536,9 @@ export default function InvoiceDetailsPage() {
                   </td>
 
                   <td className="py-3.5 px-3 text-left font-mono font-black text-[#3B0B14] dark:text-zinc-100 print:text-black">
-                    {Number(item.totalPrice || totalAmount).toLocaleString("fa-IR")}
+                    {Number(item.totalPrice || totalAmount).toLocaleString(
+                      "fa-IR",
+                    )}
                   </td>
                 </tr>
               ))}
@@ -496,10 +548,12 @@ export default function InvoiceDetailsPage() {
 
         {/* خلاصه محاسبات */}
         <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-[#3B0B14]/15 pt-6 dark:border-white/10 print:border-zinc-300">
-          
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-xs font-black text-[#3B0B14] dark:text-zinc-100 print:text-black">
-              <ShieldCheck size={16} className="text-[#8B142D] dark:text-[#DFB76C] print:text-black" />
+              <ShieldCheck
+                size={16}
+                className="text-[#8B142D] dark:text-[#DFB76C] print:text-black"
+              />
               <span>ضمانت اصالت و شرایط معامله طلا:</span>
             </div>
 
@@ -509,14 +563,22 @@ export default function InvoiceDetailsPage() {
             </p>
 
             <div className="rounded-xl border border-[#3B0B14]/10 bg-[#FDF8F9] p-3 text-xs dark:border-white/10 dark:bg-zinc-900/60 print:border-zinc-200 print:bg-white">
-              <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">وضعیت پرداخت: </span>
+              <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">
+                وضعیت پرداخت:{" "}
+              </span>
               <span className="font-black text-[#3B0B14] dark:text-zinc-100 print:text-black">
-                {paymentStatus === "paid" ? "تسویه کامل نقدی / پوز" : paymentStatus === "partial" ? "پرداخت بیعانه" : "در انتظار پرداخت"}
+                {paymentStatus === "paid"
+                  ? "تسویه کامل نقدی / پوز"
+                  : paymentStatus === "partial"
+                    ? "پرداخت بیعانه"
+                    : "در انتظار پرداخت"}
               </span>
               {paymentStatus === "partial" && (
                 <div className="mt-1 text-[11px] font-mono">
                   <span>بیعانه: {paidAmount.toLocaleString("fa-IR")} ت | </span>
-                  <span className="text-rose-600 font-black">مانده: {remainingAmount.toLocaleString("fa-IR")} ت</span>
+                  <span className="text-rose-600 font-black">
+                    مانده: {remainingAmount.toLocaleString("fa-IR")} ت
+                  </span>
                 </div>
               )}
             </div>
@@ -526,7 +588,12 @@ export default function InvoiceDetailsPage() {
             <div className="flex justify-between text-[#6E3A44] dark:text-zinc-400 print:text-zinc-700">
               <span>مجموع وزن طلا:</span>
               <span className="font-mono font-black text-[#3B0B14] dark:text-zinc-100 print:text-black">
-                {invoice.totalWeight ? Number(invoice.totalWeight).toFixed(3) : invoiceItems.reduce((acc, it) => acc + (Number(it.weight) || 0), 0).toFixed(3)} گرم
+                {invoice.totalWeight
+                  ? Number(invoice.totalWeight).toFixed(3)
+                  : invoiceItems
+                      .reduce((acc, it) => acc + (Number(it.weight) || 0), 0)
+                      .toFixed(3)}{" "}
+                گرم
               </span>
             </div>
 
@@ -534,7 +601,10 @@ export default function InvoiceDetailsPage() {
               <div className="flex justify-between text-[#6E3A44] dark:text-zinc-400 print:text-zinc-700">
                 <span>مجموع اجرت ساخت:</span>
                 <span className="font-mono font-bold text-[#3B0B14] dark:text-zinc-100 print:text-black">
-                  {Math.round(Number(invoice.wageAmount)).toLocaleString("fa-IR")} تومان
+                  {Math.round(Number(invoice.wageAmount)).toLocaleString(
+                    "fa-IR",
+                  )}{" "}
+                  تومان
                 </span>
               </div>
             ) : null}
@@ -543,7 +613,10 @@ export default function InvoiceDetailsPage() {
               <div className="flex justify-between text-[#6E3A44] dark:text-zinc-400 print:text-zinc-700">
                 <span>مجموع سود مصوب گالری:</span>
                 <span className="font-mono font-bold text-[#3B0B14] dark:text-zinc-100 print:text-black">
-                  {Math.round(Number(invoice.profitAmount)).toLocaleString("fa-IR")} تومان
+                  {Math.round(Number(invoice.profitAmount)).toLocaleString(
+                    "fa-IR",
+                  )}{" "}
+                  تومان
                 </span>
               </div>
             ) : null}
@@ -552,7 +625,10 @@ export default function InvoiceDetailsPage() {
               <div className="flex justify-between text-[#6E3A44] dark:text-zinc-400 print:text-zinc-700">
                 <span>مالیات بر ارزش افزوده (VAT):</span>
                 <span className="font-mono font-bold text-[#3B0B14] dark:text-zinc-100 print:text-black">
-                  {Math.round(Number(invoice.taxAmount)).toLocaleString("fa-IR")} تومان
+                  {Math.round(Number(invoice.taxAmount)).toLocaleString(
+                    "fa-IR",
+                  )}{" "}
+                  تومان
                 </span>
               </div>
             ) : null}
@@ -560,12 +636,16 @@ export default function InvoiceDetailsPage() {
             {discount > 0 && (
               <div className="flex justify-between text-rose-600 font-bold border-t border-[#3B0B14]/10 pt-2 dark:border-white/10 print:border-zinc-200">
                 <span>مبلغ تخفیف:</span>
-                <span className="font-mono">-{discount.toLocaleString("fa-IR")} تومان</span>
+                <span className="font-mono">
+                  -{discount.toLocaleString("fa-IR")} تومان
+                </span>
               </div>
             )}
 
             <div className="flex justify-between items-baseline border-t-2 border-[#3B0B14] pt-3 text-sm font-black dark:border-[#DFB76C] print:border-black">
-              <span className="text-[#3B0B14] dark:text-zinc-100 print:text-black">مبلغ نهایی قابل پرداخت:</span>
+              <span className="text-[#3B0B14] dark:text-zinc-100 print:text-black">
+                مبلغ نهایی قابل پرداخت:
+              </span>
               <span className="text-lg font-mono text-[#8B142D] dark:text-[#DFB76C] print:text-black">
                 {totalAmount.toLocaleString("fa-IR")} تومان
               </span>
@@ -583,7 +663,13 @@ export default function InvoiceDetailsPage() {
             <div className="flex items-center justify-between pb-2 border-b border-[#DFB76C]/30 mb-2.5">
               <div className="flex items-center gap-2 font-black text-[#8B142D] dark:text-[#DFB76C] print:text-black">
                 <Scale size={16} />
-                <span>طرح فروش اقساطی طلا ({installmentMode === "weight_based" ? "گرمی به نرخ روز" : "ریالی با مبلغ ثابت"})</span>
+                <span>
+                  طرح فروش اقساطی طلا (
+                  {installmentMode === "weight_based"
+                    ? "گرمی به نرخ روز"
+                    : "ریالی با مبلغ ثابت"}
+                  )
+                </span>
               </div>
               <Badge variant="gold" className="text-[10px]">
                 {installmentMonths} قسطه
@@ -592,15 +678,21 @@ export default function InvoiceDetailsPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px]">
               <div>
-                <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">شیوه تسویه: </span>
+                <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">
+                  شیوه تسویه:{" "}
+                </span>
                 <span className="font-bold text-[#3B0B14] dark:text-zinc-100 print:text-black">
-                  {installmentMode === "weight_based" ? "گرمی (معادل وزن طلا به نرخ روز اتحادیه)" : "ریالی (مبلغ تومانی ثابت)"}
+                  {installmentMode === "weight_based"
+                    ? "گرمی (معادل وزن طلا به نرخ روز اتحادیه)"
+                    : "ریالی (مبلغ تومانی ثابت)"}
                 </span>
               </div>
 
               {installmentMode === "weight_based" && (
                 <div>
-                  <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">وزن سهم هر قسط: </span>
+                  <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">
+                    وزن سهم هر قسط:{" "}
+                  </span>
                   <span className="font-mono font-bold text-[#3B0B14] dark:text-zinc-100 print:text-black">
                     {installmentShareWeight.toFixed(2)} گرم طلا
                   </span>
@@ -608,7 +700,9 @@ export default function InvoiceDetailsPage() {
               )}
 
               <div>
-                <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">پیش‌پرداخت (قسط اول): </span>
+                <span className="text-[#6E3A44] dark:text-zinc-400 print:text-zinc-600">
+                  پیش‌پرداخت (قسط اول):{" "}
+                </span>
                 <span className="font-mono font-bold text-[#8B142D] dark:text-[#DFB76C] print:text-black">
                   {paidAmount.toLocaleString("fa-IR")} تومان
                 </span>
@@ -645,7 +739,6 @@ export default function InvoiceDetailsPage() {
             </div>
           </div>
         </div>
-
       </div>
 
       {/* =========================================================
@@ -670,7 +763,10 @@ export default function InvoiceDetailsPage() {
               </button>
             </div>
 
-            <form onSubmit={handleUpdateInvoice} className="mt-5 space-y-4 text-xs">
+            <form
+              onSubmit={handleUpdateInvoice}
+              className="mt-5 space-y-4 text-xs"
+            >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block mb-1.5 font-bold text-[#6E3A44] dark:text-zinc-300">
@@ -679,7 +775,9 @@ export default function InvoiceDetailsPage() {
                   <input
                     type="text"
                     value={editForm.customerName}
-                    onChange={(e) => setEditForm({ ...editForm, customerName: e.target.value })}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm, customerName: e.target.value })
+                    }
                     className="w-full rounded-xl border border-[#3B0B14]/20 p-2.5 outline-none focus:border-[#8B142D] dark:bg-[#140508] dark:border-white/15 dark:text-white"
                   />
                 </div>
@@ -692,7 +790,12 @@ export default function InvoiceDetailsPage() {
                     type="text"
                     dir="ltr"
                     value={editForm.customerPhone}
-                    onChange={(e) => setEditForm({ ...editForm, customerPhone: e.target.value })}
+                    onChange={(e) =>
+                      setEditForm({
+                        ...editForm,
+                        customerPhone: e.target.value,
+                      })
+                    }
                     className="w-full rounded-xl border border-[#3B0B14]/20 p-2.5 outline-none focus:border-[#8B142D] dark:bg-[#140508] dark:border-white/15 dark:text-white"
                   />
                 </div>
@@ -707,7 +810,12 @@ export default function InvoiceDetailsPage() {
                     type="text"
                     dir="ltr"
                     value={editForm.customerNationalId}
-                    onChange={(e) => setEditForm({ ...editForm, customerNationalId: e.target.value })}
+                    onChange={(e) =>
+                      setEditForm({
+                        ...editForm,
+                        customerNationalId: e.target.value,
+                      })
+                    }
                     className="w-full rounded-xl border border-[#3B0B14]/20 p-2.5 outline-none focus:border-[#8B142D] dark:bg-[#140508] dark:border-white/15 dark:text-white"
                   />
                 </div>
@@ -718,7 +826,12 @@ export default function InvoiceDetailsPage() {
                   </label>
                   <select
                     value={editForm.paymentStatus}
-                    onChange={(e) => setEditForm({ ...editForm, paymentStatus: e.target.value as any })}
+                    onChange={(e) =>
+                      setEditForm({
+                        ...editForm,
+                        paymentStatus: e.target.value as any,
+                      })
+                    }
                     className="w-full rounded-xl border border-[#3B0B14]/20 p-2.5 outline-none focus:border-[#8B142D] dark:bg-[#140508] dark:border-white/15 dark:text-white cursor-pointer"
                   >
                     <option value="paid">تسویه کامل (پرداخت‌شده)</option>
@@ -736,7 +849,12 @@ export default function InvoiceDetailsPage() {
                 <input
                   type="text"
                   value={editForm.customerAddress}
-                  onChange={(e) => setEditForm({ ...editForm, customerAddress: e.target.value })}
+                  onChange={(e) =>
+                    setEditForm({
+                      ...editForm,
+                      customerAddress: e.target.value,
+                    })
+                  }
                   className="w-full rounded-xl border border-[#3B0B14]/20 p-2.5 outline-none focus:border-[#8B142D] dark:bg-[#140508] dark:border-white/15 dark:text-white"
                 />
               </div>
@@ -749,7 +867,12 @@ export default function InvoiceDetailsPage() {
                   <input
                     type="number"
                     value={editForm.paidAmount}
-                    onChange={(e) => setEditForm({ ...editForm, paidAmount: Number(e.target.value) })}
+                    onChange={(e) =>
+                      setEditForm({
+                        ...editForm,
+                        paidAmount: Number(e.target.value),
+                      })
+                    }
                     className="w-full rounded-xl border border-[#3B0B14]/20 p-2.5 outline-none focus:border-[#8B142D] dark:bg-[#140508] dark:border-white/15 dark:text-white font-mono"
                   />
                 </div>
@@ -761,7 +884,12 @@ export default function InvoiceDetailsPage() {
                   <input
                     type="number"
                     value={editForm.discount}
-                    onChange={(e) => setEditForm({ ...editForm, discount: Number(e.target.value) })}
+                    onChange={(e) =>
+                      setEditForm({
+                        ...editForm,
+                        discount: Number(e.target.value),
+                      })
+                    }
                     className="w-full rounded-xl border border-[#3B0B14]/20 p-2.5 outline-none focus:border-[#8B142D] dark:bg-[#140508] dark:border-white/15 dark:text-white font-mono"
                   />
                 </div>
@@ -774,7 +902,9 @@ export default function InvoiceDetailsPage() {
                 <textarea
                   rows={3}
                   value={editForm.notes}
-                  onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+                  onChange={(e) =>
+                    setEditForm({ ...editForm, notes: e.target.value })
+                  }
                   className="w-full rounded-xl border border-[#3B0B14]/20 p-2.5 outline-none focus:border-[#8B142D] dark:bg-[#140508] dark:border-white/15 dark:text-white"
                 />
               </div>
@@ -802,7 +932,6 @@ export default function InvoiceDetailsPage() {
           </div>
         </div>
       )}
-
     </div>
   );
 }

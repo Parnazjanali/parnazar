@@ -15,8 +15,11 @@ export async function POST(request: Request) {
     const auth = await verifyRequestAuth(request);
     if (!auth) {
       return NextResponse.json(
-        { success: false, errors: { message: "احراز هویت برای شروع پرداخت الزامی است." } },
-        { status: 401 }
+        {
+          success: false,
+          errors: { message: "احراز هویت برای شروع پرداخت الزامی است." },
+        },
+        { status: 401 },
       );
     }
 
@@ -26,7 +29,7 @@ export async function POST(request: Request) {
     if (!orderId) {
       return NextResponse.json(
         { success: false, errors: { message: "شناسه سفارش الزامی است." } },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -39,21 +42,27 @@ export async function POST(request: Request) {
     if (!order) {
       return NextResponse.json(
         { success: false, errors: { message: "سفارش مورد نظر یافت نشد." } },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
     if (!auth.isAdmin && String(order.user) !== String(auth.record.id)) {
       return NextResponse.json(
-        { success: false, errors: { message: "شما اجازه پرداخت این سفارش را ندارید." } },
-        { status: 403 }
+        {
+          success: false,
+          errors: { message: "شما اجازه پرداخت این سفارش را ندارید." },
+        },
+        { status: 403 },
       );
     }
 
     if (order.paymentStatus !== "unpaid") {
       return NextResponse.json(
-        { success: false, errors: { message: "این سفارش پیش‌تر پرداخت یا لغو شده است." } },
-        { status: 409 }
+        {
+          success: false,
+          errors: { message: "این سفارش پیش‌تر پرداخت یا لغو شده است." },
+        },
+        { status: 409 },
       );
     }
 
@@ -70,7 +79,7 @@ export async function POST(request: Request) {
             pendingPaymentAmount: 0,
             pendingInstallmentNumber: 0,
           },
-          { requestKey: null }
+          { requestKey: null },
         )
         .catch(() => {});
 
@@ -82,7 +91,7 @@ export async function POST(request: Request) {
               "مهلت ۱۵ دقیقه‌ای پرداخت این سفارش به دلیل نوسان نرخ به پایان رسیده است. لطفاً سفارش را مجدداً با نرخ روز ثبت کنید.",
           },
         },
-        { status: 410 }
+        { status: 410 },
       );
     }
 
@@ -91,23 +100,60 @@ export async function POST(request: Request) {
     if (!stockCheck.ok) {
       return NextResponse.json(
         { success: false, errors: { message: stockCheck.message } },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
     const payableAmount = Math.round(Number(order.totalAmount) || 0);
     if (payableAmount <= 0) {
       return NextResponse.json(
-        { success: false, errors: { message: "مبلغ سفارش برای پرداخت معتبر نیست." } },
-        { status: 400 }
+        {
+          success: false,
+          errors: { message: "مبلغ سفارش برای پرداخت معتبر نیست." },
+        },
+        { status: 400 },
       );
     }
 
-    const zarinpal = await resolveZarinpalConfig(adminPb);
+    let zarinpal: Awaited<ReturnType<typeof resolveZarinpalConfig>>;
+    try {
+      zarinpal = await resolveZarinpalConfig(adminPb);
+    } catch (configErr) {
+      if (!order.paymentAuthority) {
+        await adminPb
+          .collection("orders")
+          .update(
+            order.id,
+            {
+              paymentStatus: "cancelled",
+              status: "cancelled",
+              paymentAuthority: "",
+              pendingPaymentAmount: 0,
+            },
+            { requestKey: null },
+          )
+          .catch(() => {});
+      }
+      const message =
+        configErr instanceof Error
+          ? configErr.message
+          : "درگاه پرداخت آنلاین در حال حاضر پیکربندی نشده است.";
+      return NextResponse.json(
+        {
+          success: false,
+          gatewayUnavailable: true,
+          orderCancelled: !order.paymentAuthority,
+          errors: { message },
+        },
+        { status: 503 },
+      );
+    }
     const siteUrl = getTrustedSiteUrl();
     const callbackUrl = `${siteUrl}/checkout/verify?orderId=${encodeURIComponent(order.id)}`;
 
-    const isInstallmentOrder = orderItems.some((it) => Boolean(it?.isInstallment));
+    const isInstallmentOrder = orderItems.some((it) =>
+      Boolean(it?.isInstallment),
+    );
     const zarinpalPayload = {
       merchant_id: zarinpal.merchantId,
       amount: payableAmount,
@@ -122,7 +168,10 @@ export async function POST(request: Request) {
       },
     };
 
-    let data: { data?: { code?: number; authority?: string }; errors?: { message?: string } } = {};
+    let data: {
+      data?: { code?: number; authority?: string };
+      errors?: { message?: string };
+    } = {};
     try {
       const response = await fetch(zarinpal.requestUrl, {
         method: "POST",
@@ -137,26 +186,58 @@ export async function POST(request: Request) {
       data = await response.json().catch(() => ({}));
     } catch (gatewayErr) {
       console.error("Zarinpal gateway unreachable:", gatewayErr);
+      if (!order.paymentAuthority) {
+        await adminPb
+          .collection("orders")
+          .update(
+            order.id,
+            {
+              paymentStatus: "cancelled",
+              status: "cancelled",
+              paymentAuthority: "",
+              pendingPaymentAmount: 0,
+            },
+            { requestKey: null },
+          )
+          .catch(() => {});
+      }
       return NextResponse.json(
         {
           success: false,
           gatewayUnavailable: true,
+          orderCancelled: !order.paymentAuthority,
           errors: {
             message:
-              "اتصال به درگاه پرداخت برقرار نشد. سفارش و سبد خرید شما حفظ شده است؛ لطفاً چند دقیقه دیگر مجدداً تلاش کنید.",
+              "اتصال به درگاه پرداخت برقرار نشد. سبد خرید شما حفظ شده است؛ لطفاً چند دقیقه دیگر مجدداً تلاش کنید.",
           },
         },
-        { status: 502 }
+        { status: 502 },
       );
     }
 
     const authority = data?.data?.authority ? String(data.data.authority) : "";
 
     if (data?.data?.code !== 100 || !authority) {
+      if (!order.paymentAuthority) {
+        await adminPb
+          .collection("orders")
+          .update(
+            order.id,
+            {
+              paymentStatus: "cancelled",
+              status: "cancelled",
+              paymentAuthority: "",
+              pendingPaymentAmount: 0,
+            },
+            { requestKey: null },
+          )
+          .catch(() => {});
+      }
       return NextResponse.json(
         {
           success: false,
           gatewayUnavailable: true,
+          orderCancelled: !order.paymentAuthority,
           errors: {
             message:
               data?.errors?.message ||
@@ -164,7 +245,7 @@ export async function POST(request: Request) {
           },
           data,
         },
-        { status: 502 }
+        { status: 502 },
       );
     }
 
@@ -175,7 +256,7 @@ export async function POST(request: Request) {
         pendingPaymentAmount: payableAmount,
         pendingInstallmentNumber: 0,
       },
-      { requestKey: null }
+      { requestKey: null },
     );
 
     const paymentUrl = `${zarinpal.startPayBaseUrl}/${authority}`;
@@ -193,7 +274,7 @@ export async function POST(request: Request) {
     const message = error instanceof Error ? error.message : "خطای سرور";
     return NextResponse.json(
       { success: false, errors: { message } },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

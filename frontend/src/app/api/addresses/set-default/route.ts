@@ -43,7 +43,10 @@ export async function POST(request: Request) {
 
     const addressId = body.addressId?.trim();
     if (!addressId) {
-      return NextResponse.json({ error: "addressId is required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "addressId is required" },
+        { status: 400 },
+      );
     }
 
     const currentUserId = String(auth.record.id || "");
@@ -76,8 +79,8 @@ export async function POST(request: Request) {
         .map((address: AddressRecord) =>
           pb.collection("addresses").update<AddressRecord>(address.id, {
             isDefault: false,
-          })
-        )
+          }),
+        ),
     );
 
     const updatedTargetAddress = await pb
@@ -92,6 +95,9 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("set-default address error:", error);
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Internal Server Error" },
+      { status: 500 },
+    );
   }
 }

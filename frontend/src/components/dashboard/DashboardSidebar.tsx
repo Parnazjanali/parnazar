@@ -1,8 +1,5 @@
 "use client";
 
-import React, { type ComponentType } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import {
   BarChart3,
   BookOpen,
@@ -13,7 +10,6 @@ import {
   FileText,
   Gem,
   LayoutDashboard,
-  LogOut,
   ScrollText,
   Settings,
   ShoppingCart,
@@ -21,8 +17,10 @@ import {
   Store,
   Users,
 } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ComponentType } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
 export type NavigationItem = {
@@ -34,7 +32,13 @@ export type NavigationItem = {
     className?: string;
   }>;
   badge?: string;
-  badgeVariant?: "default" | "secondary" | "destructive" | "gold" | "crimson" | "success";
+  badgeVariant?:
+    | "default"
+    | "secondary"
+    | "destructive"
+    | "gold"
+    | "crimson"
+    | "success";
 };
 
 export type NavigationGroup = {
@@ -155,7 +159,7 @@ export default function DashboardSidebar({
     <aside
       className={cn(
         "h-full w-72 shrink-0 border-l border-[#3B0B14]/12 bg-white/95 font-sans backdrop-blur-md transition-colors duration-300 dark:border-white/10 dark:bg-[#140508]/95",
-        mobile ? "block w-full" : "hidden lg:block"
+        mobile ? "block w-full" : "hidden lg:block",
       )}
       dir="rtl"
     >
@@ -218,7 +222,7 @@ export default function DashboardSidebar({
                         "group relative flex items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs font-bold transition-all duration-200 whitespace-nowrap",
                         isActive
                           ? "bg-[#3B0B14] text-white shadow-sm dark:bg-[#DFB76C] dark:text-[#140508]"
-                          : "text-[#6E3A44] hover:bg-[#3B0B14]/5 hover:text-[#3B0B14] dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-zinc-100"
+                          : "text-[#6E3A44] hover:bg-[#3B0B14]/5 hover:text-[#3B0B14] dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-zinc-100",
                       )}
                     >
                       <span className="flex items-center gap-3 min-w-0 truncate">
@@ -229,18 +233,25 @@ export default function DashboardSidebar({
                             "shrink-0 transition-transform duration-200 group-hover:scale-110",
                             isActive
                               ? "text-white dark:text-[#140508]"
-                              : "text-[#6E3A44] dark:text-zinc-400"
+                              : "text-[#6E3A44] dark:text-zinc-400",
                           )}
                         />
-                        <span className="whitespace-nowrap truncate">{item.title}</span>
+                        <span className="whitespace-nowrap truncate">
+                          {item.title}
+                        </span>
                       </span>
 
                       {item.badge && (
                         <Badge
-                          variant={isActive ? "secondary" : item.badgeVariant || "secondary"}
+                          variant={
+                            isActive
+                              ? "secondary"
+                              : item.badgeVariant || "secondary"
+                          }
                           className={cn(
                             "px-2 py-0.5 text-[10px] font-black shrink-0 whitespace-nowrap",
-                            isActive && "bg-white/20 text-white dark:bg-black/20 dark:text-black"
+                            isActive &&
+                              "bg-white/20 text-white dark:bg-black/20 dark:text-black",
                           )}
                         >
                           {item.title.includes("سفارش") && orderCount

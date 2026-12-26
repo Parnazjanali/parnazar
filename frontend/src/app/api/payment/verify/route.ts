@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getAdminPb } from "@/lib/pocketbase";
 import { syncOrderToInvoiceAndSettlement } from "@/lib/order-invoice-sync";
+import { getAdminPb } from "@/lib/pocketbase";
 import { verifyRequestAuth } from "@/lib/server-auth";
 import {
   deductOrderStockAtomically,
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     if (!auth) {
       return NextResponse.json(
         { success: false, message: "احراز هویت برای تایید پرداخت الزامی است." },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     if (!orderId) {
       return NextResponse.json(
         { success: false, message: "شناسه سفارش الزامی است." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -48,14 +48,14 @@ export async function POST(request: Request) {
     if (!order) {
       return NextResponse.json(
         { success: false, message: "سفارش مورد نظر یافت نشد." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
     if (!auth.isAdmin && String(order.user) !== String(auth.record.id)) {
       return NextResponse.json(
         { success: false, message: "شما مالک این سفارش نیستید." },
-        { status: 403 }
+        { status: 403 },
       );
     }
 
@@ -74,7 +74,7 @@ export async function POST(request: Request) {
             pendingPaymentAmount: 0,
             pendingInstallmentNumber: 0,
           },
-          { requestKey: null }
+          { requestKey: null },
         );
       } else if (
         Number(order.pendingInstallmentNumber || 0) > 0 ||
@@ -88,19 +88,19 @@ export async function POST(request: Request) {
             pendingPaymentAmount: 0,
             pendingInstallmentNumber: 0,
           },
-          { requestKey: null }
+          { requestKey: null },
         );
       }
       return NextResponse.json(
         { success: false, message: "تراکنش توسط بانک یا کاربر لغو گردید." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (!authority || (status !== "success" && zarinpalStatus !== "OK")) {
       return NextResponse.json(
         { success: false, message: "اطلاعات تایید بازگشتی از درگاه ناقص است." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -108,12 +108,17 @@ export async function POST(request: Request) {
     const storedAuthority = String(order.paymentAuthority || "").trim();
     if (!storedAuthority || storedAuthority !== authority) {
       return NextResponse.json(
-        { success: false, message: "کد تراکنش با این سفارش مطابقت ندارد یا منقضی شده است." },
-        { status: 400 }
+        {
+          success: false,
+          message: "کد تراکنش با این سفارش مطابقت ندارد یا منقضی شده است.",
+        },
+        { status: 400 },
       );
     }
 
-    const pendingInst = Number(order.pendingInstallmentNumber || installmentNumberParam || 0);
+    const pendingInst = Number(
+      order.pendingInstallmentNumber || installmentNumberParam || 0,
+    );
     const paidInstallments: number[] = Array.isArray(order.paidInstallments)
       ? (order.paidInstallments as number[]).map(Number)
       : [];
@@ -121,15 +126,21 @@ export async function POST(request: Request) {
     if (pendingInst > 0) {
       if (paidInstallments.includes(pendingInst)) {
         return NextResponse.json(
-          { success: false, message: `قسط ${pendingInst} قبلاً تایید و ثبت شده است.` },
-          { status: 409 }
+          {
+            success: false,
+            message: `قسط ${pendingInst} قبلاً تایید و ثبت شده است.`,
+          },
+          { status: 409 },
         );
       }
     } else {
       if (order.paymentStatus !== "unpaid") {
         return NextResponse.json(
-          { success: false, message: "وضعیت پرداخت این سفارش قبلاً نهایی شده است." },
-          { status: 409 }
+          {
+            success: false,
+            message: "وضعیت پرداخت این سفارش قبلاً نهایی شده است.",
+          },
+          { status: 409 },
         );
       }
 
@@ -144,7 +155,7 @@ export async function POST(request: Request) {
             pendingPaymentAmount: 0,
             pendingInstallmentNumber: 0,
           },
-          { requestKey: null }
+          { requestKey: null },
         );
         return NextResponse.json(
           {
@@ -152,7 +163,7 @@ export async function POST(request: Request) {
             message:
               "مهلت ۱۵ دقیقه‌ای پرداخت این سفارش منقضی شده است. لطفاً سفارش را مجدداً با نرخ روز ثبت کنید.",
           },
-          { status: 410 }
+          { status: 410 },
         );
       }
     }
@@ -165,7 +176,7 @@ export async function POST(request: Request) {
       if (!preStock.ok) {
         return NextResponse.json(
           { success: false, message: preStock.message },
-          { status: 409 }
+          { status: 409 },
         );
       }
     }
@@ -178,7 +189,7 @@ export async function POST(request: Request) {
     if (expectedAmount <= 0) {
       return NextResponse.json(
         { success: false, message: "مبلغ سفارش جهت تایید نامعتبر است." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -208,8 +219,11 @@ export async function POST(request: Request) {
       verifiedAmount !== expectedAmount
     ) {
       return NextResponse.json(
-        { success: false, message: "اعتبارسنجی تراکنش با درگاه پرداخت ناموفق بود." },
-        { status: 400 }
+        {
+          success: false,
+          message: "اعتبارسنجی تراکنش با درگاه پرداخت ناموفق بود.",
+        },
+        { status: 400 },
       );
     }
 
@@ -218,10 +232,12 @@ export async function POST(request: Request) {
 
     if (pendingInst > 0) {
       const updatedItems = orderItems.map((it) =>
-        it?.isInstallment ? { ...it, installmentNumber: pendingInst } : it
+        it?.isInstallment ? { ...it, installmentNumber: pendingInst } : it,
       );
 
-      const updatedPaidInsts = Array.from(new Set([...paidInstallments, pendingInst]));
+      const updatedPaidInsts = Array.from(
+        new Set([...paidInstallments, pendingInst]),
+      );
 
       await adminPb.collection("orders").update(
         orderId,
@@ -236,7 +252,7 @@ export async function POST(request: Request) {
           pendingInstallmentNumber: 0,
           paidInstallments: updatedPaidInsts,
         },
-        { requestKey: null }
+        { requestKey: null },
       );
 
       if (pendingInst >= 3) {
@@ -248,7 +264,7 @@ export async function POST(request: Request) {
               trackingCode: refId,
               settledAmount: expectedAmount,
             },
-            adminPb
+            adminPb,
           );
         } catch (syncErr) {
           console.error("Installment invoice/settlement sync error:", syncErr);
@@ -265,15 +281,20 @@ export async function POST(request: Request) {
     }
 
     // کسر اتمیک موجودی کالا در لحظه تایید نهایی پرداخت (با Rollback خودکار در صورت تداخل)
-    const stockDeduction = await deductOrderStockAtomically(adminPb, orderItems);
+    const stockDeduction = await deductOrderStockAtomically(
+      adminPb,
+      orderItems,
+    );
     if (!stockDeduction.ok) {
       return NextResponse.json(
         { success: false, message: stockDeduction.message },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
-    const hasInstallmentItem = orderItems.some((it) => Boolean(it?.isInstallment));
+    const hasInstallmentItem = orderItems.some((it) =>
+      Boolean(it?.isInstallment),
+    );
 
     try {
       await adminPb.collection("orders").update(
@@ -288,7 +309,7 @@ export async function POST(request: Request) {
           pendingInstallmentNumber: 0,
           paidInstallments: hasInstallmentItem ? [1] : [],
         },
-        { requestKey: null }
+        { requestKey: null },
       );
     } catch (updateErr) {
       await rollbackOrderStock(adminPb, stockDeduction.deducted);
@@ -304,7 +325,7 @@ export async function POST(request: Request) {
             trackingCode: refId,
             settledAmount: expectedAmount,
           },
-          adminPb
+          adminPb,
         );
       } catch (syncErr) {
         console.error("Server auto invoice/settlement sync error:", syncErr);
@@ -318,7 +339,8 @@ export async function POST(request: Request) {
     });
   } catch (error: unknown) {
     console.error("Payment verification server error:", error);
-    const message = error instanceof Error ? error.message : "خطای سرور در تایید پرداخت.";
+    const message =
+      error instanceof Error ? error.message : "خطای سرور در تایید پرداخت.";
     return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }

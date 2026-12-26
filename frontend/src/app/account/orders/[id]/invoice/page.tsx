@@ -1,19 +1,8 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
+import { ArrowRight, Printer } from "lucide-react";
 import { useRouter } from "next/navigation";
-import {
-  ArrowRight,
-  Printer,
-  Package,
-  CalendarDays,
-  CreditCard,
-  MapPin,
-  Phone,
-  User,
-  ReceiptText,
-  Truck,
-} from "lucide-react";
+import { use, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { pb } from "@/lib/pocketbase";
 
@@ -134,10 +123,15 @@ export default function OrderInvoicePage({
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FAF5EE]" dir="rtl">
+      <div
+        className="min-h-screen flex items-center justify-center bg-[#FAF5EE]"
+        dir="rtl"
+      >
         <div className="flex flex-col items-center gap-3">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#3B0B14]/20 border-t-[#3B0B14]" />
-          <p className="text-sm font-bold text-[#3B0B14]">در حال آماده‌سازی فاکتور...</p>
+          <p className="text-sm font-bold text-[#3B0B14]">
+            در حال آماده‌سازی فاکتور...
+          </p>
         </div>
       </div>
     );
@@ -145,8 +139,13 @@ export default function OrderInvoicePage({
 
   if (!order) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF5EE] p-4" dir="rtl">
-        <h2 className="text-lg font-bold text-[#3B0B14] mb-2">فاکتور مورد نظر یافت نشد</h2>
+      <div
+        className="min-h-screen flex flex-col items-center justify-center bg-[#FAF5EE] p-4"
+        dir="rtl"
+      >
+        <h2 className="text-lg font-bold text-[#3B0B14] mb-2">
+          فاکتور مورد نظر یافت نشد
+        </h2>
         <button
           onClick={() => router.push("/account/orders")}
           className="px-5 py-2.5 rounded-xl bg-[#3B0B14] text-white text-xs font-bold cursor-pointer"
@@ -159,14 +158,22 @@ export default function OrderInvoicePage({
 
   const isInvoiceAllowed =
     order.paymentStatus === "paid" &&
-    ["processing", "delivered", "completed"].includes(String(order.status || "").toLowerCase());
+    ["processing", "delivered", "completed"].includes(
+      String(order.status || "").toLowerCase(),
+    );
 
   if (!isInvoiceAllowed) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF5EE] p-4 text-center" dir="rtl">
-        <h2 className="text-lg font-black text-[#3B0B14] mb-2">فاکتور رسمی هنوز صادر نشده است</h2>
+      <div
+        className="min-h-screen flex flex-col items-center justify-center bg-[#FAF5EE] p-4 text-center"
+        dir="rtl"
+      >
+        <h2 className="text-lg font-black text-[#3B0B14] mb-2">
+          فاکتور رسمی هنوز صادر نشده است
+        </h2>
         <p className="text-xs text-[#6E3A44] max-w-md mb-5 leading-6">
-          فاکتور رسمی تنها پس از پرداخت موفق و تایید نهایی سفارش توسط مدیریت قابل مشاهده و چاپ است.
+          فاکتور رسمی تنها پس از پرداخت موفق و تایید نهایی سفارش توسط مدیریت
+          قابل مشاهده و چاپ است.
         </p>
         <button
           onClick={() => router.push("/account/orders")}
@@ -184,7 +191,6 @@ export default function OrderInvoicePage({
       className="min-h-screen pb-24 pt-36 lg:pt-42 px-4 sm:px-6 lg:px-8 font-sans bg-[#FAF5EE] text-[#3B0B14]"
     >
       <div className="w-full max-w-3xl mx-auto space-y-6">
-        
         {/* دکمه‌های کنترلی بالای صفحه */}
         <div className="flex items-center justify-between no-print">
           <button
@@ -208,14 +214,15 @@ export default function OrderInvoicePage({
 
         {/* برگه اصلی فاکتور */}
         <div className="bg-white border border-[#3B0B14]/15 rounded-3xl p-6 sm:p-10 shadow-xs space-y-8 relative overflow-hidden">
-          
           {/* هدر فاکتور */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-6 border-b border-[#3B0B14]/15 gap-4">
             <div>
               <h1 className="text-xl sm:text-2xl font-black text-[#3B0B14] m-0 font-heading">
                 پرنا زر
               </h1>
-              <p className="text-xs text-[#6E3A44] mt-1 m-0">فاکتور رسمی خرید گالری پرنا زر</p>
+              <p className="text-xs text-[#6E3A44] mt-1 m-0">
+                فاکتور رسمی خرید گالری پرنا زر
+              </p>
             </div>
 
             <div className="text-left sm:text-right">
@@ -229,8 +236,12 @@ export default function OrderInvoicePage({
           {/* اطلاعات زمانی و مالی کلی */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 bg-[#FAF5EE] p-4 rounded-2xl border border-[#3B0B14]/10 text-xs">
             <div>
-              <span className="block text-[#6E3A44] mb-1">تاریخ ثبت سفارش:</span>
-              <span className="font-bold text-[#3B0B14]">{formatDate(order.created)}</span>
+              <span className="block text-[#6E3A44] mb-1">
+                تاریخ ثبت سفارش:
+              </span>
+              <span className="font-bold text-[#3B0B14]">
+                {formatDate(order.created)}
+              </span>
             </div>
             <div>
               <span className="block text-[#6E3A44] mb-1">وضعیت پرداخت:</span>
@@ -239,26 +250,28 @@ export default function OrderInvoicePage({
                   order.paymentStatus === "paid"
                     ? "text-emerald-700"
                     : order.paymentStatus === "partial"
-                    ? "text-amber-700"
-                    : order.paymentStatus === "cancelled"
-                    ? "text-rose-700"
-                    : "text-zinc-600"
+                      ? "text-amber-700"
+                      : order.paymentStatus === "cancelled"
+                        ? "text-rose-700"
+                        : "text-zinc-600"
                 }`}
               >
                 {order.paymentStatus === "paid"
                   ? "پرداخت شده"
                   : order.paymentStatus === "partial"
-                  ? "پرداخت اقساطی"
-                  : order.paymentStatus === "unpaid"
-                  ? "در انتظار پرداخت"
-                  : order.paymentStatus === "cancelled"
-                  ? "لغو شده"
-                  : "در حال بررسی"}
+                    ? "پرداخت اقساطی"
+                    : order.paymentStatus === "unpaid"
+                      ? "در انتظار پرداخت"
+                      : order.paymentStatus === "cancelled"
+                        ? "لغو شده"
+                        : "در حال بررسی"}
               </span>
             </div>
             <div>
               <span className="block text-[#6E3A44] mb-1">روش ارسال:</span>
-              <span className="font-bold text-[#3B0B14]">{order.shippingMethod || "پستی"}</span>
+              <span className="font-bold text-[#3B0B14]">
+                {order.shippingMethod || "پستی"}
+              </span>
             </div>
           </div>
 
@@ -268,19 +281,32 @@ export default function OrderInvoicePage({
               مشخصات تحویل‌گیرنده و نشانی
             </h3>
             <div className="grid sm:grid-cols-2 gap-3 text-xs text-[#6E3A44]">
-              <div><strong className="text-[#3B0B14]">نام:</strong> {order.shippingFullName || "—"}</div>
-              <div><strong className="text-[#3B0B14]">تلفن:</strong> <span dir="ltr">{order.shippingPhone || "—"}</span></div>
+              <div>
+                <strong className="text-[#3B0B14]">نام:</strong>{" "}
+                {order.shippingFullName || "—"}
+              </div>
+              <div>
+                <strong className="text-[#3B0B14]">تلفن:</strong>{" "}
+                <span dir="ltr">{order.shippingPhone || "—"}</span>
+              </div>
               <div>
                 <strong className="text-[#3B0B14]">استان و شهر:</strong>{" "}
-                {[order.shippingProvince, order.expand?.address?.city].filter(Boolean).join(" - ") || "—"}
+                {[order.shippingProvince, order.expand?.address?.city]
+                  .filter(Boolean)
+                  .join(" - ") || "—"}
               </div>
-              <div><strong className="text-[#3B0B14]">کد پستی:</strong> <span dir="ltr">{order.shippingPostalCode || "—"}</span></div>
+              <div>
+                <strong className="text-[#3B0B14]">کد پستی:</strong>{" "}
+                <span dir="ltr">{order.shippingPostalCode || "—"}</span>
+              </div>
               <div className="sm:col-span-2">
                 <strong className="text-[#3B0B14]">آدرس کامل:</strong>{" "}
                 {order.expand?.address?.address ||
                   order.expand?.address?.fullAddress ||
                   order.expand?.address?.street ||
-                  (order.address && order.address.length > 15 ? order.address : "—")}
+                  (order.address && order.address.length > 15
+                    ? order.address
+                    : "—")}
               </div>
             </div>
           </div>
@@ -290,40 +316,48 @@ export default function OrderInvoicePage({
             const parsedItems: OrderItem[] = Array.isArray(order.items)
               ? order.items
               : typeof order.items === "string"
-              ? (() => {
-                  try {
-                    const p = JSON.parse(order.items);
-                    return Array.isArray(p) ? p : [];
-                  } catch {
-                    return [];
-                  }
-                })()
-              : [];
+                ? (() => {
+                    try {
+                      const p = JSON.parse(order.items);
+                      return Array.isArray(p) ? p : [];
+                    } catch {
+                      return [];
+                    }
+                  })()
+                : [];
 
             if (parsedItems.length === 0) return null;
 
             const isInvoiceAllowed =
-    order.paymentStatus === "paid" &&
-    ["processing", "delivered", "completed"].includes(String(order.status || "").toLowerCase());
+              order.paymentStatus === "paid" &&
+              ["processing", "delivered", "completed"].includes(
+                String(order.status || "").toLowerCase(),
+              );
 
-  if (!isInvoiceAllowed) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF5EE] p-4 text-center" dir="rtl">
-        <h2 className="text-lg font-black text-[#3B0B14] mb-2">فاکتور رسمی هنوز صادر نشده است</h2>
-        <p className="text-xs text-[#6E3A44] max-w-md mb-5 leading-6">
-          فاکتور رسمی تنها پس از پرداخت موفق و تایید نهایی سفارش توسط مدیریت قابل مشاهده و چاپ است.
-        </p>
-        <button
-          onClick={() => router.push("/account/orders")}
-          className="px-5 py-2.5 rounded-xl bg-[#3B0B14] text-white text-xs font-bold cursor-pointer"
-        >
-          بازگشت به سفارش‌های من
-        </button>
-      </div>
-    );
-  }
+            if (!isInvoiceAllowed) {
+              return (
+                <div
+                  className="min-h-screen flex flex-col items-center justify-center bg-[#FAF5EE] p-4 text-center"
+                  dir="rtl"
+                >
+                  <h2 className="text-lg font-black text-[#3B0B14] mb-2">
+                    فاکتور رسمی هنوز صادر نشده است
+                  </h2>
+                  <p className="text-xs text-[#6E3A44] max-w-md mb-5 leading-6">
+                    فاکتور رسمی تنها پس از پرداخت موفق و تایید نهایی سفارش توسط
+                    مدیریت قابل مشاهده و چاپ است.
+                  </p>
+                  <button
+                    onClick={() => router.push("/account/orders")}
+                    className="px-5 py-2.5 rounded-xl bg-[#3B0B14] text-white text-xs font-bold cursor-pointer"
+                  >
+                    بازگشت به سفارش‌های من
+                  </button>
+                </div>
+              );
+            }
 
-  return (
+            return (
               <div className="space-y-3">
                 <h3 className="text-sm font-extrabold text-[#3B0B14] border-b border-[#3B0B14]/10 pb-2">
                   اقلام سفارش
@@ -342,15 +376,26 @@ export default function OrderInvoicePage({
                       {parsedItems.map((it, idx) => (
                         <tr key={idx}>
                           <td className="p-3 font-bold text-[#3B0B14]">
-                            {it.productTitle || it.title || it.name || "محصول پرنا زر"}
+                            {it.productTitle ||
+                              it.title ||
+                              it.name ||
+                              "محصول پرنا زر"}
                             {it.isInstallment ? " (اقساطی)" : ""}
                           </td>
                           <td className="p-3 font-mono">
-                            {Number(it.weight) > 0 ? `${Number(it.weight).toFixed(2)} گرم` : "—"}
+                            {Number(it.weight) > 0
+                              ? `${Number(it.weight).toFixed(2)} گرم`
+                              : "—"}
                           </td>
-                          <td className="p-3 font-mono">{Math.max(1, Number(it.quantity) || 1)}</td>
+                          <td className="p-3 font-mono">
+                            {Math.max(1, Number(it.quantity) || 1)}
+                          </td>
                           <td className="p-3 font-mono font-bold text-[#3B0B14]">
-                            {formatPrice((Number(it.unitFullPrice ?? it.unitPayablePrice) || 0) * Math.max(1, Number(it.quantity) || 1))}
+                            {formatPrice(
+                              (Number(
+                                it.unitFullPrice ?? it.unitPayablePrice,
+                              ) || 0) * Math.max(1, Number(it.quantity) || 1),
+                            )}
                           </td>
                         </tr>
                       ))}
@@ -363,7 +408,9 @@ export default function OrderInvoicePage({
 
           {/* جمع کل فاکتور */}
           <div className="pt-6 border-t border-[#3B0B14]/15 flex items-center justify-between">
-            <span className="text-sm font-bold text-[#6E3A44]">مبلغ قابل پرداخت:</span>
+            <span className="text-sm font-bold text-[#6E3A44]">
+              مبلغ قابل پرداخت:
+            </span>
             <span className="text-lg sm:text-xl font-black text-[#6E1226]">
               {formatPrice(order.totalAmount)}
             </span>
@@ -373,7 +420,6 @@ export default function OrderInvoicePage({
           <div className="text-center pt-8 border-t border-[#3B0B14]/10 text-[11px] text-[#6E3A44]">
             از خرید شما از گالری طلا پرنا زر کمال تشکر را داریم. مثل زر بدرخش ✨
           </div>
-
         </div>
       </div>
 

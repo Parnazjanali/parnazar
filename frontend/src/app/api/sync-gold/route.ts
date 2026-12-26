@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
+import { syncGoldRatesWithPb } from "@/lib/gold-sync";
 import { getAdminPb } from "@/lib/pocketbase";
 import { verifyRequestAuth } from "@/lib/server-auth";
-import { syncGoldRatesWithPb } from "@/lib/gold-sync";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,10 +30,12 @@ async function isAuthorizedSyncCaller(request: Request): Promise<{
   }
 
   const auth = await verifyRequestAuth(request);
-  if (auth && auth.isAdmin) {
+  if (auth?.isAdmin) {
     return {
       authorized: true,
-      operatorName: String(auth.record.name || auth.record.email || "مدیر سیستم"),
+      operatorName: String(
+        auth.record.name || auth.record.email || "مدیر سیستم",
+      ),
     };
   }
 
@@ -47,19 +49,21 @@ export async function GET(request: Request) {
     return NextResponse.json(
       {
         success: false,
-        error: "دسترسی غیرمجاز. همگام‌سازی نرخ طلا فقط برای مدیر یا سرویس زمان‌بندی مجاز است.",
+        error:
+          "دسترسی غیرمجاز. همگام‌سازی نرخ طلا فقط برای مدیر یا سرویس زمان‌بندی مجاز است.",
       },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
   const url = new URL(request.url);
-  const requestedSourceId = url.searchParams.get("sourceId")?.trim() || undefined;
+  const requestedSourceId =
+    url.searchParams.get("sourceId")?.trim() || undefined;
 
   if (requestedSourceId && !/^[a-zA-Z0-9_-]{5,30}$/.test(requestedSourceId)) {
     return NextResponse.json(
       { success: false, error: "شناسه منبع نرخ طلا معتبر نیست." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -93,7 +97,7 @@ export async function GET(request: Request) {
         error: errorMessage,
         fetchedAt: new Date().toISOString(),
       },
-      { status: 502 }
+      { status: 502 },
     );
   }
 }

@@ -1,11 +1,12 @@
 import type PocketBase from "pocketbase";
 import { roundPrice } from "@/lib/format";
+import { syncGoldRatesWithPb } from "@/lib/gold-sync";
 import { calcProductPrice, type PriceInfo } from "@/lib/product-detail";
 import { isSilverProduct } from "@/lib/products";
 import { escapePbFilterValue } from "@/lib/sms-auth-store";
-import { syncGoldRatesWithPb } from "@/lib/gold-sync";
 
 export const GOLD_RATE_MAX_AGE_MS = 30 * 60 * 1000; // حداکثر ۳۰ دقیقه اعتبار نرخ طلا
+export const INSURED_SHIPPING_FEE = 120000; // هزینه ارسال بیمه‌شده به تومان
 
 export interface CheckoutCartInputItem {
   productId: string;
@@ -37,6 +38,7 @@ export interface PricedOrderItem {
 export interface ServerOrderCalculationResult {
   items: PricedOrderItem[];
   subtotalAmount: number;
+  shippingCost: number;
   discountPercent: number;
   discountRecordId: string | null;
   totalAmount: number;
@@ -57,7 +59,7 @@ function toFinite(val: unknown): number {
 }
 
 export async function fetchLiveMetalRates(
-  adminPb: PocketBase
+  adminPb: PocketBase,
 ): Promise<{ goldRate: number; silverRate: number }> {
   let goldRate = 25658600;
   let silverRate = 350000;
@@ -94,7 +96,7 @@ export async function calculateServerProductPricing(
     goldRate: number;
     silverRate: number;
     requireActive?: boolean;
-  }
+  },
 ): Promise<ServerProductPricingResult> {
   const productId = String(params.productId || "").trim();
   if (!productId || !/^[a-zA-Z0-9_-]{5,30}$/.test(productId)) {
@@ -106,7 +108,10 @@ export async function calculateServerProductPricing(
     .getOne(productId, { expand: "category", requestKey: null })
     .catch(() => null);
 
-  if (!product || (params.requireActive !== false && product.isactive === false)) {
+  if (
+    !product ||
+    (params.requireActive !== false && product.isactive === false)
+  ) {
     throw new Error("یکی از محصولات سبد خرید یافت نشد یا غیرفعال است.");
   }
 
@@ -134,13 +139,18 @@ export async function calculateServerProductPricing(
     const safeProductId = escapePbFilterValue(productId);
     const variant = await adminPb
       .collection("product_variants")
-      .getFirstListItem(`id = "${safeVariantId}" && product = "${safeProductId}"`, {
-        requestKey: null,
-      })
+      .getFirstListItem(
+        `id = "${safeVariantId}" && product = "${safeProductId}"`,
+        {
+          requestKey: null,
+        },
+      )
       .catch(() => null);
 
     if (!variant) {
-      throw new Error(`گزینه انتخابی برای محصول «${product.title || productId}» یافت نشد.`);
+      throw new Error(
+        `گزینه انتخابی برای محصول «${product.title || productId}» یافت نشد.`,
+      );
     }
     if (
       params.requireActive !== false &&
@@ -150,7 +160,9 @@ export async function calculateServerProductPricing(
       Number.isFinite(Number(variant.stock)) &&
       Number(variant.stock) <= 0
     ) {
-      throw new Error(`گزینه انتخابی برای محصول «${product.title || productId}» در حال حاضر ناموجود است.`);
+      throw new Error(
+        `گزینه انتخابی برای محصول «${product.title || productId}» در حال حاضر ناموجود است.`,
+      );
     }
     effectiveWeight = toFinite(variant.weight);
   } else if (
@@ -161,7 +173,9 @@ export async function calculateServerProductPricing(
     Number.isFinite(Number(product.stock)) &&
     Number(product.stock) <= 0
   ) {
-    throw new Error(`محصول «${product.title || productId}» در حال حاضر ناموجود است.`);
+    throw new Error(
+      `محصول «${product.title || productId}» در حال حاضر ناموجود است.`,
+    );
   }
 
   const productForDetection: Record<string, unknown> = {
@@ -169,16 +183,27 @@ export async function calculateServerProductPricing(
     category_slugs: categorySlugs,
     category_names: categoryNames,
   };
-  const metal: "gold" | "silver" = isSilverProduct(productForDetection) ? "silver" : "gold";
+  const metal: "gold" | "silver" = isSilverProduct(productForDetection)
+    ? "silver"
+    : "gold";
 
   const fixedPrice = toFinite(product.fixed_price);
   const priceInfo = calcProductPrice(
     {
       weight: effectiveWeight,
       karat: product.karat ? toFinite(product.karat) : null,
-      wage_percent: product.wage_percent !== undefined ? toFinite(product.wage_percent) : null,
-      profit_percent: product.profit_percent !== undefined ? toFinite(product.profit_percent) : null,
-      tax_percent: product.tax_percent !== undefined ? toFinite(product.tax_percent) : null,
+      wage_percent:
+        product.wage_percent !== undefined
+          ? toFinite(product.wage_percent)
+          : null,
+      profit_percent:
+        product.profit_percent !== undefined
+          ? toFinite(product.profit_percent)
+          : null,
+      tax_percent:
+        product.tax_percent !== undefined
+          ? toFinite(product.tax_percent)
+          : null,
       metal,
       fixed_price: fixedPrice > 0 ? fixedPrice : null,
       sku: String(product.sku || ""),
@@ -187,14 +212,18 @@ export async function calculateServerProductPricing(
       category_names: categoryNames,
     },
     params.goldRate,
-    params.silverRate
+    params.silverRate,
   );
 
   if (!priceInfo || priceInfo.total <= 0) {
-    throw new Error(`قیمت محصول «${product.title || productId}» قابل محاسبه نیست.`);
+    throw new Error(
+      `قیمت محصول «${product.title || productId}» قابل محاسبه نیست.`,
+    );
   }
 
-  const baseTitle = String(product.title || product.name || "محصول گالری پرنا زر").trim();
+  const baseTitle = String(
+    product.title || product.name || "محصول گالری پرنا زر",
+  ).trim();
 
   return {
     product,
@@ -208,8 +237,13 @@ export async function calculateServerProductPricing(
 
 export async function validateDiscountCodeServer(
   adminPb: PocketBase,
-  rawCode: string
-): Promise<{ valid: boolean; id: string | null; discountPercent: number; code: string }> {
+  rawCode: string,
+): Promise<{
+  valid: boolean;
+  id: string | null;
+  discountPercent: number;
+  code: string;
+}> {
   const cleaned = String(rawCode || "").trim();
   if (!cleaned || cleaned.length > 64) {
     return { valid: false, id: null, discountPercent: 0, code: "" };
@@ -227,7 +261,10 @@ export async function validateDiscountCodeServer(
     }
 
     const coupon = records.items[0];
-    const percent = Math.min(100, Math.max(0, toFinite(coupon.discountPercent)));
+    const percent = Math.min(
+      100,
+      Math.max(0, toFinite(coupon.discountPercent)),
+    );
     return {
       valid: true,
       id: coupon.id,
@@ -241,7 +278,7 @@ export async function validateDiscountCodeServer(
 
 function isRateRecordFresh(
   record: Record<string, unknown> | undefined,
-  maxAgeMs = GOLD_RATE_MAX_AGE_MS
+  maxAgeMs = GOLD_RATE_MAX_AGE_MS,
 ): boolean {
   if (!record) return false;
   const price = toFinite(record.price);
@@ -260,7 +297,7 @@ function isRateRecordFresh(
  * دریافت نرخ لحظه‌ای معتبر با بررسی تازه بودن (کمتر از ۳۰ دقیقه) و همگام‌سازی خودکار در صورت منقضی بودن
  */
 export async function fetchFreshMetalRatesOrFail(
-  adminPb: PocketBase
+  adminPb: PocketBase,
 ): Promise<{ goldRate: number; silverRate: number }> {
   let records = await adminPb
     .collection("gold_rates")
@@ -282,13 +319,16 @@ export async function fetchFreshMetalRatesOrFail(
         records.find((r) => r.symbol === "IR_GOLD_18K") ||
         records.find((r) => r.symbol === "geram18");
     } catch (syncErr) {
-      console.error("Auto gold rate refresh failed during order pricing:", syncErr);
+      console.error(
+        "Auto gold rate refresh failed during order pricing:",
+        syncErr,
+      );
     }
   }
 
   if (!isRateRecordFresh(goldTarget)) {
     throw new Error(
-      "نرخ لحظه‌ای طلا در دسترس نیست یا منقضی شده است (بیش از ۳۰ دقیقه از آخرین بروزرسانی گذشته و همگام‌سازی خودکار ناموفق بود). ثبت سفارش موقتاً امکان‌پذیر نیست."
+      "نرخ لحظه‌ای طلا در دسترس نیست یا منقضی شده است (بیش از ۳۰ دقیقه از آخرین بروزرسانی گذشته و همگام‌سازی خودکار ناموفق بود). ثبت سفارش موقتاً امکان‌پذیر نیست.",
     );
   }
 
@@ -296,7 +336,9 @@ export async function fetchFreshMetalRatesOrFail(
   const silverTarget =
     records.find((r) => r.symbol === "IR_SILVER_925") ||
     records.find((r) => r.symbol === "IR_SILVER_999");
-  const silverPrice = silverTarget ? Math.round(toFinite(silverTarget.price)) : 0;
+  const silverPrice = silverTarget
+    ? Math.round(toFinite(silverTarget.price))
+    : 0;
 
   return {
     goldRate,
@@ -307,7 +349,7 @@ export async function fetchFreshMetalRatesOrFail(
 export async function calculateServerOrderTotals(
   adminPb: PocketBase,
   rawItems: CheckoutCartInputItem[],
-  discountCode?: string
+  discountCode?: string,
 ): Promise<ServerOrderCalculationResult> {
   if (!Array.isArray(rawItems) || rawItems.length === 0) {
     throw new Error("سبد خرید خالی است.");
@@ -347,20 +389,33 @@ export async function calculateServerOrderTotals(
         goldRate,
         silverRate,
         requireActive: true,
-      })
-    )
+      }),
+    ),
   );
 
   for (let i = 0; i < validatedInputs.length; i++) {
     const { input, quantity } = validatedInputs[i];
-    const { product, baseTitle, metal, effectiveWeight, selectedVariantId, priceInfo } =
-      resolvedProducts[i];
+    const {
+      product,
+      baseTitle,
+      metal,
+      effectiveWeight,
+      selectedVariantId,
+      priceInfo,
+    } = resolvedProducts[i];
 
     // بررسی کفایت موجودی برای تعداد درخواستی
-    if (!selectedVariantId && product.stock !== null && product.stock !== undefined && product.stock !== "") {
+    if (
+      !selectedVariantId &&
+      product.stock !== null &&
+      product.stock !== undefined &&
+      product.stock !== ""
+    ) {
       const available = Number(product.stock);
       if (Number.isFinite(available) && available < quantity) {
-        throw new Error(`موجودی محصول «${baseTitle}» کمتر از تعداد درخواستی است.`);
+        throw new Error(
+          `موجودی محصول «${baseTitle}» کمتر از تعداد درخواستی است.`,
+        );
       }
     }
 
@@ -373,14 +428,17 @@ export async function calculateServerOrderTotals(
 
     const unitFullPrice = Math.round(roundPrice(priceInfo.total, roundingUnit));
     const roundedTotalWeight = Math.round(effectiveWeight * 100) / 100;
-    const roundedInstallmentWeight = Math.round((effectiveWeight / 3) * 100) / 100;
+    const roundedInstallmentWeight =
+      Math.round((effectiveWeight / 3) * 100) / 100;
 
     // مبلغ قسط اول نقره بر اساس ۱/۳ قیمت کل نقره (یا قیمت روز نقره ۹۲۵)، و برای طلا ۱/۳ قیمت کل طلا
     const unitPayablePrice = isInstallment
       ? Math.round(roundPrice(Math.ceil(unitFullPrice / 3), roundingUnit))
       : unitFullPrice;
 
-    const itemTotal = Math.round(roundPrice(unitPayablePrice * quantity, roundingUnit));
+    const itemTotal = Math.round(
+      roundPrice(unitPayablePrice * quantity, roundingUnit),
+    );
     const productTitle = isInstallment
       ? metal === "silver"
         ? `${baseTitle} (طرح ۳ قسطه نقره - قسط اول از ۳${roundedInstallmentWeight > 0 ? ` - سهم: ${roundedInstallmentWeight.toFixed(2)} گرم` : ""})`
@@ -396,7 +454,11 @@ export async function calculateServerOrderTotals(
       weight: isInstallment ? roundedInstallmentWeight : roundedTotalWeight,
       totalWeight: roundedTotalWeight,
       installmentWeight: isInstallment ? roundedInstallmentWeight : undefined,
-      colour: String(product.colour || product.color || (metal === "silver" ? "سفید" : "زرد")),
+      colour: String(
+        product.colour ||
+          product.color ||
+          (metal === "silver" ? "سفید" : "زرد"),
+      ),
       goldPricePerGram: priceInfo.baseGramPrice,
       unitFullPrice,
       unitPrice: unitPayablePrice,
@@ -409,13 +471,13 @@ export async function calculateServerOrderTotals(
 
   const subtotalAmount = roundPrice(
     pricedItems.reduce((sum, item) => sum + item.totalPrice, 0),
-    roundingUnit
+    roundingUnit,
   );
 
   let discountPercent = 0;
   let discountRecordId: string | null = null;
 
-  if (discountCode && discountCode.trim()) {
+  if (discountCode?.trim()) {
     const discount = await validateDiscountCodeServer(adminPb, discountCode);
     if (!discount.valid) {
       throw new Error("کد تخفیف وارد شده معتبر نیست یا منقضی شده است.");
@@ -424,7 +486,10 @@ export async function calculateServerOrderTotals(
     discountRecordId = discount.id;
   }
 
-  const totalAmount = Math.round(roundPrice(subtotalAmount * (1 - discountPercent / 100), roundingUnit));
+  const discountedSubtotal = Math.round(
+    roundPrice(subtotalAmount * (1 - discountPercent / 100), roundingUnit),
+  );
+  const totalAmount = discountedSubtotal + INSURED_SHIPPING_FEE;
   if (!Number.isInteger(totalAmount) || totalAmount <= 0) {
     throw new Error("مبلغ نهایی سفارش معتبر نیست.");
   }
@@ -432,6 +497,7 @@ export async function calculateServerOrderTotals(
   return {
     items: pricedItems,
     subtotalAmount,
+    shippingCost: INSURED_SHIPPING_FEE,
     discountPercent,
     discountRecordId,
     totalAmount,
@@ -448,14 +514,18 @@ export function isUnpaidOrderExpired(createdAt: unknown): boolean {
   return Date.now() - createdMs > UNPAID_ORDER_EXPIRY_MS;
 }
 
-export function parseOrderItemsArray(rawItems: unknown): Array<Record<string, unknown>> {
+export function parseOrderItemsArray(
+  rawItems: unknown,
+): Array<Record<string, unknown>> {
   if (Array.isArray(rawItems)) {
     return rawItems as Array<Record<string, unknown>>;
   }
   if (typeof rawItems === "string" && rawItems.trim()) {
     try {
       const parsed = JSON.parse(rawItems);
-      return Array.isArray(parsed) ? (parsed as Array<Record<string, unknown>>) : [];
+      return Array.isArray(parsed)
+        ? (parsed as Array<Record<string, unknown>>)
+        : [];
     } catch {
       return [];
     }
@@ -465,7 +535,7 @@ export function parseOrderItemsArray(rawItems: unknown): Array<Record<string, un
 
 export async function verifyOrderStockAvailable(
   adminPb: PocketBase,
-  orderItems: Array<Record<string, unknown>>
+  orderItems: Array<Record<string, unknown>>,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   // تجمیع تعداد درخواستی هر محصول/واریانت برای جلوگیری از خرید بیش از موجودی در یک سفارش
   const requestedCounts = new Map<
@@ -476,7 +546,9 @@ export async function verifyOrderStockAvailable(
   for (const item of orderItems) {
     const productId = String(item?.productId || "").trim();
     if (!productId || !/^[a-zA-Z0-9_-]{5,30}$/.test(productId)) continue;
-    const variantId = item?.selectedVariantId ? String(item.selectedVariantId).trim() : null;
+    const variantId = item?.selectedVariantId
+      ? String(item.selectedVariantId).trim()
+      : null;
     const qty = Math.max(1, Math.floor(Number(item?.quantity || 1)));
     const key = variantId ? `variant:${variantId}` : `product:${productId}`;
     const prev = requestedCounts.get(key);
@@ -496,9 +568,16 @@ export async function verifyOrderStockAvailable(
           .getOne(entry.variantId, { requestKey: null })
           .catch(() => null);
         if (!variant) {
-          return { ok: false as const, message: `گزینه انتخاب‌شده برای «${entry.title}» دیگر در دسترس نیست.` };
+          return {
+            ok: false as const,
+            message: `گزینه انتخاب‌شده برای «${entry.title}» دیگر در دسترس نیست.`,
+          };
         }
-        if (variant.stock !== null && variant.stock !== undefined && variant.stock !== "") {
+        if (
+          variant.stock !== null &&
+          variant.stock !== undefined &&
+          variant.stock !== ""
+        ) {
           const available = Number(variant.stock);
           if (Number.isFinite(available) && available < entry.qty) {
             return {
@@ -513,9 +592,16 @@ export async function verifyOrderStockAvailable(
           .getOne(entry.productId, { requestKey: null })
           .catch(() => null);
         if (!product || product.isactive === false) {
-          return { ok: false as const, message: `محصول «${entry.title}» ناموجود یا غیرفعال شده است.` };
+          return {
+            ok: false as const,
+            message: `محصول «${entry.title}» ناموجود یا غیرفعال شده است.`,
+          };
         }
-        if (product.stock !== null && product.stock !== undefined && product.stock !== "") {
+        if (
+          product.stock !== null &&
+          product.stock !== undefined &&
+          product.stock !== ""
+        ) {
           const available = Number(product.stock);
           if (Number.isFinite(available) && available < entry.qty) {
             return {
@@ -526,7 +612,7 @@ export async function verifyOrderStockAvailable(
         }
       }
       return { ok: true as const };
-    })
+    }),
   );
 
   const failedCheck = stockChecks.find((c) => !c.ok);
@@ -545,7 +631,7 @@ export type StockDeductionRecord = {
 
 export async function rollbackOrderStock(
   adminPb: PocketBase,
-  deducted: StockDeductionRecord[]
+  deducted: StockDeductionRecord[],
 ): Promise<void> {
   for (const entry of deducted) {
     try {
@@ -560,7 +646,7 @@ export async function rollbackOrderStock(
 
 export async function deductOrderStockAtomically(
   adminPb: PocketBase,
-  orderItems: Array<Record<string, unknown>>
+  orderItems: Array<Record<string, unknown>>,
 ): Promise<
   | { ok: true; deducted: StockDeductionRecord[] }
   | { ok: false; message: string }
@@ -571,7 +657,9 @@ export async function deductOrderStockAtomically(
     for (const item of orderItems) {
       const productId = String(item?.productId || "").trim();
       if (!productId || !/^[a-zA-Z0-9_-]{5,30}$/.test(productId)) continue;
-      const variantId = item?.selectedVariantId ? String(item.selectedVariantId).trim() : null;
+      const variantId = item?.selectedVariantId
+        ? String(item.selectedVariantId).trim()
+        : null;
       const qty = Math.max(1, Math.floor(Number(item?.quantity || 1)));
       const title = String(item?.productTitle || productId);
 

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import PocketBase from "pocketbase";
-import { getAdminPb } from "@/lib/pocketbase";
 import { createAuditLog } from "@/lib/audit-log";
+import { getAdminPb } from "@/lib/pocketbase";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limiter";
 import {
   escapePbFilterValue,
@@ -25,28 +25,36 @@ export async function POST(request: Request) {
         {
           status: 429,
           headers: { "Retry-After": String(ipLimit.retryAfterSec) },
-        }
+        },
       );
     }
 
-    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const body = (await request.json().catch(() => ({}))) as Record<
+      string,
+      unknown
+    >;
     const name = String(body.name || "").trim();
-    const email = normalizeDigits(String(body.email || "")).trim().toLowerCase();
+    const email = normalizeDigits(String(body.email || ""))
+      .trim()
+      .toLowerCase();
     const rawPhone = String(body.phone || "");
     const password = String(body.password || "");
     const passwordConfirm = String(body.passwordConfirm || "");
 
     if (name.length < 2) {
       return NextResponse.json(
-        { success: false, message: "نام و نام خانوادگی باید حداقل ۲ حرف باشد." },
-        { status: 400 }
+        {
+          success: false,
+          message: "نام و نام خانوادگی باید حداقل ۲ حرف باشد.",
+        },
+        { status: 400 },
       );
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json(
         { success: false, message: "نشانی ایمیل واردشده معتبر نیست." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -55,23 +63,27 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          message: "شماره موبایل باید ۱۱ رقم بوده و با ۰۹ شروع شود (مثال: 09123456789).",
+          message:
+            "شماره موبایل باید ۱۱ رقم بوده و با ۰۹ شروع شود (مثال: 09123456789).",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (password.length < 8) {
       return NextResponse.json(
         { success: false, message: "رمز عبور باید حداقل ۸ کاراکتر باشد." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (password !== passwordConfirm) {
       return NextResponse.json(
-        { success: false, message: "تکرار رمز عبور با رمز اصلی همخوانی ندارد." },
-        { status: 400 }
+        {
+          success: false,
+          message: "تکرار رمز عبور با رمز اصلی همخوانی ندارد.",
+        },
+        { status: 400 },
       );
     }
 
@@ -86,9 +98,10 @@ export async function POST(request: Request) {
         return NextResponse.json(
           {
             success: false,
-            message: "ثبت‌نام کاربر جدید در حال حاضر توسط مدیریت غیرفعال شده است.",
+            message:
+              "ثبت‌نام کاربر جدید در حال حاضر توسط مدیریت غیرفعال شده است.",
           },
-          { status: 403 }
+          { status: 403 },
         );
       }
     } catch {
@@ -96,7 +109,11 @@ export async function POST(request: Request) {
     }
 
     // بررسی تکراری نبودن شماره موبایل
-    const existingPhoneUsers = await findUsersByPhone(adminPb, normalizedPhone, 1);
+    const existingPhoneUsers = await findUsersByPhone(
+      adminPb,
+      normalizedPhone,
+      1,
+    );
     if (existingPhoneUsers.length > 0) {
       return NextResponse.json(
         {
@@ -104,7 +121,7 @@ export async function POST(request: Request) {
           message:
             "این شماره موبایل قبلاً ثبت‌نام کرده است. می‌توانید از بخش ورود با کد پیامکی وارد شوید.",
         },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
@@ -120,7 +137,7 @@ export async function POST(request: Request) {
             success: false,
             message: "این نشانی ایمیل قبلاً در سامانه ثبت شده است.",
           },
-          { status: 409 }
+          { status: 409 },
         );
       }
     } catch {
@@ -137,7 +154,7 @@ export async function POST(request: Request) {
         role: "user",
         emailVisibility: false,
       },
-      { requestKey: null }
+      { requestKey: null },
     );
 
     const pbUrl = process.env.POCKETBASE_URL || "http://127.0.0.1:8090";
@@ -169,9 +186,10 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: false,
-        message: "خطا در ثبت‌نام. لطفاً اطلاعات واردشده را بررسی و مجدداً تلاش کنید.",
+        message:
+          "خطا در ثبت‌نام. لطفاً اطلاعات واردشده را بررسی و مجدداً تلاش کنید.",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

@@ -1,21 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import { 
-  Search, 
-  RotateCcw, 
-  Check, 
-  Zap, 
-  BadgePercent, 
-  Gem, 
-  Sliders, 
-  ChevronDown, 
-  ChevronUp, 
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Gem,
+  Infinity as InfinityIcon,
+  RotateCcw,
   Scale,
+  Search,
+  Sliders,
   Sparkles,
   X,
-  Infinity as InfinityIcon
+  Zap,
 } from "lucide-react";
+import { useState } from "react";
 import type { ProductColor } from "@/lib/products";
 
 type FilterProps = {
@@ -26,7 +25,7 @@ type FilterProps = {
   selectedCategory: string;
   setSelectedCategory: (val: string) => void;
   selectedColor: "all" | ProductColor | string;
-  setSelectedColor: (val: any) => void; 
+  setSelectedColor: (val: any) => void;
   minPrice: string;
   setMinPrice: (val: string) => void;
   maxPrice: string;
@@ -51,7 +50,11 @@ type FilterProps = {
   setSelectedOccasion: (val: string) => void;
 };
 
-const METAL_OPTIONS: { key: "all" | "gold" | "silver"; label: string; sub: string }[] = [
+const METAL_OPTIONS: {
+  key: "all" | "gold" | "silver";
+  label: string;
+  sub: string;
+}[] = [
   { key: "all", label: "همه آثار", sub: "طلا و نقره" },
   { key: "gold", label: "طلای ۱۸ عیار", sub: "استاندارد ۷۵۰" },
   { key: "silver", label: "نقره ۹۲۵", sub: "استرلینگ خالص" },
@@ -63,11 +66,20 @@ const COLOR_OPTIONS = [
   { key: "زرد", label: "طلایی / زرد", bg: "bg-[#E6CA7A] border-[#DFB76C]" },
   { key: "سفید", label: "سفید / رودیوم", bg: "bg-[#E4E7E5] border-zinc-300" },
   { key: "رزگلد", label: "رزگلد", bg: "bg-[#E8A598] border-[#D88D7F]" },
-  { key: "دو رنگ", label: "دو رنگ", bg: "bg-gradient-to-r from-[#E6CA7A] to-[#E4E7E5] border-zinc-300" },
+  {
+    key: "دو رنگ",
+    label: "دو رنگ",
+    bg: "bg-gradient-to-r from-[#E6CA7A] to-[#E4E7E5] border-zinc-300",
+  },
 ];
 
 // محدوده‌های وزنی سریع
-const WEIGHT_PRESETS: { key: string; label: string; min: string; max: string }[] = [
+const WEIGHT_PRESETS: {
+  key: string;
+  label: string;
+  min: string;
+  max: string;
+}[] = [
   { key: "all", label: "همه وزن‌ها", min: "", max: "" },
   { key: "gift", label: "هدیه (زیر ۱ گرم)", min: "", max: "1" },
   { key: "light", label: "سبک و مینیمال (زیر ۳ گرم)", min: "", max: "3" },
@@ -98,8 +110,13 @@ export default function ProductFilters(props: FilterProps) {
   const isNoLimit = !props.maxPrice;
   const numericMax = isNoLimit ? SLIDER_MAX : Number(props.maxPrice);
 
-  const minPercent = Math.min(100, Math.max(0, (numericMin / SLIDER_MAX) * 100));
-  const maxPercent = isNoLimit ? 100 : Math.min(100, Math.max(0, (numericMax / SLIDER_MAX) * 100));
+  const minPercent = Math.min(
+    100,
+    Math.max(0, (numericMin / SLIDER_MAX) * 100),
+  );
+  const maxPercent = isNoLimit
+    ? 100
+    : Math.min(100, Math.max(0, (numericMax / SLIDER_MAX) * 100));
 
   const formatWithComma = (val: string | number) => {
     if (!val && val !== 0) return "";
@@ -136,27 +153,36 @@ export default function ProductFilters(props: FilterProps) {
 
   return (
     <div className="flex flex-col gap-4 font-sans text-right" dir="rtl">
-      
       {/* دکمه آماده ارسال */}
       <div className="grid grid-cols-1 gap-2">
-
         <button
           type="button"
           onClick={() => props.setInStockOnly(!props.inStockOnly)}
           className={`p-3 rounded-2xl border text-right transition-all flex flex-col justify-between cursor-pointer ${
-            props.inStockOnly 
-              ? "bg-[#3B0B14] dark:bg-[#DFB76C] text-white dark:text-[#140508] border-[#3B0B14] dark:border-[#DFB76C] shadow-sm scale-101" 
+            props.inStockOnly
+              ? "bg-[#3B0B14] dark:bg-[#DFB76C] text-white dark:text-[#140508] border-[#3B0B14] dark:border-[#DFB76C] shadow-sm scale-101"
               : "bg-white dark:bg-[#1C080E] border-[#3B0B14]/10 dark:border-white/10 text-[#3B0B14] dark:text-zinc-200 hover:border-[#6E1226] dark:hover:border-[#DFB76C]"
           }`}
         >
           <div className="flex items-center justify-between w-full mb-1">
-            <Zap size={16} className={props.inStockOnly ? "text-[#DFB76C] dark:text-[#140508]" : "text-[#6E1226] dark:text-[#DFB76C]"} />
-            <div className={`w-4 h-4 rounded border flex items-center justify-center ${props.inStockOnly ? "bg-white dark:bg-[#140508] text-[#3B0B14] dark:text-[#DFB76C] border-white" : "border-[#3B0B14]/20 dark:border-white/20"}`}>
+            <Zap
+              size={16}
+              className={
+                props.inStockOnly
+                  ? "text-[#DFB76C] dark:text-[#140508]"
+                  : "text-[#6E1226] dark:text-[#DFB76C]"
+              }
+            />
+            <div
+              className={`w-4 h-4 rounded border flex items-center justify-center ${props.inStockOnly ? "bg-white dark:bg-[#140508] text-[#3B0B14] dark:text-[#DFB76C] border-white" : "border-[#3B0B14]/20 dark:border-white/20"}`}
+            >
               {props.inStockOnly && <Check size={11} strokeWidth={3} />}
             </div>
           </div>
           <span className="text-xs font-black">آماده ارسال فوری</span>
-          <span className={`text-[10px] mt-0.5 ${props.inStockOnly ? "text-white/80 dark:text-zinc-800" : "text-[#6E3A44] dark:text-zinc-400"}`}>
+          <span
+            className={`text-[10px] mt-0.5 ${props.inStockOnly ? "text-white/80 dark:text-zinc-800" : "text-[#6E3A44] dark:text-zinc-400"}`}
+          >
             تحویل سریع از گالری
           </span>
         </button>
@@ -165,9 +191,19 @@ export default function ProductFilters(props: FilterProps) {
       {/* ۰. فیلتر نوع فلز (طلا / نقره) */}
       <div className="bg-white dark:bg-[#1C080E] p-3.5 rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 shadow-xs">
         <label className="block text-xs font-bold text-[#3B0B14] dark:text-zinc-200 mb-2.5 pb-1.5 border-b border-[#3B0B14]/10 dark:border-white/10 flex items-center justify-between">
-          <span className="flex items-center gap-1.5"><Sparkles size={13} className="text-[#6E1226] dark:text-[#DFB76C]" /> جنس محصول (طلا / نقره)</span>
+          <span className="flex items-center gap-1.5">
+            <Sparkles
+              size={13}
+              className="text-[#6E1226] dark:text-[#DFB76C]"
+            />{" "}
+            جنس محصول (طلا / نقره)
+          </span>
           {props.selectedMetal !== "all" && (
-            <button type="button" onClick={() => props.setSelectedMetal("all")} className="text-[10px] text-[#6E1226] dark:text-[#DFB76C] hover:underline cursor-pointer">
+            <button
+              type="button"
+              onClick={() => props.setSelectedMetal("all")}
+              className="text-[10px] text-[#6E1226] dark:text-[#DFB76C] hover:underline cursor-pointer"
+            >
               پاک کردن
             </button>
           )}
@@ -188,8 +224,12 @@ export default function ProductFilters(props: FilterProps) {
                     : "bg-[#FAF5EE] dark:bg-[#140508] border-[#3B0B14]/10 dark:border-white/10 text-[#3B0B14] dark:text-zinc-300 hover:border-[#6E1226]"
                 }`}
               >
-                <span className="text-[11px] font-black leading-tight">{m.label}</span>
-                <span className={`text-[9px] mt-0.5 ${isActive ? "opacity-85" : "text-[#6E3A44] dark:text-zinc-500"}`}>
+                <span className="text-[11px] font-black leading-tight">
+                  {m.label}
+                </span>
+                <span
+                  className={`text-[9px] mt-0.5 ${isActive ? "opacity-85" : "text-[#6E3A44] dark:text-zinc-500"}`}
+                >
                   {m.sub}
                 </span>
               </button>
@@ -200,7 +240,9 @@ export default function ProductFilters(props: FilterProps) {
 
       {/* ۱. جستجوی نام مدل */}
       <div className="bg-white dark:bg-[#1C080E] p-3.5 rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 shadow-xs">
-        <label className="block text-xs font-bold text-[#3B0B14] dark:text-zinc-200 mb-2">جستجو در آثار</label>
+        <label className="block text-xs font-bold text-[#3B0B14] dark:text-zinc-200 mb-2">
+          جستجو در آثار
+        </label>
         <div className="relative">
           <input
             type="text"
@@ -210,15 +252,18 @@ export default function ProductFilters(props: FilterProps) {
             className="w-full py-2 pr-3 pl-8 rounded-xl border border-[#3B0B14]/15 dark:border-white/10 bg-[#FAF5EE] dark:bg-[#140508] text-[#3B0B14] dark:text-white text-xs outline-none focus:border-[#6E1226] dark:focus:border-[#DFB76C] transition-all placeholder:text-[#6E3A44]/50 dark:placeholder:text-zinc-500 font-medium"
           />
           {props.searchQuery ? (
-            <button 
+            <button
               type="button"
-              onClick={() => props.setSearchQuery("")} 
+              onClick={() => props.setSearchQuery("")}
               className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-red-500 cursor-pointer"
             >
               <X size={14} />
             </button>
           ) : (
-            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6E3A44] dark:text-zinc-400 pointer-events-none" />
+            <Search
+              size={14}
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6E3A44] dark:text-zinc-400 pointer-events-none"
+            />
           )}
         </div>
       </div>
@@ -226,9 +271,16 @@ export default function ProductFilters(props: FilterProps) {
       {/* ۲. رنگ طلا با دایره‌های بصری لوکس */}
       <div className="bg-white dark:bg-[#1C080E] p-3.5 rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 shadow-xs">
         <label className="block text-xs font-bold text-[#3B0B14] dark:text-zinc-200 mb-2.5 pb-1.5 border-b border-[#3B0B14]/10 dark:border-white/10 flex items-center justify-between">
-          <span className="flex items-center gap-1.5"><Gem size={13} className="text-[#6E1226] dark:text-[#DFB76C]" /> رنگ طلا</span>
+          <span className="flex items-center gap-1.5">
+            <Gem size={13} className="text-[#6E1226] dark:text-[#DFB76C]" /> رنگ
+            طلا
+          </span>
           {props.selectedColor !== "all" && (
-            <button type="button" onClick={() => props.setSelectedColor("all")} className="text-[10px] text-[#6E1226] dark:text-[#DFB76C] hover:underline cursor-pointer">
+            <button
+              type="button"
+              onClick={() => props.setSelectedColor("all")}
+              className="text-[10px] text-[#6E1226] dark:text-[#DFB76C] hover:underline cursor-pointer"
+            >
               پاک کردن
             </button>
           )}
@@ -242,12 +294,14 @@ export default function ProductFilters(props: FilterProps) {
                 key={c.key}
                 onClick={() => props.setSelectedColor(c.key)}
                 className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold cursor-pointer transition-all flex items-center gap-2 ${
-                  isActive 
-                    ? "bg-[#3B0B14] dark:bg-[#DFB76C] text-white dark:text-[#140508] border-[#3B0B14] dark:border-[#DFB76C] shadow-xs" 
+                  isActive
+                    ? "bg-[#3B0B14] dark:bg-[#DFB76C] text-white dark:text-[#140508] border-[#3B0B14] dark:border-[#DFB76C] shadow-xs"
                     : "bg-[#FAF5EE] dark:bg-[#140508] border-[#3B0B14]/10 dark:border-white/10 text-[#3B0B14] dark:text-zinc-300 hover:border-[#6E1226]"
                 }`}
               >
-                <span className={`w-3 h-3 rounded-full border shrink-0 ${c.bg}`} />
+                <span
+                  className={`w-3 h-3 rounded-full border shrink-0 ${c.bg}`}
+                />
                 <span className="truncate">{c.label}</span>
               </button>
             );
@@ -258,11 +312,20 @@ export default function ProductFilters(props: FilterProps) {
       {/* ۳. فیلتر بر اساس وزن طلا */}
       <div className="bg-white dark:bg-[#1C080E] p-3.5 rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 shadow-xs">
         <label className="block text-xs font-bold text-[#3B0B14] dark:text-zinc-200 mb-2.5 pb-1.5 border-b border-[#3B0B14]/10 dark:border-white/10 flex items-center justify-between">
-          <span className="flex items-center gap-1.5"><Scale size={13} className="text-[#6E1226] dark:text-[#DFB76C]" /> محدوده وزنی آثار</span>
-          {(props.minWeight || props.maxWeight || props.weightRange !== "all") && (
-            <button 
+          <span className="flex items-center gap-1.5">
+            <Scale size={13} className="text-[#6E1226] dark:text-[#DFB76C]" />{" "}
+            محدوده وزنی آثار
+          </span>
+          {(props.minWeight ||
+            props.maxWeight ||
+            props.weightRange !== "all") && (
+            <button
               type="button"
-              onClick={() => { props.setMinWeight(""); props.setMaxWeight(""); props.setWeightRange("all"); }} 
+              onClick={() => {
+                props.setMinWeight("");
+                props.setMaxWeight("");
+                props.setWeightRange("all");
+              }}
               className="text-[10px] text-[#6E1226] dark:text-[#DFB76C] hover:underline cursor-pointer"
             >
               پاک کردن
@@ -282,8 +345,8 @@ export default function ProductFilters(props: FilterProps) {
                   props.setMaxWeight(w.max);
                 }}
                 className={`w-full text-right px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all flex items-center justify-between cursor-pointer ${
-                  isSelected 
-                    ? "bg-[#3B0B14] dark:bg-[#DFB76C] text-white dark:text-[#140508] shadow-xs" 
+                  isSelected
+                    ? "bg-[#3B0B14] dark:bg-[#DFB76C] text-white dark:text-[#140508] shadow-xs"
                     : "bg-[#FAF5EE] dark:bg-[#140508] text-[#6E3A44] dark:text-zinc-300 hover:border-[#6E1226] border border-[#3B0B14]/5 dark:border-white/5"
                 }`}
               >
@@ -303,9 +366,13 @@ export default function ProductFilters(props: FilterProps) {
             محدوده بودجه
           </span>
           {(props.minPrice || props.maxPrice) && (
-            <button 
+            <button
               type="button"
-              onClick={() => { props.setMinPrice(""); props.setMaxPrice(""); props.setPriceRange("all"); }} 
+              onClick={() => {
+                props.setMinPrice("");
+                props.setMaxPrice("");
+                props.setPriceRange("all");
+              }}
               className="text-[10px] text-[#6E1226] dark:text-[#DFB76C] hover:underline cursor-pointer"
             >
               پاک کردن
@@ -316,7 +383,9 @@ export default function ProductFilters(props: FilterProps) {
         {/* باکس‌های ورودی عدد دستی با رنگ‌بندی طلایی و سبز */}
         <div className="grid grid-cols-2 gap-2 mb-4">
           <div className="bg-[#FAF5EE] dark:bg-[#140508] p-2 rounded-xl border border-[#3B0B14]/10 dark:border-white/10 focus-within:border-[#6E1226] dark:focus-within:border-[#DFB76C] transition-colors">
-            <span className="text-[10px] text-[#6E3A44] dark:text-zinc-400 block mb-1">از قیمت</span>
+            <span className="text-[10px] text-[#6E3A44] dark:text-zinc-400 block mb-1">
+              از قیمت
+            </span>
             <div className="flex items-center justify-between gap-1">
               <input
                 type="text"
@@ -326,12 +395,16 @@ export default function ProductFilters(props: FilterProps) {
                 onChange={(e) => handleManualInput("min", e.target.value)}
                 className="w-full bg-transparent text-xs font-black text-[#3B0B14] dark:text-white outline-none selection:bg-[#E6CA7A]/40"
               />
-              <span className="text-[9px] text-[#6E3A44]/70 dark:text-zinc-500 shrink-0">تومان</span>
+              <span className="text-[9px] text-[#6E3A44]/70 dark:text-zinc-500 shrink-0">
+                تومان
+              </span>
             </div>
           </div>
 
           <div className="bg-[#FAF5EE] dark:bg-[#140508] p-2 rounded-xl border border-[#3B0B14]/10 dark:border-white/10 focus-within:border-[#6E1226] dark:focus-within:border-[#DFB76C] transition-colors">
-            <span className="text-[10px] text-[#6E3A44] dark:text-zinc-400 block mb-1">تا قیمت</span>
+            <span className="text-[10px] text-[#6E3A44] dark:text-zinc-400 block mb-1">
+              تا قیمت
+            </span>
             <div className="flex items-center justify-between gap-1">
               {isNoLimit ? (
                 <div className="flex items-center gap-1 text-xs font-black text-[#6E1226] dark:text-[#DFB76C]">
@@ -348,7 +421,9 @@ export default function ProductFilters(props: FilterProps) {
                   className="w-full bg-transparent text-xs font-black text-[#3B0B14] dark:text-white outline-none selection:bg-[#E6CA7A]/40"
                 />
               )}
-              <span className="text-[9px] text-[#6E3A44]/70 dark:text-zinc-500 shrink-0">تومان</span>
+              <span className="text-[9px] text-[#6E3A44]/70 dark:text-zinc-500 shrink-0">
+                تومان
+              </span>
             </div>
           </div>
         </div>
@@ -357,13 +432,13 @@ export default function ProductFilters(props: FilterProps) {
         <div className="relative w-full h-8 flex items-center px-1" dir="ltr">
           {/* مسیر خاکستری-زیتونی زمینه */}
           <div className="absolute w-full h-1.5 bg-[#3B0B14]/10 dark:bg-white/10 rounded-full" />
-          
+
           {/* نوار گرادینت بازه فعال طلا */}
-          <div 
+          <div
             className="absolute h-1.5 bg-gradient-to-r from-[#6E1226] via-[#C5A059] to-[#DFB76C] rounded-full shadow-xs"
             style={{
               left: `${minPercent}%`,
-              width: `${Math.max(0, maxPercent - minPercent)}%`
+              width: `${Math.max(0, maxPercent - minPercent)}%`,
             }}
           />
 
@@ -462,7 +537,13 @@ export default function ProductFilters(props: FilterProps) {
       {/* ۵. نگین و سنگ‌های قیمتی */}
       <div className="bg-white dark:bg-[#1C080E] p-3.5 rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 shadow-xs">
         <label className="block text-xs font-bold text-[#3B0B14] dark:text-zinc-200 mb-2 pb-1.5 border-b border-[#3B0B14]/10 dark:border-white/10 flex items-center justify-between">
-          <span className="flex items-center gap-1.5"><Sparkles size={13} className="text-[#6E1226] dark:text-[#DFB76C]" /> نوع نگین</span>
+          <span className="flex items-center gap-1.5">
+            <Sparkles
+              size={13}
+              className="text-[#6E1226] dark:text-[#DFB76C]"
+            />{" "}
+            نوع نگین
+          </span>
         </label>
         <div className="flex flex-col gap-1">
           {(isGemsExpanded ? GEMSTONES : GEMSTONES.slice(0, 3)).map((gem) => {
@@ -473,8 +554,8 @@ export default function ProductFilters(props: FilterProps) {
                 key={gem.id}
                 onClick={() => setSelectedGem(gem.id)}
                 className={`w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all flex items-center justify-between cursor-pointer ${
-                  isSelected 
-                    ? "bg-[#3B0B14] dark:bg-[#DFB76C] text-white dark:text-[#140508] shadow-xs" 
+                  isSelected
+                    ? "bg-[#3B0B14] dark:bg-[#DFB76C] text-white dark:text-[#140508] shadow-xs"
                     : "bg-[#FAF5EE] dark:bg-[#140508] text-[#6E3A44] dark:text-zinc-300 hover:bg-[#6E1226]/10 border border-[#3B0B14]/5 dark:border-white/5"
                 }`}
               >
@@ -490,9 +571,13 @@ export default function ProductFilters(props: FilterProps) {
             className="mt-1 text-[10.5px] font-bold text-[#6E1226] dark:text-[#DFB76C] hover:underline flex items-center justify-center gap-1 py-1 cursor-pointer"
           >
             {isGemsExpanded ? (
-              <>بستن موارد <ChevronUp size={12} /></>
+              <>
+                بستن موارد <ChevronUp size={12} />
+              </>
             ) : (
-              <>سایر سنگ‌ها <ChevronDown size={12} /></>
+              <>
+                سایر سنگ‌ها <ChevronDown size={12} />
+              </>
             )}
           </button>
         </div>
@@ -508,7 +593,6 @@ export default function ProductFilters(props: FilterProps) {
           <RotateCcw size={13} /> پاک‌سازی تمام فیلترها
         </button>
       )}
-
     </div>
   );
 }

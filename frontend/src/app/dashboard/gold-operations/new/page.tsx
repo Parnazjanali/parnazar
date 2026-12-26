@@ -1,15 +1,27 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import {
+  ArrowRight,
+  Calculator,
+  CheckCircle2,
+  Loader2,
+  Scale,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Calculator, CheckCircle2, Loader2, Scale } from "lucide-react";
+import type React from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { pb } from "@/lib/pocketbase";
-import { getGoldGramPrice } from "@/lib/product-detail";
-import { recordAuditLogClient } from "@/lib/audit-client";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { recordAuditLogClient } from "@/lib/audit-client";
+import { getGoldGramPrice } from "@/lib/product-detail";
 
 export default function NewGoldOperationPage() {
   const router = useRouter();
@@ -95,7 +107,8 @@ export default function NewGoldOperationPage() {
             خرید طلای متفرقه و سنجش عیار
           </h1>
           <p className="text-xs text-[#6E3A44] dark:text-zinc-400">
-            محاسبه وزن معادل ۷۵۰، کسر کارمزد خرید و ثبت سند تسویه در گزارش‌های گالری
+            محاسبه وزن معادل ۷۵۰، کسر کارمزد خرید و ثبت سند تسویه در گزارش‌های
+            گالری
           </p>
         </div>
       </div>
@@ -107,7 +120,8 @@ export default function NewGoldOperationPage() {
             <span>فرم سنجش و تسویه طلای متفرقه</span>
           </CardTitle>
           <CardDescription className="text-xs">
-            مظنه لحظه‌ای طلای ۱۸ عیار: {goldRate18K.toLocaleString("fa-IR")} تومان
+            مظنه لحظه‌ای طلای ۱۸ عیار: {goldRate18K.toLocaleString("fa-IR")}{" "}
+            تومان
           </CardDescription>
         </CardHeader>
 
@@ -211,11 +225,15 @@ export default function NewGoldOperationPage() {
               </div>
               <div className="flex justify-between">
                 <span>وزن معادل ۱۸ عیار (۷۵۰):</span>
-                <strong className="font-mono">{calc.equivalentWeight750.toFixed(2)} گرم</strong>
+                <strong className="font-mono">
+                  {calc.equivalentWeight750.toFixed(2)} گرم
+                </strong>
               </div>
               <div className="flex justify-between">
                 <span>وزن خالص پس از کسر درصد معامله:</span>
-                <strong className="font-mono">{calc.netWeight750.toFixed(2)} گرم</strong>
+                <strong className="font-mono">
+                  {calc.netWeight750.toFixed(2)} گرم
+                </strong>
               </div>
               <div className="flex justify-between border-t border-[#3B0B14]/10 pt-2 text-sm dark:border-white/10">
                 <span className="font-black">مبلغ قابل پرداخت به فروشنده:</span>

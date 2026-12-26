@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
+import { createAuditLog } from "@/lib/audit-log";
 import { getAdminPb } from "@/lib/pocketbase";
 import { verifyRequestAuth } from "@/lib/server-auth";
 import { normalizeDigits, normalizeIranPhone } from "@/lib/sms-auth-store";
-import { createAuditLog } from "@/lib/audit-log";
 
 export const runtime = "nodejs";
 
@@ -11,20 +11,28 @@ export async function POST(request: Request) {
     const auth = await verifyRequestAuth(request);
     if (!auth) {
       return NextResponse.json(
-        { success: false, message: "نشست شما منقضی شده است. لطفاً دوباره وارد شوید." },
-        { status: 401 }
+        {
+          success: false,
+          message: "نشست شما منقضی شده است. لطفاً دوباره وارد شوید.",
+        },
+        { status: 401 },
       );
     }
     if (!auth.isAdmin) {
       return NextResponse.json(
-        { success: false, message: "فقط مدیران سیستم مجاز به ثبت کاربر جدید هستند." },
-        { status: 403 }
+        {
+          success: false,
+          message: "فقط مدیران سیستم مجاز به ثبت کاربر جدید هستند.",
+        },
+        { status: 403 },
       );
     }
 
     const body = await request.json().catch(() => ({}));
     const name = String(body?.name || "").trim();
-    const email = normalizeDigits(String(body?.email || "")).trim().toLowerCase();
+    const email = normalizeDigits(String(body?.email || ""))
+      .trim()
+      .toLowerCase();
     const rawPhone = String(body?.phone || "").trim();
     const phone = normalizeIranPhone(rawPhone) || normalizeDigits(rawPhone);
     const nationalId = normalizeDigits(String(body?.nationalId || "")).trim();
@@ -34,14 +42,14 @@ export async function POST(request: Request) {
     if (!name || !email) {
       return NextResponse.json(
         { success: false, message: "نام کامل و ایمیل کاربر الزامی است." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (password.length < 8) {
       return NextResponse.json(
         { success: false, message: "رمز عبور باید حداقل ۸ کاراکتر باشد." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -58,7 +66,7 @@ export async function POST(request: Request) {
         role,
         verified: true,
       },
-      { requestKey: null }
+      { requestKey: null },
     );
 
     void createAuditLog({
@@ -83,9 +91,14 @@ export async function POST(request: Request) {
       },
     });
   } catch (error: unknown) {
-    const errObj = error as { response?: { message?: string; data?: unknown }; message?: string };
+    const errObj = error as {
+      response?: { message?: string; data?: unknown };
+      message?: string;
+    };
     const msg =
-      errObj?.response?.message || errObj?.message || "ثبت کاربر جدید با خطا مواجه شد.";
+      errObj?.response?.message ||
+      errObj?.message ||
+      "ثبت کاربر جدید با خطا مواجه شد.";
     return NextResponse.json({ success: false, message: msg }, { status: 400 });
   }
 }

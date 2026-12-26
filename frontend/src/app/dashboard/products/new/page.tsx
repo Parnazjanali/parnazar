@@ -1,50 +1,42 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useMemo, FormEvent } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
 import {
   ArrowRight,
-  Save,
-  Loader2,
-  X,
+  Check,
   CheckCircle2,
-  Package,
-  Percent,
-  Scale,
-  Plus,
+  CircleDollarSign,
+  Coins,
   Layers,
-  ImageIcon,
-  Upload,
+  Loader2,
+  Package,
+  Plus,
+  Save,
+  Scale,
   Sparkles,
   Trash2,
-  Check,
-  Palette,
-  Clock,
-  Zap,
-  CircleDollarSign,
-  TrendingUp,
-  ShieldCheck,
-  Coins,
-  AlertCircle,
+  Upload,
+  X,
 } from "lucide-react";
-
-import pb from "@/lib/pocketbase";
-import { getMetalGramPrices } from "@/lib/product-detail";
-import { calculateDynamicGoldPrice } from "@/lib/products";
-import { recordAuditLogClient } from "@/lib/audit-client";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type React from "react";
+import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { recordAuditLogClient } from "@/lib/audit-client";
+import pb from "@/lib/pocketbase";
+import { getMetalGramPrices } from "@/lib/product-detail";
+import { calculateDynamicGoldPrice } from "@/lib/products";
 import { cn } from "@/lib/utils";
 
 /* =========================================================
@@ -128,7 +120,10 @@ const SILVER_COLORS = [
   { id: "mixed", label: "دو رنگ / ترکیبی" },
 ];
 
-function parseNumericInput(val: string | number | undefined | null, fallback = 0): number {
+function parseNumericInput(
+  val: string | number | undefined | null,
+  fallback = 0,
+): number {
   if (typeof val === "number") return Number.isFinite(val) ? val : fallback;
   const raw = String(val ?? "")
     .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
@@ -151,7 +146,7 @@ export default function NewProductPage() {
   const [silverRate, setSilverRate] = useState<number>(350000);
   const [categoryIds, setCategoryIds] = useState<string[]>([]);
   const [categories, setCategories] = useState<CategoryItem[]>([]);
-  const [isCategoryLoading, setIsCategoryLoading] = useState(false);
+  const [_isCategoryLoading, setIsCategoryLoading] = useState(false);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
   const [isAddingCategory, setIsAddingCategory] = useState(false);
@@ -193,30 +188,11 @@ export default function NewProductPage() {
     }
   };
 
-  useEffect(() => {
-    void loadData();
-    generateSku();
-  }, []);
-
-  const updateForm = <K extends keyof ProductForm>(key: K, value: ProductForm[K]) => {
-    setForm((current) => ({ ...current, [key]: value }));
-  };
-
-  const toggleColor = (colorId: string) => {
-    setForm((current) => {
-      const exists = current.colors.includes(colorId);
-      if (exists) {
-        if (current.colors.length === 1) return current;
-        return { ...current, colors: current.colors.filter((c) => c !== colorId) };
-      } else {
-        return { ...current, colors: [...current.colors, colorId] };
-      }
-    });
-  };
-
   const generateSku = async () => {
     try {
-      const existing = await pb.collection("products").getFullList({ fields: "sku" });
+      const existing = await pb
+        .collection("products")
+        .getFullList({ fields: "sku" });
       let maxNum = 1000;
       for (const item of existing) {
         const match = String(item.sku || "").match(/^Pr-(\d+)$/i);
@@ -232,6 +208,33 @@ export default function NewProductPage() {
     }
   };
 
+  useEffect(() => {
+    void loadData();
+    void generateSku();
+  }, []);
+
+  const updateForm = <K extends keyof ProductForm>(
+    key: K,
+    value: ProductForm[K],
+  ) => {
+    setForm((current) => ({ ...current, [key]: value }));
+  };
+
+  const toggleColor = (colorId: string) => {
+    setForm((current) => {
+      const exists = current.colors.includes(colorId);
+      if (exists) {
+        if (current.colors.length === 1) return current;
+        return {
+          ...current,
+          colors: current.colors.filter((c) => c !== colorId),
+        };
+      } else {
+        return { ...current, colors: [...current.colors, colorId] };
+      }
+    });
+  };
+
   const handleMetalSwitch = (nextMetal: "gold" | "silver") => {
     setForm((current) => ({
       ...current,
@@ -239,7 +242,8 @@ export default function NewProductPage() {
       karat: nextMetal === "silver" ? "925" : "18",
       wage_percent: nextMetal === "silver" ? "25" : "12",
       colors: nextMetal === "silver" ? ["white"] : ["yellow"],
-      sku: current.sku && /^Pr-\d+$/i.test(current.sku) ? current.sku : "Pr-1001",
+      sku:
+        current.sku && /^Pr-\d+$/i.test(current.sku) ? current.sku : "Pr-1001",
     }));
   };
 
@@ -291,7 +295,7 @@ export default function NewProductPage() {
   const updateVariant = <K extends keyof LocalVariant>(
     id: string,
     key: K,
-    value: LocalVariant[K]
+    value: LocalVariant[K],
   ) => {
     setVariants((prev) =>
       prev.map((v) => {
@@ -302,7 +306,7 @@ export default function NewProductPage() {
           return { ...v, [key]: value };
         }
         return v;
-      })
+      }),
     );
   };
 
@@ -321,7 +325,9 @@ export default function NewProductPage() {
       const selectedFiles = Array.from(e.target.files);
       setImages((prev) => [...prev, ...selectedFiles]);
 
-      const newPreviews = selectedFiles.map((file) => URL.createObjectURL(file));
+      const newPreviews = selectedFiles.map((file) =>
+        URL.createObjectURL(file),
+      );
       setImagePreviews((prev) => [...prev, ...newPreviews]);
     }
   };
@@ -330,7 +336,7 @@ export default function NewProductPage() {
     setImages((prev) => prev.filter((_, i) => i !== index));
     setImagePreviews((prev) => {
       const targetUrl = prev[index];
-      if (targetUrl && targetUrl.startsWith("blob:")) {
+      if (targetUrl?.startsWith("blob:")) {
         URL.revokeObjectURL(targetUrl);
       }
       return prev.filter((_, i) => i !== index);
@@ -342,22 +348,42 @@ export default function NewProductPage() {
     const fixedVal = parseNumericInput(form.fixed_price, 0);
     const w = parseNumericInput(form.weight, 0);
     const activeRate = form.metal === "silver" ? silverRate : goldRate;
-    if (fixedVal <= 0 && (w <= 0 || !activeRate || activeRate <= 0)) return null;
+    if (fixedVal <= 0 && (w <= 0 || !activeRate || activeRate <= 0))
+      return null;
 
     return calculateDynamicGoldPrice(
       {
         weight: w,
-        karat: parseNumericInput(form.karat, form.metal === "silver" ? 925 : 18),
+        karat: parseNumericInput(
+          form.karat,
+          form.metal === "silver" ? 925 : 18,
+        ),
         wage_percent: parseNumericInput(form.wage_percent, 0),
-        profit_percent: form.profit_percent.trim() === "" ? 7 : parseNumericInput(form.profit_percent, 7),
-        tax_percent: form.tax_percent.trim() === "" ? 9 : parseNumericInput(form.tax_percent, 9),
+        profit_percent:
+          form.profit_percent.trim() === ""
+            ? 7
+            : parseNumericInput(form.profit_percent, 7),
+        tax_percent:
+          form.tax_percent.trim() === ""
+            ? 9
+            : parseNumericInput(form.tax_percent, 9),
         metal: form.metal,
         fixed_price: fixedVal > 0 ? fixedVal : null,
       },
       goldRate,
-      silverRate
+      silverRate,
     );
-  }, [form.weight, form.karat, form.wage_percent, form.profit_percent, form.tax_percent, form.metal, form.fixed_price, goldRate, silverRate]);
+  }, [
+    form.weight,
+    form.karat,
+    form.wage_percent,
+    form.profit_percent,
+    form.tax_percent,
+    form.metal,
+    form.fixed_price,
+    goldRate,
+    silverRate,
+  ]);
 
   const triggerSubmit = () => {
     const formElement = document.getElementById("product-form");
@@ -380,12 +406,15 @@ export default function NewProductPage() {
     let mainWeight = parseNumericInput(form.weight, 0);
     let mainStock = parseNumericInput(form.stock, 0);
     const prefix = form.metal === "silver" ? "SLV" : "SRV";
-    let mainSku = form.sku.trim() || `${prefix}-${Math.floor(100 + Math.random() * 900)}`;
+    let mainSku =
+      form.sku.trim() || `${prefix}-${Math.floor(100 + Math.random() * 900)}`;
 
     if (variants.length > 0) {
       for (const v of variants) {
         if (parseNumericInput(v.weight, 0) <= 0) {
-          setError("وزن تمامی تنوع‌های وزنی (Variants) باید بزرگ‌تر از صفر باشد.");
+          setError(
+            "وزن تمامی تنوع‌های وزنی (Variants) باید بزرگ‌تر از صفر باشد.",
+          );
           return;
         }
       }
@@ -399,7 +428,7 @@ export default function NewProductPage() {
 
     if (fixedVal <= 0 && mainWeight <= 0) {
       setError(
-        "برای محاسبه قیمت بر اساس نرخ لحظه‌ای، وزن محصول باید بزرگ‌تر از صفر باشد؛ یا مبلغ «قیمت مقطوع / دستی» را به تومان وارد کنید."
+        "برای محاسبه قیمت بر اساس نرخ لحظه‌ای، وزن محصول باید بزرگ‌تر از صفر باشد؛ یا مبلغ «قیمت مقطوع / دستی» را به تومان وارد کنید.",
       );
       return;
     }
@@ -410,14 +439,26 @@ export default function NewProductPage() {
       const productPayload: Record<string, unknown> = {
         title: form.title.trim(),
         metal: form.metal,
-        fixed_price: fixedVal > 0 ? fixedVal : 0,
+        fixed_price: Math.max(fixedVal, 0),
         sku: mainSku,
         weight: mainWeight,
         stock: mainStock,
-        karat: parseNumericInput(form.karat, form.metal === "silver" ? 925 : 18),
-        wage_percent: form.wage_percent.trim() === "" ? 0 : parseNumericInput(form.wage_percent, 0),
-        profit_percent: form.profit_percent.trim() === "" ? 7 : parseNumericInput(form.profit_percent, 7),
-        tax_percent: form.tax_percent.trim() === "" ? 9 : parseNumericInput(form.tax_percent, 9),
+        karat: parseNumericInput(
+          form.karat,
+          form.metal === "silver" ? 925 : 18,
+        ),
+        wage_percent:
+          form.wage_percent.trim() === ""
+            ? 0
+            : parseNumericInput(form.wage_percent, 0),
+        profit_percent:
+          form.profit_percent.trim() === ""
+            ? 7
+            : parseNumericInput(form.profit_percent, 7),
+        tax_percent:
+          form.tax_percent.trim() === ""
+            ? 9
+            : parseNumericInput(form.tax_percent, 9),
         colour: form.colors.join(","),
         lead_time_days: parseNumericInput(form.lead_time_days, 3),
         description: form.description.trim(),
@@ -429,7 +470,9 @@ export default function NewProductPage() {
         productPayload.category = categoryIds;
       }
 
-      const createdProduct = await pb.collection("products").create(productPayload);
+      const createdProduct = await pb
+        .collection("products")
+        .create(productPayload);
 
       // ثبت خودکار لاگ رویداد
       void recordAuditLogClient({
@@ -459,16 +502,16 @@ export default function NewProductPage() {
               }))
               .filter((v) => v.weight > 0)
           : mainWeight > 0
-          ? [
-              {
-                product: createdProduct.id,
-                weight: mainWeight,
-                stock: mainStock,
-                sku: mainSku,
-                is_default: true,
-              },
-            ]
-          : [];
+            ? [
+                {
+                  product: createdProduct.id,
+                  weight: mainWeight,
+                  stock: mainStock,
+                  sku: mainSku,
+                  is_default: true,
+                },
+              ]
+            : [];
 
       for (const variantData of variantsToSave) {
         await pb.collection("product_variants").create(variantData);
@@ -498,7 +541,9 @@ export default function NewProductPage() {
       console.error("PocketBase create product error:", err);
       const typedErr = err as PBError;
       const responseMessage =
-        typedErr?.response?.message || typedErr?.message || "خطای ناشناخته در ارتباط با سرور";
+        typedErr?.response?.message ||
+        typedErr?.message ||
+        "خطای ناشناخته در ارتباط با سرور";
       setError(`خطا در ثبت اطلاعات: ${responseMessage}`);
     } finally {
       setIsSaving(false);
@@ -532,7 +577,8 @@ export default function NewProductPage() {
               </span>
             </h1>
             <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-              مشخصات طلا، زیرساخت وزنی، عیار، درصد اجرت، رنگ‌ها و دسته‌بندی کالا را تنظیم کنید.
+              مشخصات طلا، زیرساخت وزنی، عیار، درصد اجرت، رنگ‌ها و دسته‌بندی کالا
+              را تنظیم کنید.
             </p>
           </div>
         </div>
@@ -545,7 +591,11 @@ export default function NewProductPage() {
             disabled={isSaving}
             className="gap-2"
           >
-            {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+            {isSaving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4" />
+            )}
             <span>ذخیره نهایی محصول</span>
           </Button>
         </div>
@@ -554,7 +604,11 @@ export default function NewProductPage() {
       {error && (
         <div className="mx-auto mb-6 flex max-w-7xl items-center justify-between rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-bold text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200">
           <span>{error}</span>
-          <button type="button" onClick={() => setError("")} className="text-rose-500">
+          <button
+            type="button"
+            onClick={() => setError("")}
+            className="text-rose-500"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -574,7 +628,6 @@ export default function NewProductPage() {
       >
         {/* Left Column (8 cols): Main Inputs */}
         <div className="space-y-6 lg:col-span-8">
-
           {/* Section 1: Title & Identity */}
           <Card className="border-[#3B0B14]/12 bg-white/80 p-6 backdrop-blur-md dark:border-white/10 dark:bg-[#1C080E]/80 space-y-5">
             <div className="flex items-center gap-2 pb-3 border-b border-black/5 dark:border-white/5">
@@ -588,7 +641,8 @@ export default function NewProductPage() {
               {/* نوع فلز (طلا یا نقره) */}
               <div className="sm:col-span-2">
                 <label className="mb-2 block text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
-                  جنس فلز محصول <span className="text-[#8B142D] dark:text-rose-400">*</span>
+                  جنس فلز محصول{" "}
+                  <span className="text-[#8B142D] dark:text-rose-400">*</span>
                 </label>
                 <div className="grid grid-cols-2 gap-3">
                   <button
@@ -598,7 +652,7 @@ export default function NewProductPage() {
                       "flex items-center justify-center gap-2 rounded-2xl border p-3.5 text-xs font-black transition cursor-pointer",
                       form.metal === "gold"
                         ? "border-[#DFB76C] bg-[#3B0B14] text-[#DFB76C] shadow-sm"
-                        : "border-[#3B0B14]/15 bg-[#FDF8F9] text-[#6E3A44] dark:border-white/10 dark:bg-zinc-900/60 dark:text-zinc-300"
+                        : "border-[#3B0B14]/15 bg-[#FDF8F9] text-[#6E3A44] dark:border-white/10 dark:bg-zinc-900/60 dark:text-zinc-300",
                     )}
                   >
                     <Coins className="h-4 w-4" />
@@ -611,7 +665,7 @@ export default function NewProductPage() {
                       "flex items-center justify-center gap-2 rounded-2xl border p-3.5 text-xs font-black transition cursor-pointer",
                       form.metal === "silver"
                         ? "border-slate-300 bg-slate-800 text-white shadow-sm dark:bg-slate-200 dark:text-slate-900"
-                        : "border-[#3B0B14]/15 bg-[#FDF8F9] text-[#6E3A44] dark:border-white/10 dark:bg-zinc-900/60 dark:text-zinc-300"
+                        : "border-[#3B0B14]/15 bg-[#FDF8F9] text-[#6E3A44] dark:border-white/10 dark:bg-zinc-900/60 dark:text-zinc-300",
                     )}
                   >
                     <Sparkles className="h-4 w-4" />
@@ -622,13 +676,18 @@ export default function NewProductPage() {
 
               <div className="sm:col-span-2">
                 <label className="mb-2 block text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
-                  نام محصول <span className="text-[#8B142D] dark:text-rose-400">*</span>
+                  نام محصول{" "}
+                  <span className="text-[#8B142D] dark:text-rose-400">*</span>
                 </label>
                 <Input
                   type="text"
                   value={form.title}
                   onChange={(e) => updateForm("title", e.target.value)}
-                  placeholder={form.metal === "silver" ? "مثال: انگشتر نقره ۹۲۵ فیروزه نیشابور" : "مثال: گردنبند کارتیه کلاسیک ۱۸ عیار"}
+                  placeholder={
+                    form.metal === "silver"
+                      ? "مثال: انگشتر نقره ۹۲۵ فیروزه نیشابور"
+                      : "مثال: گردنبند کارتیه کلاسیک ۱۸ عیار"
+                  }
                   className="text-xs font-bold"
                   required
                 />
@@ -643,7 +702,9 @@ export default function NewProductPage() {
                     type="text"
                     value={form.sku}
                     onChange={(e) => updateForm("sku", e.target.value)}
-                    placeholder={form.metal === "silver" ? "SLV-001" : "SRV-001"}
+                    placeholder={
+                      form.metal === "silver" ? "SLV-001" : "SRV-001"
+                    }
                     className="font-mono text-xs font-bold"
                   />
                   <Button
@@ -675,28 +736,32 @@ export default function NewProductPage() {
               {/* Colors Multi-Select */}
               <div className="sm:col-span-2">
                 <label className="mb-2 block text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
-                  {form.metal === "silver" ? "رنگ و آبکاری نقره" : "رنگ‌های قابل ساخت طلا"}
+                  {form.metal === "silver"
+                    ? "رنگ و آبکاری نقره"
+                    : "رنگ‌های قابل ساخت طلا"}
                 </label>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {(form.metal === "silver" ? SILVER_COLORS : GOLD_COLORS).map((color) => {
-                    const isSelected = form.colors.includes(color.id);
-                    return (
-                      <button
-                        key={color.id}
-                        type="button"
-                        onClick={() => toggleColor(color.id)}
-                        className={cn(
-                          "flex items-center justify-between rounded-2xl border p-3 text-xs font-bold transition cursor-pointer",
-                          isSelected
-                            ? "border-[#8B142D] bg-[#8B142D]/5 text-[#8B142D] dark:border-[#DFB76C] dark:bg-[#DFB76C]/10 dark:text-[#DFB76C]"
-                            : "border-[#3B0B14]/12 bg-[#FDF8F9] text-[#6E3A44] hover:border-[#8B142D]/40 dark:border-white/10 dark:bg-zinc-900/60 dark:text-zinc-300"
-                        )}
-                      >
-                        <span>{color.label}</span>
-                        {isSelected && <Check className="h-4 w-4" />}
-                      </button>
-                    );
-                  })}
+                  {(form.metal === "silver" ? SILVER_COLORS : GOLD_COLORS).map(
+                    (color) => {
+                      const isSelected = form.colors.includes(color.id);
+                      return (
+                        <button
+                          key={color.id}
+                          type="button"
+                          onClick={() => toggleColor(color.id)}
+                          className={cn(
+                            "flex items-center justify-between rounded-2xl border p-3 text-xs font-bold transition cursor-pointer",
+                            isSelected
+                              ? "border-[#8B142D] bg-[#8B142D]/5 text-[#8B142D] dark:border-[#DFB76C] dark:bg-[#DFB76C]/10 dark:text-[#DFB76C]"
+                              : "border-[#3B0B14]/12 bg-[#FDF8F9] text-[#6E3A44] hover:border-[#8B142D]/40 dark:border-white/10 dark:bg-zinc-900/60 dark:text-zinc-300",
+                          )}
+                        >
+                          <span>{color.label}</span>
+                          {isSelected && <Check className="h-4 w-4" />}
+                        </button>
+                      );
+                    },
+                  )}
                 </div>
               </div>
             </div>
@@ -714,7 +779,9 @@ export default function NewProductPage() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
                 <label className="mb-2 block text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
-                  {form.metal === "silver" ? "وزن پایه نقره (گرم)" : "وزن پایه طلا (گرم)"}
+                  {form.metal === "silver"
+                    ? "وزن پایه نقره (گرم)"
+                    : "وزن پایه طلا (گرم)"}
                 </label>
                 <Input
                   type="number"
@@ -729,7 +796,9 @@ export default function NewProductPage() {
 
               <div>
                 <label className="mb-2 block text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
-                  {form.metal === "silver" ? "عیار نقره (پیش‌فرض ۹۲۵)" : "عیار طلا (پیش‌فرض ۱۸)"}
+                  {form.metal === "silver"
+                    ? "عیار نقره (پیش‌فرض ۹۲۵)"
+                    : "عیار طلا (پیش‌فرض ۱۸)"}
                 </label>
                 <select
                   value={form.karat}
@@ -804,7 +873,8 @@ export default function NewProductPage() {
 
               <div className="sm:col-span-3">
                 <label className="mb-2 block text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
-                  قیمت مقطوع / دستی (تومان — اختیاری، مخصوص آثار نقره یا قیمت ثابت)
+                  قیمت مقطوع / دستی (تومان — اختیاری، مخصوص آثار نقره یا قیمت
+                  ثابت)
                 </label>
                 <Input
                   type="number"
@@ -827,7 +897,13 @@ export default function NewProductPage() {
                   تنوع‌های وزنی محصول (Variants)
                 </h2>
               </div>
-              <Button type="button" variant="outline" size="sm" onClick={addVariant} className="gap-1.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={addVariant}
+                className="gap-1.5"
+              >
                 <Plus className="h-4 w-4" />
                 <span>افزودن تنوع وزنی</span>
               </Button>
@@ -836,12 +912,13 @@ export default function NewProductPage() {
             {variants.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-[#3B0B14]/20 p-6 text-center dark:border-white/20">
                 <p className="text-xs text-[#6E3A44] dark:text-zinc-400">
-                  محصول با وزن اصلی تعریف شده در بالا ذخیره خواهد شد. در صورت وجود سایزها یا وزن‌های گوناگون دکمه بالا را بزنید.
+                  محصول با وزن اصلی تعریف شده در بالا ذخیره خواهد شد. در صورت
+                  وجود سایزها یا وزن‌های گوناگون دکمه بالا را بزنید.
                 </p>
               </div>
             ) : (
               <div className="space-y-3">
-                {variants.map((v, idx) => (
+                {variants.map((v, _idx) => (
                   <div
                     key={v.id}
                     className="flex flex-col gap-3 rounded-2xl border border-[#3B0B14]/10 bg-[#FDF8F9] p-4 sm:flex-row sm:items-center dark:border-white/10 dark:bg-zinc-900/40"
@@ -855,7 +932,10 @@ export default function NewProductPage() {
                         onChange={() => updateVariant(v.id, "is_default", true)}
                         className="h-4 w-4 text-[#8B142D] cursor-pointer"
                       />
-                      <label htmlFor={`default-${v.id}`} className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200">
+                      <label
+                        htmlFor={`default-${v.id}`}
+                        className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200"
+                      >
                         سایز پیش‌فرض
                       </label>
                     </div>
@@ -866,21 +946,27 @@ export default function NewProductPage() {
                         step="0.001"
                         placeholder="وزن (گرم)"
                         value={v.weight}
-                        onChange={(e) => updateVariant(v.id, "weight", e.target.value)}
+                        onChange={(e) =>
+                          updateVariant(v.id, "weight", e.target.value)
+                        }
                         className="font-mono text-xs font-bold"
                       />
                       <Input
                         type="number"
                         placeholder="موجودی"
                         value={v.stock}
-                        onChange={(e) => updateVariant(v.id, "stock", e.target.value)}
+                        onChange={(e) =>
+                          updateVariant(v.id, "stock", e.target.value)
+                        }
                         className="font-mono text-xs font-bold"
                       />
                       <Input
                         type="text"
                         placeholder="کد کالا SKU"
                         value={v.sku}
-                        onChange={(e) => updateVariant(v.id, "sku", e.target.value)}
+                        onChange={(e) =>
+                          updateVariant(v.id, "sku", e.target.value)
+                        }
                         className="font-mono text-xs font-bold"
                       />
                     </div>
@@ -936,7 +1022,6 @@ export default function NewProductPage() {
 
         {/* Right Column (4 cols): Sticky Price Calculator Preview + Vitrine & Images */}
         <div className="space-y-6 lg:col-span-4">
-
           {/* Live Gold Price Calculator Preview */}
           <Card className="border-[#3B0B14]/12 bg-gradient-to-br from-white to-amber-50/40 p-5 backdrop-blur-md dark:border-white/10 dark:from-[#1C080E] dark:to-emerald-950/30 space-y-4 sticky top-6">
             <div className="flex items-center justify-between pb-3 border-b border-black/5 dark:border-white/5">
@@ -947,7 +1032,11 @@ export default function NewProductPage() {
                 </h3>
               </div>
               <Badge variant="gold" className="text-[10px] font-bold">
-                مظنه {form.metal === "silver" ? "نقره" : "طلا"}: {(form.metal === "silver" ? silverRate : goldRate).toLocaleString("fa-IR")}
+                مظنه {form.metal === "silver" ? "نقره" : "طلا"}:{" "}
+                {(form.metal === "silver"
+                  ? silverRate
+                  : goldRate
+                ).toLocaleString("fa-IR")}
               </Badge>
             </div>
 
@@ -965,27 +1054,46 @@ export default function NewProductPage() {
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between py-1 border-b border-black/5 dark:border-white/5">
                     <span className="text-[#6E3A44] dark:text-zinc-400">
-                      {Number(form.fixed_price) > 0 ? "قیمت مقطوع:" : form.metal === "silver" ? "ارزش نقره خام:" : "ارزش طلای خام:"}
+                      {Number(form.fixed_price) > 0
+                        ? "قیمت مقطوع:"
+                        : form.metal === "silver"
+                          ? "ارزش نقره خام:"
+                          : "ارزش طلای خام:"}
                     </span>
-                    <span className="font-mono font-bold">{livePricePreview.raw.toLocaleString("fa-IR")} تومان</span>
+                    <span className="font-mono font-bold">
+                      {livePricePreview.raw.toLocaleString("fa-IR")} تومان
+                    </span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-black/5 dark:border-white/5">
-                    <span className="text-[#6E3A44] dark:text-zinc-400">مبلغ اجرت ساخت:</span>
-                    <span className="font-mono font-bold">{livePricePreview.wage.toLocaleString("fa-IR")} تومان</span>
+                    <span className="text-[#6E3A44] dark:text-zinc-400">
+                      مبلغ اجرت ساخت:
+                    </span>
+                    <span className="font-mono font-bold">
+                      {livePricePreview.wage.toLocaleString("fa-IR")} تومان
+                    </span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-black/5 dark:border-white/5">
-                    <span className="text-[#6E3A44] dark:text-zinc-400">مبلغ سود گالری:</span>
-                    <span className="font-mono font-bold">{livePricePreview.profit.toLocaleString("fa-IR")} تومان</span>
+                    <span className="text-[#6E3A44] dark:text-zinc-400">
+                      مبلغ سود گالری:
+                    </span>
+                    <span className="font-mono font-bold">
+                      {livePricePreview.profit.toLocaleString("fa-IR")} تومان
+                    </span>
                   </div>
                   <div className="flex justify-between py-1">
-                    <span className="text-[#6E3A44] dark:text-zinc-400">مالیات ارزش افزوده:</span>
-                    <span className="font-mono font-bold">{livePricePreview.tax.toLocaleString("fa-IR")} تومان</span>
+                    <span className="text-[#6E3A44] dark:text-zinc-400">
+                      مالیات ارزش افزوده:
+                    </span>
+                    <span className="font-mono font-bold">
+                      {livePricePreview.tax.toLocaleString("fa-IR")} تومان
+                    </span>
                   </div>
                 </div>
               </div>
             ) : (
               <div className="py-4 text-center text-xs text-[#6E3A44] dark:text-zinc-400">
-                با وارد کردن وزن طلا در کادر سمت چپ، قیمت زنده در اینجا محاسبه و نمایش داده می‌شود.
+                با وارد کردن وزن طلا در کادر سمت چپ، قیمت زنده در اینجا محاسبه و
+                نمایش داده می‌شود.
               </div>
             )}
           </Card>
@@ -1090,7 +1198,11 @@ export default function NewProductPage() {
                     key={preview}
                     className="relative aspect-square overflow-hidden rounded-xl border border-black/10 dark:border-white/10 group"
                   >
-                    <img src={preview} alt="New" className="h-full w-full object-cover" />
+                    <img
+                      src={preview}
+                      alt="New"
+                      className="h-full w-full object-cover"
+                    />
                     <button
                       type="button"
                       onClick={() => removeImage(idx)}
@@ -1168,7 +1280,11 @@ export default function NewProductPage() {
               disabled={isAddingCategory || !newCategoryName.trim()}
               className="gap-2"
             >
-              {isAddingCategory ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+              {isAddingCategory ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Plus className="h-4 w-4" />
+              )}
               <span>ثبت دسته‌بندی</span>
             </Button>
           </DialogFooter>

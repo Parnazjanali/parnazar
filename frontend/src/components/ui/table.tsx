@@ -23,7 +23,7 @@ const TableHeader = React.forwardRef<
     ref={ref}
     className={cn(
       "border-b border-[#580F1F]/10 dark:border-white/10 [&_tr]:border-b",
-      className
+      className,
     )}
     {...props}
   />
@@ -38,7 +38,7 @@ const TableBody = React.forwardRef<
     ref={ref}
     className={cn(
       "divide-y divide-[#580F1F]/5 dark:divide-white/5 [&_tr:last-child]:border-0",
-      className
+      className,
     )}
     {...props}
   />
@@ -53,7 +53,7 @@ const TableFooter = React.forwardRef<
     ref={ref}
     className={cn(
       "border-t border-[#580F1F]/10 bg-[#FAF5EE] font-medium dark:border-white/10 dark:bg-zinc-900/50 [&>tr]:last:border-b-0",
-      className
+      className,
     )}
     {...props}
   />
@@ -68,7 +68,7 @@ const TableRow = React.forwardRef<
     ref={ref}
     className={cn(
       "border-b border-[#580F1F]/5 transition-colors hover:bg-[#580F1F]/[0.02] dark:border-white/5 dark:hover:bg-white/[0.02]",
-      className
+      className,
     )}
     {...props}
   />
@@ -83,7 +83,7 @@ const TableHead = React.forwardRef<
     ref={ref}
     className={cn(
       "h-11 px-3 text-right align-middle text-xs font-bold text-[#6E3A44] dark:text-zinc-400 [&:has([role=checkbox])]:pr-0",
-      className
+      className,
     )}
     {...props}
   />
@@ -98,7 +98,7 @@ const TableCell = React.forwardRef<
     ref={ref}
     className={cn(
       "p-3 align-middle text-xs [&:has([role=checkbox])]:pr-0",
-      className
+      className,
     )}
     {...props}
   />
@@ -119,11 +119,11 @@ TableCaption.displayName = "TableCaption";
 
 export {
   Table,
-  TableHeader,
   TableBody,
+  TableCaption,
+  TableCell,
   TableFooter,
   TableHead,
+  TableHeader,
   TableRow,
-  TableCell,
-  TableCaption,
 };

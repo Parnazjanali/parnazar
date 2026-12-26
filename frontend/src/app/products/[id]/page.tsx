@@ -1,19 +1,18 @@
-import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-
-import ProductBreadcrumb from "./ProductBreadCrumb";
-import ProductDetailView from "./ProductDetailView";
+import { notFound } from "next/navigation";
+import { getPbFileUrl } from "@/lib/format";
+import { getAdminPb } from "@/lib/pocketbase";
 
 import {
+  calcProductPrice,
   getMetalGramPrices,
   getProductById,
   getProductTitle,
-  calcProductPrice,
 } from "@/lib/product-detail";
 import { isSilverProduct } from "@/lib/products";
-import { getPbFileUrl } from "@/lib/format";
-import { getAdminPb } from "@/lib/pocketbase";
 import { escapePbFilterValue } from "@/lib/sms-auth-store";
+import ProductBreadcrumb from "./ProductBreadCrumb";
+import ProductDetailView from "./ProductDetailView";
 
 type ProductDetailPageProps = {
   params: Promise<{
@@ -36,14 +35,16 @@ export async function generateMetadata({
     };
   }
 
-  const isSilver = isSilverProduct(product as unknown as Record<string, unknown>);
+  const isSilver = isSilverProduct(
+    product as unknown as Record<string, unknown>,
+  );
   const title = getProductTitle(product);
   const weightStr = product.weight ? ` به وزن ${product.weight} گرم` : "";
   const karatStr = product.karat
     ? ` با عیار استاندارد ${product.karat}`
     : isSilver
-    ? " عیار ۹۲۵"
-    : " ۱۸ عیار";
+      ? " عیار ۹۲۵"
+      : " ۱۸ عیار";
   const desc =
     product.short_detail ||
     product.description ||
@@ -101,8 +102,11 @@ export default async function ProductDetailPage({
     notFound();
   }
 
-  const { goldRate: goldGramPrice, silverRate: silverGramPrice } = await getMetalGramPrices();
-  const isSilver = isSilverProduct(product as unknown as Record<string, unknown>);
+  const { goldRate: goldGramPrice, silverRate: silverGramPrice } =
+    await getMetalGramPrices();
+  const _isSilver = isSilverProduct(
+    product as unknown as Record<string, unknown>,
+  );
   const title = getProductTitle(product);
 
   let imageUrl = "https://parnazar.ir/banner.webp";
@@ -154,7 +158,10 @@ export default async function ProductDetailPage({
         "@type": "Product",
         "@id": `https://parnazar.ir/products/${id}#product`,
         name: title,
-        description: product.short_detail || product.description || `خرید ${title} طلای ۱۸ عیار پرنا زر`,
+        description:
+          product.short_detail ||
+          product.description ||
+          `خرید ${title} طلای ۱۸ عیار پرنا زر`,
         image: [imageUrl],
         sku: product.sku || id,
         category: "طلا و زیورآلات",

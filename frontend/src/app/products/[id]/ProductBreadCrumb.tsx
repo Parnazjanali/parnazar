@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import Link from "next/link";
 
 type ProductBreadcrumbProps = {
   productTitle: string;

@@ -2,7 +2,9 @@
 
 import { GLSL_NOISE, ShaderCanvas } from "@/components/backgrounds/shader";
 
-const FRAG = GLSL_NOISE + /* glsl */ `
+const FRAG =
+  GLSL_NOISE +
+  /* glsl */ `
 uniform float u_opacity;
 void main(){
   vec2 uv=gl_FragCoord.xy/u_resolution;
@@ -22,15 +24,23 @@ void main(){
 }`;
 
 /** گرادیان سیال پرجلوه و هماهنگ با پس‌زمینه روشن پرنا زر */
-export function LiquidGradientBackground({ speed = 1, opacity = 0.75, className }: { speed?: number; opacity?: number; className?: string }) {
+export function LiquidGradientBackground({
+  speed = 1,
+  opacity = 0.75,
+  className,
+}: {
+  speed?: number;
+  opacity?: number;
+  className?: string;
+}) {
   return (
-    <ShaderCanvas 
-      fragment={FRAG} 
+    <ShaderCanvas
+      fragment={FRAG}
       colors={["#580F1F", "#6E1226", "#DFB76C"]} // سرخ لعل عمیق، یاقوت سرخ شفاف و طلایی اصیل زرگری برای دید عالی روی بوم سفید خالص
-      uniforms={{ u_opacity: opacity }} 
-      speed={speed} 
-      pointer 
-      className={className} 
+      uniforms={{ u_opacity: opacity }}
+      speed={speed}
+      pointer
+      className={className}
     />
   );
 }

@@ -1,43 +1,40 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
 import {
-  ArrowRight,
-  Edit3,
-  Gem,
-  Package,
-  RefreshCw,
-  Tag,
-  Weight,
-  Percent,
-  CircleDollarSign,
-  Layers,
-  CheckCircle2,
   AlertCircle,
-  XCircle,
-  Hash,
-  CalendarDays,
+  ArrowRight,
+  Boxes,
+  Check,
+  CheckCircle2,
+  CircleDollarSign,
+  Clock,
   Copy,
-  Printer,
-  Sparkles,
+  Edit3,
   ExternalLink,
+  Eye,
+  Gem,
+  Layers,
+  Percent,
+  Printer,
+  RefreshCw,
   Scale,
   ShieldCheck,
   TrendingUp,
-  Boxes,
-  Clock,
-  Eye,
-  Check,
+  Weight,
+  XCircle,
 } from "lucide-react";
-
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import type React from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { recordAuditLogClient } from "@/lib/audit-client";
 import pb from "@/lib/pocketbase";
 import { getMetalGramPrices } from "@/lib/product-detail";
-import { isSilverProduct } from "@/lib/products";
 import {
   calculateDynamicGoldPrice,
-  formatPrice,
   getColorName,
   getProductColor,
   getProductDescription,
@@ -45,14 +42,11 @@ import {
   getProductKarat,
   getProductName,
   getProductWeight,
-  parseProductVariants,
+  isSilverProduct,
   type ProductItem,
   type ProductVariantLike,
+  parseProductVariants,
 } from "@/lib/products";
-import { recordAuditLogClient } from "@/lib/audit-client";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 /* =========================================================
@@ -99,9 +93,7 @@ function toNumber(value: unknown): number {
     const normalized = value
       .replace(/,/g, "")
       .replace(/،/g, "")
-      .replace(/[۰-۹]/g, (digit) =>
-        String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))
-      );
+      .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)));
 
     const result = Number(normalized);
     return Number.isFinite(result) ? result : 0;
@@ -134,7 +126,7 @@ function getCategoryNames(product: ProductRecord): string[] {
           category.title ||
           category.label ||
           category.category_name ||
-          ""
+          "",
       )
       .map((name) => name.trim())
       .filter(Boolean);
@@ -147,7 +139,8 @@ function getCategoryNames(product: ProductRecord): string[] {
   const rawCategory = product.category;
   if (Array.isArray(rawCategory)) {
     return rawCategory.filter(
-      (item): item is string => typeof item === "string" && item.trim().length > 0
+      (item): item is string =>
+        typeof item === "string" && item.trim().length > 0,
     );
   }
 
@@ -173,8 +166,8 @@ export default function ProductDetailsPage() {
     typeof params?.id === "string"
       ? params.id
       : Array.isArray(params?.id)
-      ? params.id[0]
-      : "";
+        ? params.id[0]
+        : "";
 
   const [product, setProduct] = useState<ProductRecord | null>(null);
   const [goldRate, setGoldRate] = useState<number>(25658600);
@@ -248,13 +241,22 @@ export default function ProductDetailsPage() {
 
     try {
       setDuplicating(true);
-      const { id, created, updated, collectionId, collectionName, expand, ...productData } =
-        product as any;
+      const {
+        id,
+        created,
+        updated,
+        collectionId,
+        collectionName,
+        expand,
+        ...productData
+      } = product as any;
 
       const newRecord = await pb.collection("products").create({
         ...productData,
         title: `${getProductName(product)} (کپی)`,
-        sku: product.sku ? `${product.sku}-COPY` : `SRV-${Math.floor(100 + Math.random() * 900)}`,
+        sku: product.sku
+          ? `${product.sku}-COPY`
+          : `SRV-${Math.floor(100 + Math.random() * 900)}`,
       });
 
       void recordAuditLogClient({
@@ -286,7 +288,7 @@ export default function ProductDetailsPage() {
 
     try {
       setIsTogglingActive(true);
-      const nextActive = !Boolean(product.isactive);
+      const nextActive = !product.isactive;
       await pb.collection("products").update(product.id, {
         isactive: nextActive,
       });
@@ -315,25 +317,41 @@ export default function ProductDetailsPage() {
 
   const variants = useMemo<ProductVariantLike[]>(
     () => (product ? parseProductVariants(product) : []),
-    [product]
+    [product],
   );
 
   const selectedVariant = useMemo(() => {
     if (!selectedVariantId) return variants[0] ?? null;
-    return variants.find((v) => String(v.id) === selectedVariantId) ?? variants[0] ?? null;
+    return (
+      variants.find((v) => String(v.id) === selectedVariantId) ??
+      variants[0] ??
+      null
+    );
   }, [variants, selectedVariantId]);
 
   const displayWeight = selectedVariant
     ? toNumber(selectedVariant.weight)
     : product
-    ? getProductWeight(product)
-    : 0;
+      ? getProductWeight(product)
+      : 0;
 
   const displayKarat = product ? getProductKarat(product) : 18;
-  const stock = selectedVariant ? toNumber(selectedVariant.stock) : product ? toNumber(product.stock) : 0;
+  const stock = selectedVariant
+    ? toNumber(selectedVariant.stock)
+    : product
+      ? toNumber(product.stock)
+      : 0;
   const wage = product ? toNumber(product.wage_percent) : 0;
-  const profit = product && product.profit_percent !== undefined && product.profit_percent !== null ? toNumber(product.profit_percent) : 7;
-  const tax = product && product.tax_percent !== undefined && product.tax_percent !== null ? toNumber(product.tax_percent) : 9;
+  const profit =
+    product &&
+    product.profit_percent !== undefined &&
+    product.profit_percent !== null
+      ? toNumber(product.profit_percent)
+      : 7;
+  const tax =
+    product && product.tax_percent !== undefined && product.tax_percent !== null
+      ? toNumber(product.tax_percent)
+      : 9;
   const leadTimeDays = product ? toNumber(product.lead_time_days) : 3;
 
   // Real-time metal price calculation (supports gold, silver, and fixed price)
@@ -344,7 +362,8 @@ export default function ProductDetailsPage() {
       typeof product.fixed_price === "number" && product.fixed_price > 0
         ? product.fixed_price
         : null;
-    if (!fixedPrice && (displayWeight <= 0 || !goldRate || goldRate <= 0)) return null;
+    if (!fixedPrice && (displayWeight <= 0 || !goldRate || goldRate <= 0))
+      return null;
     return calculateDynamicGoldPrice(
       {
         weight: displayWeight,
@@ -356,9 +375,18 @@ export default function ProductDetailsPage() {
         metal: isSilver ? "silver" : "gold",
       },
       goldRate,
-      silverRate
+      silverRate,
     );
-  }, [product, displayWeight, displayKarat, wage, profit, tax, goldRate, silverRate]);
+  }, [
+    product,
+    displayWeight,
+    displayKarat,
+    wage,
+    profit,
+    tax,
+    goldRate,
+    silverRate,
+  ]);
 
   // Images list
   const allImages = useMemo(() => {
@@ -366,7 +394,10 @@ export default function ProductDetailsPage() {
     const imgs = product.images;
     if (Array.isArray(imgs)) {
       return imgs
-        .filter((img): img is string => typeof img === "string" && img.trim().length > 0)
+        .filter(
+          (img): img is string =>
+            typeof img === "string" && img.trim().length > 0,
+        )
         .map((img) => `${pb.baseUrl}/api/files/products/${product.id}/${img}`);
     }
     if (typeof imgs === "string" && imgs.trim()) {
@@ -376,7 +407,10 @@ export default function ProductDetailsPage() {
     return single ? [single] : [];
   }, [product]);
 
-  const categories = useMemo(() => (product ? getCategoryNames(product) : []), [product]);
+  const categories = useMemo(
+    () => (product ? getCategoryNames(product) : []),
+    [product],
+  );
   const productName = product ? getProductName(product) : "";
   const description = product ? getProductDescription(product) : "";
   const shortDetail = product?.short_detail ? String(product.short_detail) : "";
@@ -386,10 +420,10 @@ export default function ProductDetailsPage() {
   const status = !isActive
     ? "inactive"
     : stock <= 0
-    ? "out"
-    : stock <= 2
-    ? "low"
-    : "available";
+      ? "out"
+      : stock <= 2
+        ? "low"
+        : "available";
 
   const handleCopySku = () => {
     const sku = product?.sku || "";
@@ -437,7 +471,8 @@ export default function ProductDetailsPage() {
               محصول پیدا نشد
             </h1>
             <p className="mt-2 text-xs font-medium text-[#6E3A44] dark:text-zinc-400">
-              {error || "اطلاعات این محصول در دیتابیس موجود نیست یا حذف شده است."}
+              {error ||
+                "اطلاعات این محصول در دیتابیس موجود نیست یا حذف شده است."}
             </p>
             <div className="mt-6 flex justify-center gap-3">
               <Button
@@ -473,7 +508,6 @@ export default function ProductDetailsPage() {
       className="min-h-screen bg-[#FDF8F9] p-4 font-sans text-[#3B0B14] sm:p-6 lg:p-8 dark:bg-[#140508] dark:text-zinc-100"
     >
       <div className="mx-auto max-w-7xl space-y-6">
-
         {/* Top Header / Actions Bar */}
         <div className="flex flex-col justify-between gap-5 rounded-3xl border border-[#3B0B14]/12 bg-white/80 p-5 shadow-xs backdrop-blur-md transition-colors lg:flex-row lg:items-center lg:p-6 dark:border-white/10 dark:bg-[#1C080E]/80">
           <div>
@@ -509,11 +543,18 @@ export default function ProductDetailsPage() {
                     className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
                     title="کپی شناسه کالا"
                   >
-                    {copiedSku ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copiedSku ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" />
+                    )}
                   </button>
-                  <span className="text-xs text-[#6E3A44] dark:text-zinc-400">·</span>
                   <span className="text-xs text-[#6E3A44] dark:text-zinc-400">
-                    مظنه مرجع طلا: {goldRate.toLocaleString("fa-IR")} تومان / گرم
+                    ·
+                  </span>
+                  <span className="text-xs text-[#6E3A44] dark:text-zinc-400">
+                    مظنه مرجع طلا: {goldRate.toLocaleString("fa-IR")} تومان /
+                    گرم
                   </span>
                 </div>
               </div>
@@ -530,19 +571,20 @@ export default function ProductDetailsPage() {
                 "gap-2",
                 isActive
                   ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800/40 dark:bg-emerald-950/30 dark:text-emerald-300"
-                  : "border-zinc-300 bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                  : "border-zinc-300 bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
               )}
             >
-              {isActive ? <Eye className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
-              <span>{isActive ? "نمایان در ویترین آنلاین" : "مخفی در فروشگاه"}</span>
+              {isActive ? (
+                <Eye className="h-4 w-4" />
+              ) : (
+                <XCircle className="h-4 w-4" />
+              )}
+              <span>
+                {isActive ? "نمایان در ویترین آنلاین" : "مخفی در فروشگاه"}
+              </span>
             </Button>
 
-            <Button
-              asChild
-              variant="outline"
-              size="default"
-              className="gap-2"
-            >
+            <Button asChild variant="outline" size="default" className="gap-2">
               <Link href={`/products/${product.id}`} target="_blank">
                 <ExternalLink className="h-4 w-4" />
                 <span>مشاهده در سایت</span>
@@ -570,12 +612,7 @@ export default function ProductDetailsPage() {
               <span>{duplicating ? "در حال کپی..." : "کپی کالا"}</span>
             </Button>
 
-            <Button
-              asChild
-              variant="default"
-              size="default"
-              className="gap-2"
-            >
+            <Button asChild variant="default" size="default" className="gap-2">
               <Link href={`/dashboard/products/${product.id}/edit`}>
                 <Edit3 className="h-4 w-4" />
                 <span>ویرایش محصول</span>
@@ -587,34 +624,49 @@ export default function ProductDetailsPage() {
         {/* Status Badges Row */}
         <div className="flex flex-wrap items-center gap-2">
           {status === "available" && (
-            <Badge variant="success" className="gap-1.5 px-3 py-1 text-xs font-bold">
+            <Badge
+              variant="success"
+              className="gap-1.5 px-3 py-1 text-xs font-bold"
+            >
               <CheckCircle2 className="h-4 w-4" />
               موجود در انبار ({stock.toLocaleString("fa-IR")} عدد)
             </Badge>
           )}
 
           {status === "low" && (
-            <Badge variant="warning" className="gap-1.5 px-3 py-1 text-xs font-bold">
+            <Badge
+              variant="warning"
+              className="gap-1.5 px-3 py-1 text-xs font-bold"
+            >
               <AlertCircle className="h-4 w-4" />
               موجودی کم در انبار ({stock.toLocaleString("fa-IR")} عدد)
             </Badge>
           )}
 
           {status === "out" && (
-            <Badge variant="destructive" className="gap-1.5 px-3 py-1 text-xs font-bold">
+            <Badge
+              variant="destructive"
+              className="gap-1.5 px-3 py-1 text-xs font-bold"
+            >
               <XCircle className="h-4 w-4" />
               اتمام موجودی در ویترین
             </Badge>
           )}
 
           {status === "inactive" && (
-            <Badge variant="secondary" className="gap-1.5 px-3 py-1 text-xs font-bold">
+            <Badge
+              variant="secondary"
+              className="gap-1.5 px-3 py-1 text-xs font-bold"
+            >
               <XCircle className="h-4 w-4" />
               غیرفعال در ویترین آنلاین
             </Badge>
           )}
 
-          <Badge variant="outline" className="gap-1.5 px-3 py-1 text-xs font-bold">
+          <Badge
+            variant="outline"
+            className="gap-1.5 px-3 py-1 text-xs font-bold"
+          >
             <Clock className="h-3.5 w-3.5 text-[#8B142D] dark:text-[#DFB76C]" />
             زمان ساخت و تحویل: {leadTimeDays.toLocaleString("fa-IR")} روز کاری
           </Badge>
@@ -622,7 +674,6 @@ export default function ProductDetailsPage() {
 
         {/* Main Grid: Images + Core Specs */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-
           {/* Left/Main Column: Image Gallery (4 Cols) */}
           <div className="space-y-4 lg:col-span-4">
             <Card className="overflow-hidden border-[#3B0B14]/12 bg-white/80 backdrop-blur-md dark:border-white/10 dark:bg-[#1C080E]/80">
@@ -636,7 +687,9 @@ export default function ProductDetailsPage() {
                 ) : (
                   <div className="flex flex-col items-center justify-center gap-3 text-[#6E3A44] dark:text-zinc-500">
                     <Gem className="h-16 w-16" />
-                    <span className="text-xs font-bold">تصویر محصول بارگذاری نشده است</span>
+                    <span className="text-xs font-bold">
+                      تصویر محصول بارگذاری نشده است
+                    </span>
                   </div>
                 )}
               </div>
@@ -653,10 +706,14 @@ export default function ProductDetailsPage() {
                         "relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border transition",
                         selectedImageIndex === idx
                           ? "border-[#8B142D] ring-2 ring-[#8B142D]/20 dark:border-[#DFB76C]"
-                          : "border-black/10 opacity-70 hover:opacity-100 dark:border-white/10"
+                          : "border-black/10 opacity-70 hover:opacity-100 dark:border-white/10",
                       )}
                     >
-                      <img src={img} alt={`thumb-${idx}`} className="h-full w-full object-cover" />
+                      <img
+                        src={img}
+                        alt={`thumb-${idx}`}
+                        className="h-full w-full object-cover"
+                      />
                     </button>
                   ))}
                 </div>
@@ -671,18 +728,36 @@ export default function ProductDetailsPage() {
               <div className="space-y-2.5 text-xs">
                 <div className="flex items-center justify-between py-1.5 border-b border-black/5 dark:border-white/5">
                   <span className="text-[#6E3A44] dark:text-zinc-400">
-                    {product.metal === "silver" || String(product.sku || "").toUpperCase().startsWith("SLV") ? "جنس و آبکاری:" : "رنگ طلای پایه:"}
+                    {product.metal === "silver" ||
+                    String(product.sku || "")
+                      .toUpperCase()
+                      .startsWith("SLV")
+                      ? "جنس و آبکاری:"
+                      : "رنگ طلای پایه:"}
                   </span>
                   <span className="font-bold text-[#3B0B14] dark:text-zinc-200">
-                    {product.metal === "silver" || String(product.sku || "").toUpperCase().startsWith("SLV") ? "نقره ۹۲۵ (آبکاری رودیوم)" : color ? getColorName(color) : "طلای زرد"}
+                    {product.metal === "silver" ||
+                    String(product.sku || "")
+                      .toUpperCase()
+                      .startsWith("SLV")
+                      ? "نقره ۹۲۵ (آبکاری رودیوم)"
+                      : color
+                        ? getColorName(color)
+                        : "طلای زرد"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-1.5 border-b border-black/5 dark:border-white/5">
-                  <span className="text-[#6E3A44] dark:text-zinc-400">دسته‌بندی‌ها:</span>
+                  <span className="text-[#6E3A44] dark:text-zinc-400">
+                    دسته‌بندی‌ها:
+                  </span>
                   <div className="flex flex-wrap gap-1 justify-end">
                     {categories.length > 0 ? (
                       categories.map((c) => (
-                        <Badge key={c} variant="secondary" className="text-[10px] py-0 px-2 font-bold">
+                        <Badge
+                          key={c}
+                          variant="secondary"
+                          className="text-[10px] py-0 px-2 font-bold"
+                        >
                           {c}
                         </Badge>
                       ))
@@ -692,7 +767,9 @@ export default function ProductDetailsPage() {
                   </div>
                 </div>
                 <div className="flex items-center justify-between py-1.5">
-                  <span className="text-[#6E3A44] dark:text-zinc-400">کد انبارداری (SKU):</span>
+                  <span className="text-[#6E3A44] dark:text-zinc-400">
+                    کد انبارداری (SKU):
+                  </span>
                   <span className="font-mono font-bold text-[#8B142D] dark:text-[#DFB76C]">
                     {product.sku || "—"}
                   </span>
@@ -703,7 +780,6 @@ export default function ProductDetailsPage() {
 
           {/* Right Column: Dynamic Pricing Engine + Specs (8 Cols) */}
           <div className="space-y-6 lg:col-span-8">
-
             {/* Live Gold Pricing Box (SOLVES "تماس بگیرید") */}
             <Card className="border-[#3B0B14]/12 bg-gradient-to-br from-white via-white to-amber-50/30 p-6 backdrop-blur-md dark:border-white/10 dark:from-[#1C080E] dark:via-[#1C080E] dark:to-emerald-950/30">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#3B0B14]/10 dark:border-white/10">
@@ -715,23 +791,37 @@ export default function ProductDetailsPage() {
                     </h2>
                   </div>
                   <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-                    محاسبه شفاف بر مبنای ماده ۲۶ قانون مالیات بر ارزش افزوده و فرمول مصوب اتحادیه طلا
+                    محاسبه شفاف بر مبنای ماده ۲۶ قانون مالیات بر ارزش افزوده و
+                    فرمول مصوب اتحادیه طلا
                   </p>
                 </div>
 
                 <div className="flex items-center gap-2 rounded-2xl bg-[#FDF8F9] px-3.5 py-2 border border-[#3B0B14]/10 dark:bg-zinc-900/60 dark:border-white/10">
                   <TrendingUp className="h-4 w-4 text-[#8B142D] dark:text-[#DFB76C]" />
                   <div className="text-right">
-                    {product.metal === "silver" || String(product.sku || "").toUpperCase().startsWith("SLV") ? (
+                    {product.metal === "silver" ||
+                    String(product.sku || "")
+                      .toUpperCase()
+                      .startsWith("SLV") ? (
                       <>
-                        <div className="text-[10px] text-[#6E3A44] dark:text-zinc-400">مظنه نقره ۹۲۵</div>
+                        <div className="text-[10px] text-[#6E3A44] dark:text-zinc-400">
+                          مظنه نقره ۹۲۵
+                        </div>
                         <div className="font-mono text-xs font-black text-[#3B0B14] dark:text-zinc-100">
-                          {(priceCalculation && Number(product.weight) > 0 ? Math.round(priceCalculation.raw / Number(product.weight)) : goldRate).toLocaleString("fa-IR")} تومان/گرم
+                          {(priceCalculation && Number(product.weight) > 0
+                            ? Math.round(
+                                priceCalculation.raw / Number(product.weight),
+                              )
+                            : goldRate
+                          ).toLocaleString("fa-IR")}{" "}
+                          تومان/گرم
                         </div>
                       </>
                     ) : (
                       <>
-                        <div className="text-[10px] text-[#6E3A44] dark:text-zinc-400">مظنه طلای ۱۸ عیار</div>
+                        <div className="text-[10px] text-[#6E3A44] dark:text-zinc-400">
+                          مظنه طلای ۱۸ عیار
+                        </div>
                         <div className="font-mono text-xs font-black text-[#3B0B14] dark:text-zinc-100">
                           {goldRate.toLocaleString("fa-IR")} تومان/گرم
                         </div>
@@ -774,7 +864,12 @@ export default function ProductDetailsPage() {
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     <div className="rounded-2xl border border-[#3B0B14]/10 bg-[#FDF8F9] p-4 dark:border-white/10 dark:bg-zinc-900/40">
                       <span className="text-[11px] font-bold text-[#6E3A44] dark:text-zinc-400">
-                        {product.metal === "silver" || String(product.sku || "").toUpperCase().startsWith("SLV") ? "۱. ارزش نقره خام" : "۱. ارزش طلای خام"}
+                        {product.metal === "silver" ||
+                        String(product.sku || "")
+                          .toUpperCase()
+                          .startsWith("SLV")
+                          ? "۱. ارزش نقره خام"
+                          : "۱. ارزش طلای خام"}
                       </span>
                       <div className="mt-1 font-mono text-sm font-black text-[#3B0B14] dark:text-zinc-100">
                         {priceCalculation.raw.toLocaleString("fa-IR")} تومان
@@ -824,7 +919,9 @@ export default function ProductDetailsPage() {
                   <div className="flex items-center gap-2 rounded-2xl bg-emerald-500/10 p-3 text-xs text-emerald-800 dark:text-emerald-300 border border-emerald-500/20">
                     <ShieldCheck className="h-4 w-4 shrink-0" />
                     <span>
-                      مطابق بخشنامه جدید سازمان امور مالیاتی، اصل طلای خام از ۹٪ ارزش افزوده معاف است و مالیات تنها بر جمع اجرت و سود اعمال شده است.
+                      مطابق بخشنامه جدید سازمان امور مالیاتی، اصل طلای خام از ۹٪
+                      ارزش افزوده معاف است و مالیات تنها بر جمع اجرت و سود اعمال
+                      شده است.
                     </span>
                   </div>
                 </div>
@@ -835,7 +932,8 @@ export default function ProductDetailsPage() {
                     وزن طلا جهت محاسبه مظنه ثبت نشده است (وزن: ۰ گرم)
                   </p>
                   <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-                    لطفاً با کلیک بر روی دکمه ویرایش، وزن پایه یا تنوع وزنی را وارد کنید تا قیمت زنده محاسبه گردد.
+                    لطفاً با کلیک بر روی دکمه ویرایش، وزن پایه یا تنوع وزنی را
+                    وارد کنید تا قیمت زنده محاسبه گردد.
                   </p>
                 </div>
               )}
@@ -852,42 +950,60 @@ export default function ProductDetailsPage() {
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <DetailCard
-                  icon={<Weight className="h-4 w-4 text-[#8B142D] dark:text-[#DFB76C]" />}
+                  icon={
+                    <Weight className="h-4 w-4 text-[#8B142D] dark:text-[#DFB76C]" />
+                  }
                   label="وزن انتخابی طلا"
                   value={`${formatWeight(displayWeight)} گرم`}
-                  subLabel={selectedVariant ? "بر مبنای Variant فعال" : "وزن پیش‌فرض کالا"}
+                  subLabel={
+                    selectedVariant
+                      ? "بر مبنای Variant فعال"
+                      : "وزن پیش‌فرض کالا"
+                  }
                 />
 
                 <DetailCard
-                  icon={<Gem className="h-4 w-4 text-[#8B142D] dark:text-[#DFB76C]" />}
+                  icon={
+                    <Gem className="h-4 w-4 text-[#8B142D] dark:text-[#DFB76C]" />
+                  }
                   label="عیار طلا"
                   value={`${displayKarat} عیار (۷۵۰)`}
                   subLabel="استاندارد طلای ۱۸"
                 />
 
                 <DetailCard
-                  icon={<Boxes className="h-4 w-4 text-[#8B142D] dark:text-[#DFB76C]" />}
+                  icon={
+                    <Boxes className="h-4 w-4 text-[#8B142D] dark:text-[#DFB76C]" />
+                  }
                   label="موجودی انبار"
                   value={`${formatNumber(stock)} عدد`}
-                  subLabel={stock > 0 ? "آماده تحویل فوری" : "نیازمند ساخت مجدد"}
+                  subLabel={
+                    stock > 0 ? "آماده تحویل فوری" : "نیازمند ساخت مجدد"
+                  }
                 />
 
                 <DetailCard
-                  icon={<Percent className="h-4 w-4 text-[#8B142D] dark:text-[#DFB76C]" />}
+                  icon={
+                    <Percent className="h-4 w-4 text-[#8B142D] dark:text-[#DFB76C]" />
+                  }
                   label="درصد اجرت ساخت"
                   value={`${formatNumber(wage)}٪`}
                   subLabel="محاسبه روی طلای خام"
                 />
 
                 <DetailCard
-                  icon={<Percent className="h-4 w-4 text-[#8B142D] dark:text-[#DFB76C]" />}
+                  icon={
+                    <Percent className="h-4 w-4 text-[#8B142D] dark:text-[#DFB76C]" />
+                  }
                   label="درصد سود فروش"
                   value={`${formatNumber(profit)}٪`}
                   subLabel="سود مصوب گالری"
                 />
 
                 <DetailCard
-                  icon={<Percent className="h-4 w-4 text-[#8B142D] dark:text-[#DFB76C]" />}
+                  icon={
+                    <Percent className="h-4 w-4 text-[#8B142D] dark:text-[#DFB76C]" />
+                  }
                   label="درصد مالیات ارزش افزوده"
                   value={`${formatNumber(tax)}٪`}
                   subLabel="معافیت اصل طلا"
@@ -916,7 +1032,8 @@ export default function ProductDetailsPage() {
                     برای این محصول تنوع وزنی ثبت نشده است.
                   </p>
                   <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-                    قیمت و موجودی کالا بر اساس مشخصات اولیه (تک‌وزن) محاسبه می‌گردد.
+                    قیمت و موجودی کالا بر اساس مشخصات اولیه (تک‌وزن) محاسبه
+                    می‌گردد.
                   </p>
                 </div>
               ) : (
@@ -936,7 +1053,7 @@ export default function ProductDetailsPage() {
                         profit_percent: profit,
                         tax_percent: tax,
                       },
-                      goldRate
+                      goldRate,
                     );
 
                     return (
@@ -948,7 +1065,7 @@ export default function ProductDetailsPage() {
                           "flex items-center justify-between rounded-2xl border p-4 text-right transition cursor-pointer",
                           isSelected
                             ? "border-[#8B142D] bg-[#8B142D]/5 shadow-xs dark:border-[#DFB76C] dark:bg-[#DFB76C]/10"
-                            : "border-[#3B0B14]/12 bg-[#FDF8F9] hover:border-[#8B142D]/50 dark:border-white/10 dark:bg-zinc-900/40"
+                            : "border-[#3B0B14]/12 bg-[#FDF8F9] hover:border-[#8B142D]/50 dark:border-white/10 dark:bg-zinc-900/40",
                         )}
                       >
                         <div className="flex items-center gap-3">
@@ -957,7 +1074,7 @@ export default function ProductDetailsPage() {
                               "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-bold text-xs",
                               isSelected
                                 ? "bg-[#8B142D] text-white dark:bg-[#DFB76C] dark:text-[#140508]"
-                                : "bg-white text-[#3B0B14] border border-black/10 dark:bg-zinc-800 dark:border-white/10 dark:text-zinc-200"
+                                : "bg-white text-[#3B0B14] border border-black/10 dark:bg-zinc-800 dark:border-white/10 dark:text-zinc-200",
                             )}
                           >
                             {v.is_default ? "اصلی" : `#${index + 1}`}
@@ -974,7 +1091,9 @@ export default function ProductDetailsPage() {
 
                         <div className="text-left">
                           <div className="font-mono text-xs font-black text-[#8B142D] dark:text-[#DFB76C]">
-                            {vPriceCalc ? `${vPriceCalc.total.toLocaleString("fa-IR")} تومان` : "—"}
+                            {vPriceCalc
+                              ? `${vPriceCalc.total.toLocaleString("fa-IR")} تومان`
+                              : "—"}
                           </div>
                           <div className="text-[10px] font-bold text-zinc-400">
                             موجودی: {vStock.toLocaleString("fa-IR")} عدد
@@ -1005,19 +1124,36 @@ export default function ProductDetailsPage() {
               )}
 
               <div className="text-xs leading-7 text-[#6E3A44] dark:text-zinc-300 whitespace-pre-line">
-                {description || "توضیحاتی برای این محصول در سامانه ثبت نشده است."}
+                {description ||
+                  "توضیحاتی برای این محصول در سامانه ثبت نشده است."}
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-4 border-t border-[#3B0B14]/10 sm:grid-cols-4 dark:border-white/10">
-                <TechnicalItem label="شناسه دیتابیس (PB ID)" value={product.id} mono />
-                <TechnicalItem label="کد کاتالوگ (SKU)" value={product.sku || "—"} mono />
+                <TechnicalItem
+                  label="شناسه دیتابیس (PB ID)"
+                  value={product.id}
+                  mono
+                />
+                <TechnicalItem
+                  label="کد کاتالوگ (SKU)"
+                  value={product.sku || "—"}
+                  mono
+                />
                 <TechnicalItem
                   label="تاریخ ثبت در سیستم"
-                  value={product.created ? new Date(product.created).toLocaleDateString("fa-IR") : "—"}
+                  value={
+                    product.created
+                      ? new Date(product.created).toLocaleDateString("fa-IR")
+                      : "—"
+                  }
                 />
                 <TechnicalItem
                   label="آخرین بروزرسانی"
-                  value={product.updated ? new Date(product.updated).toLocaleDateString("fa-IR") : "—"}
+                  value={
+                    product.updated
+                      ? new Date(product.updated).toLocaleDateString("fa-IR")
+                      : "—"
+                  }
                 />
               </div>
             </Card>
@@ -1080,7 +1216,7 @@ function TechnicalItem({
       <div
         className={cn(
           "mt-1 truncate text-xs font-bold text-[#3B0B14] dark:text-zinc-200",
-          mono && "font-mono"
+          mono && "font-mono",
         )}
         title={value}
       >

@@ -18,34 +18,45 @@ export async function POST(request: Request) {
         {
           status: 429,
           headers: { "Retry-After": String(limit.retryAfterSec) },
-        }
+        },
       );
     }
 
-    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const body = (await request.json().catch(() => ({}))) as Record<
+      string,
+      unknown
+    >;
     const name = String(body.name || "").trim();
     const rawPhone = String(body.phone || "").trim();
-    const phone = normalizeIranPhone(rawPhone) || normalizeDigits(rawPhone).replace(/[\s\-]/g, "");
+    const phone =
+      normalizeIranPhone(rawPhone) ||
+      normalizeDigits(rawPhone).replace(/[\s-]/g, "");
     const message = String(body.message || "").trim();
 
     if (name.length < 2) {
       return NextResponse.json(
-        { success: false, message: "لطفاً نام و نام خانوادگی خود را وارد کنید." },
-        { status: 400 }
+        {
+          success: false,
+          message: "لطفاً نام و نام خانوادگی خود را وارد کنید.",
+        },
+        { status: 400 },
       );
     }
 
     if (!/^09\d{9}$/.test(phone)) {
       return NextResponse.json(
-        { success: false, message: "شماره تماس باید ۱۱ رقم معتبر و با ۰۹ شروع شود." },
-        { status: 400 }
+        {
+          success: false,
+          message: "شماره تماس باید ۱۱ رقم معتبر و با ۰۹ شروع شود.",
+        },
+        { status: 400 },
       );
     }
 
     if (message.length < 5) {
       return NextResponse.json(
         { success: false, message: "متن پیام باید حداقل ۵ کاراکتر باشد." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -63,13 +74,14 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message: "پیام شما با موفقیت ثبت شد. همکاران ما در اسرع وقت با شما تماس خواهند گرفت.",
+      message:
+        "پیام شما با موفقیت ثبت شد. همکاران ما در اسرع وقت با شما تماس خواهند گرفت.",
     });
   } catch (error) {
     console.error("POST /contact-api error:", error);
     return NextResponse.json(
       { success: false, message: "خطا در ارسال پیام. لطفاً مجدداً تلاش کنید." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

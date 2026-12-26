@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
+import {
+  isInstallmentDue,
+  resolveOrderInstallmentWeights,
+} from "@/lib/installment-utils";
 import { getAdminPb } from "@/lib/pocketbase";
-import { sendInstallmentReminderSms } from "@/lib/sms";
-import { resolveOrderInstallmentWeights, isInstallmentDue } from "@/lib/installment-utils";
 import { getTrustedSiteUrl, verifyRequestAuth } from "@/lib/server-auth";
 import { fetchLiveMetalRates } from "@/lib/server-order-pricing";
+import { sendInstallmentReminderSms } from "@/lib/sms";
 
 // نگهداری تاریخچه آخرین ارسال جهت جلوگیری از ارسال تکراری و تخلیه اعتبار پیامک (Cooldown: 3 minutes)
 const smsCooldownMap = new Map<string, number>();
@@ -14,7 +17,7 @@ export async function POST(request: Request) {
     if (!auth) {
       return NextResponse.json(
         { success: false, message: "احراز هویت جهت ارسال پیامک الزامی است." },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -25,7 +28,7 @@ export async function POST(request: Request) {
     if (!orderId) {
       return NextResponse.json(
         { success: false, message: "شناسه سفارش الزامی است." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -39,14 +42,17 @@ export async function POST(request: Request) {
     if (!order) {
       return NextResponse.json(
         { success: false, message: "سفارش مورد نظر یافت نشد." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
     if (!auth.isAdmin && String(auth.record.id) !== String(order.user)) {
       return NextResponse.json(
-        { success: false, message: "شما اجازه ارسال یادآور برای این سفارش را ندارید." },
-        { status: 403 }
+        {
+          success: false,
+          message: "شما اجازه ارسال یادآور برای این سفارش را ندارید.",
+        },
+        { status: 403 },
       );
     }
 
@@ -55,13 +61,15 @@ export async function POST(request: Request) {
     const cooldownDuration = 3 * 60 * 1000;
 
     if (now - lastSent < cooldownDuration) {
-      const remainingSeconds = Math.ceil((cooldownDuration - (now - lastSent)) / 1000);
+      const remainingSeconds = Math.ceil(
+        (cooldownDuration - (now - lastSent)) / 1000,
+      );
       return NextResponse.json(
         {
           success: false,
           message: `پیامک یادآور قبلاً ارسال شده است. لطفاً ${remainingSeconds} ثانیه دیگر مجدداً تلاش کنید.`,
         },
-        { status: 429 }
+        { status: 429 },
       );
     }
 
@@ -71,9 +79,13 @@ export async function POST(request: Request) {
         ? JSON.parse(order.items || "[]")
         : [];
 
-    const installmentItem = items.find((it: Record<string, unknown>) => Boolean(it?.isInstallment)) || items[0];
-    const { shareWeight, currentInstallmentNum, isSilver } = resolveOrderInstallmentWeights(installmentItem);
-    const targetInstallment = Number(installmentNumber) || currentInstallmentNum + 1;
+    const installmentItem =
+      items.find((it: Record<string, unknown>) => Boolean(it?.isInstallment)) ||
+      items[0];
+    const { shareWeight, currentInstallmentNum, isSilver } =
+      resolveOrderInstallmentWeights(installmentItem);
+    const targetInstallment =
+      Number(installmentNumber) || currentInstallmentNum + 1;
 
     const recipientPhone = String(order.shippingPhone || "");
     const customerName = String(order.shippingFullName || "کاربر گرامی");
@@ -85,7 +97,10 @@ export async function POST(request: Request) {
     const siteUrl = getTrustedSiteUrl();
     const paymentLink = `${siteUrl}/account/orders/${order.id}/installments`;
 
-    const { dueDateShamsi } = isInstallmentDue(order.created, currentInstallmentNum);
+    const { dueDateShamsi } = isInstallmentDue(
+      order.created,
+      currentInstallmentNum,
+    );
 
     const smsResult = await sendInstallmentReminderSms({
       phone: recipientPhone,
@@ -113,7 +128,8 @@ export async function POST(request: Request) {
     });
   } catch (error: unknown) {
     console.error("SMS trigger error:", error);
-    const message = error instanceof Error ? error.message : "خطای ناشناخته در ارسال پیامک.";
+    const message =
+      error instanceof Error ? error.message : "خطای ناشناخته در ارسال پیامک.";
     return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }

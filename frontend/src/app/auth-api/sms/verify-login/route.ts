@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getAdminPb } from "@/lib/pocketbase";
 import { createAuditLog } from "@/lib/audit-log";
+import { getAdminPb } from "@/lib/pocketbase";
 import {
   findUserByPhone,
   isUserAdminRecord,
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     if (!normalizedPhone) {
       return NextResponse.json(
         { success: false, message: "شماره موبایل معتبر نیست." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     if (!verification.valid) {
       return NextResponse.json(
         { success: false, message: verification.message },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -37,14 +37,19 @@ export async function POST(request: Request) {
     if (!user) {
       return NextResponse.json(
         { success: false, message: "حساب کاربری یافت نشد." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
     // صدور توکن معتبر نشست برای کاربر از طریق PocketBase
-    const impClient = await adminPb.collection("users").impersonate(user.id, 604800);
+    const impClient = await adminPb
+      .collection("users")
+      .impersonate(user.id, 604800);
     const token = impClient.authStore.token;
-    const record = (impClient.authStore.record || user) as Record<string, unknown>;
+    const record = (impClient.authStore.record || user) as Record<
+      string,
+      unknown
+    >;
     const isAdmin = isUserAdminRecord(record);
 
     void createAuditLog({
@@ -65,8 +70,11 @@ export async function POST(request: Request) {
   } catch (error: unknown) {
     console.error("SMS verify-login error:", error);
     return NextResponse.json(
-      { success: false, message: "خطا در تایید کد پیامکی و ورود به حساب کاربری." },
-      { status: 500 }
+      {
+        success: false,
+        message: "خطا در تایید کد پیامکی و ورود به حساب کاربری.",
+      },
+      { status: 500 },
     );
   }
 }

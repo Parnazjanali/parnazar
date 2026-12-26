@@ -1,6 +1,6 @@
+import type { IncomingHttpHeaders } from "node:http";
 import http from "node:http";
 import https from "node:https";
-import type { IncomingHttpHeaders } from "node:http";
 import type PocketBase from "pocketbase";
 import { createAuditLog } from "@/lib/audit-log";
 import { escapePbFilterValue } from "@/lib/sms-auth-store";
@@ -37,8 +37,10 @@ export type GoldSyncResult = {
   error?: string;
 };
 
-export type GoldApiProviderType = "brsapi" | "tgju" | "navasan" | "generic_json";
-export type GoldApiAuthType = "none" | "env_brs" | "query" | "bearer" | "header";
+export type GoldApiProviderType =
+  "brsapi" | "tgju" | "navasan" | "generic_json";
+export type GoldApiAuthType =
+  "none" | "env_brs" | "query" | "bearer" | "header";
 
 export interface GoldApiResponseMapping {
   dataPath?: string;
@@ -168,7 +170,9 @@ export function validateExternalApiUrl(rawUrl: string): URL {
   try {
     parsed = new URL(String(rawUrl || "").trim());
   } catch {
-    throw new Error("آدرس API معتبر نیست (باید با https:// یا http:// شروع شود).");
+    throw new Error(
+      "آدرس API معتبر نیست (باید با https:// یا http:// شروع شود).",
+    );
   }
 
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
@@ -193,7 +197,9 @@ export function validateExternalApiUrl(rawUrl: string): URL {
     host.startsWith("fd") ||
     host.startsWith("fe80:")
   ) {
-    throw new Error("استفاده از آدرس‌های داخلی یا شبکه لوکال برای API خارجی مجاز نیست.");
+    throw new Error(
+      "استفاده از آدرس‌های داخلی یا شبکه لوکال برای API خارجی مجاز نیست.",
+    );
   }
 
   return parsed;
@@ -205,7 +211,7 @@ function requestUrlText(
     method?: "GET" | "POST";
     headers?: Record<string, string>;
     timeoutMs?: number;
-  } = {}
+  } = {},
 ): Promise<{
   statusCode: number;
   headers: IncomingHttpHeaders;
@@ -258,7 +264,11 @@ function requestUrlText(
         res.on("data", (chunk: string) => {
           totalBytes += Buffer.byteLength(chunk, "utf8");
           if (totalBytes > maxBytes) {
-            req.destroy(new Error("حجم پاسخ دریافتی از API بیش از حد مجاز (۸ مگابایت) است."));
+            req.destroy(
+              new Error(
+                "حجم پاسخ دریافتی از API بیش از حد مجاز (۸ مگابایت) است.",
+              ),
+            );
             return;
           }
           body += chunk;
@@ -270,23 +280,32 @@ function requestUrlText(
             body,
           });
         });
-      }
+      },
     );
 
     req.on("timeout", () => {
-      req.destroy(new Error(`پاسخگویی API بیش از ${Math.round(timeoutMs / 1000)} ثانیه طول کشید.`));
+      req.destroy(
+        new Error(
+          `پاسخگویی API بیش از ${Math.round(timeoutMs / 1000)} ثانیه طول کشید.`,
+        ),
+      );
     });
     req.on("error", reject);
     req.end();
   });
 }
 
-function normalizePriceScale(symbol: string, rawVal: number, unitScale: number): number {
+function normalizePriceScale(
+  symbol: string,
+  rawVal: number,
+  unitScale: number,
+): number {
   if (!Number.isFinite(rawVal) || rawVal <= 0) return 0;
   if (symbol === "XAUUSD") {
     return Number(rawVal.toFixed(2));
   }
-  const scaled = rawVal * (Number.isFinite(unitScale) && unitScale > 0 ? unitScale : 1);
+  const scaled =
+    rawVal * (Number.isFinite(unitScale) && unitScale > 0 ? unitScale : 1);
   return Math.round(scaled);
 }
 
@@ -301,7 +320,8 @@ function getValueByPath(root: unknown, dotPath: string): unknown {
     if (cur === null || typeof cur !== "object") return undefined;
     if (Array.isArray(cur)) {
       const idx = Number(part);
-      if (!Number.isInteger(idx) || idx < 0 || idx >= cur.length) return undefined;
+      if (!Number.isInteger(idx) || idx < 0 || idx >= cur.length)
+        return undefined;
       cur = cur[idx];
     } else {
       cur = (cur as Record<string, unknown>)[part];
@@ -314,9 +334,10 @@ function collectSampleKeys(
   obj: unknown,
   prefix = "",
   out: Array<{ key: string; sample: string }> = [],
-  depth = 0
+  depth = 0,
 ): Array<{ key: string; sample: string }> {
-  if (out.length >= 40 || obj === null || obj === undefined || depth > 3) return out;
+  if (out.length >= 40 || obj === null || obj === undefined || depth > 3)
+    return out;
 
   if (Array.isArray(obj)) {
     if (obj.length > 0 && typeof obj[0] === "object" && obj[0] !== null) {
@@ -334,9 +355,19 @@ function collectSampleKeys(
       if (v !== null && typeof v === "object") {
         // Summary hint for TGJU/Navasan-like objects containing p or value/price
         const rec = v as Record<string, unknown>;
-        if (!Array.isArray(v) && (rec.p !== undefined || rec.price !== undefined || rec.value !== undefined)) {
+        if (
+          !Array.isArray(v) &&
+          (rec.p !== undefined ||
+            rec.price !== undefined ||
+            rec.value !== undefined)
+        ) {
           const val = rec.p ?? rec.price ?? rec.value;
-          const fieldSuffix = rec.p !== undefined ? "p" : rec.price !== undefined ? "price" : "value";
+          const fieldSuffix =
+            rec.p !== undefined
+              ? "p"
+              : rec.price !== undefined
+                ? "price"
+                : "value";
           out.push({
             key: `${nextKey}.${fieldSuffix}`,
             sample: String(val).slice(0, 60),
@@ -365,7 +396,7 @@ function buildPreviewItem(
     market_date?: string;
     market_time?: string;
     time_unix?: number;
-  } = {}
+  } = {},
 ): GoldRatePreviewItem {
   const meta = SYMBOL_LABELS[symbol] || { name: symbol, unit: "تومان" };
   const changePercent = Number.isFinite(options.change_percent)
@@ -387,8 +418,12 @@ function buildPreviewItem(
     change_percent: changePercent,
     unit: String(options.unit || meta.unit),
     sign,
-    market_date: String(options.market_date || new Date().toLocaleDateString("fa-IR")),
-    market_time: String(options.market_time || new Date().toLocaleTimeString("fa-IR")),
+    market_date: String(
+      options.market_date || new Date().toLocaleDateString("fa-IR"),
+    ),
+    market_time: String(
+      options.market_time || new Date().toLocaleTimeString("fa-IR"),
+    ),
     time_unix:
       Number.isFinite(options.time_unix) && Number(options.time_unix) > 0
         ? Number(options.time_unix)
@@ -399,14 +434,16 @@ function buildPreviewItem(
 function parseBrsPayload(data: unknown, unitScale = 1): GoldRatePreviewItem[] {
   const resp = data as BrsResponse;
   if (resp?.successful === false) {
-    throw new Error(resp.message_error || "BRS API درخواست را ناموفق اعلام کرد.");
+    throw new Error(
+      resp.message_error || "BRS API درخواست را ناموفق اعلام کرد.",
+    );
   }
 
   const rawList = Array.isArray(resp?.gold)
     ? resp.gold
     : Array.isArray(data)
-    ? (data as BrsItem[])
-    : [];
+      ? (data as BrsItem[])
+      : [];
 
   const items: GoldRatePreviewItem[] = [];
   for (const raw of rawList) {
@@ -418,7 +455,9 @@ function parseBrsPayload(data: unknown, unitScale = 1): GoldRatePreviewItem[] {
 
     items.push(
       buildPreviewItem(symbol, price, {
-        name: String(raw.name || raw.name_en || SYMBOL_LABELS[symbol]?.name || symbol),
+        name: String(
+          raw.name || raw.name_en || SYMBOL_LABELS[symbol]?.name || symbol,
+        ),
         change_value: toNumber(raw.change_value),
         change_percent: toNumber(raw.change_percent),
         unit: String(raw.unit || SYMBOL_LABELS[symbol]?.unit || "تومان"),
@@ -426,7 +465,7 @@ function parseBrsPayload(data: unknown, unitScale = 1): GoldRatePreviewItem[] {
         market_date: String(raw.date || new Date().toLocaleDateString("fa-IR")),
         market_time: String(raw.time || new Date().toLocaleTimeString("fa-IR")),
         time_unix: toNumber(raw.time_unix),
-      })
+      }),
     );
   }
 
@@ -441,7 +480,10 @@ const TGJU_KEY_MAP: Array<{ keys: string[]; symbol: string }> = [
   { keys: ["ons"], symbol: "XAUUSD" },
 ];
 
-function parseTgjuPayload(data: unknown, unitScale = 0.1): GoldRatePreviewItem[] {
+function parseTgjuPayload(
+  data: unknown,
+  unitScale = 0.1,
+): GoldRatePreviewItem[] {
   const root = data as Record<string, unknown>;
   const current =
     root?.current && typeof root.current === "object"
@@ -472,16 +514,22 @@ function parseTgjuPayload(data: unknown, unitScale = 0.1): GoldRatePreviewItem[]
     const rawChange = toNumber(matched.d ?? matched.change);
     const dt = String(matched.dt || "").toLowerCase();
     const dp = toNumber(matched.dp ?? matched.change_percent);
-    const signedPercent = dt === "low" ? -Math.abs(dp) : dt === "high" ? Math.abs(dp) : dp;
+    const signedPercent =
+      dt === "low" ? -Math.abs(dp) : dt === "high" ? Math.abs(dp) : dp;
     const signedChange =
       dt === "low"
         ? -Math.abs(normalizePriceScale(mapping.symbol, rawChange, scale))
         : normalizePriceScale(mapping.symbol, rawChange, scale);
 
     const ts = String(matched.ts || "").trim();
-    const marketDate = ts ? ts.split(" ")[0] : new Date().toLocaleDateString("fa-IR");
+    const marketDate = ts
+      ? ts.split(" ")[0]
+      : new Date().toLocaleDateString("fa-IR");
     const marketTime = String(
-      matched.t_en || matched.t || (ts ? ts.split(" ")[1] : "") || new Date().toLocaleTimeString("fa-IR")
+      matched.t_en ||
+        matched.t ||
+        (ts ? ts.split(" ")[1] : "") ||
+        new Date().toLocaleTimeString("fa-IR"),
     );
 
     items.push(
@@ -491,7 +539,7 @@ function parseTgjuPayload(data: unknown, unitScale = 0.1): GoldRatePreviewItem[]
         sign: dt === "low" ? "-" : dt === "high" ? "+" : "",
         market_date: marketDate,
         market_time: marketTime,
-      })
+      }),
     );
   }
 
@@ -499,10 +547,16 @@ function parseTgjuPayload(data: unknown, unitScale = 0.1): GoldRatePreviewItem[]
 }
 
 const NAVASAN_KEY_MAP: Array<{ keys: string[]; symbol: string }> = [
-  { keys: ["18ayar", "geram18", "gold_18k", "gold18", "tala_18"], symbol: "IR_GOLD_18K" },
+  {
+    keys: ["18ayar", "geram18", "gold_18k", "gold18", "tala_18"],
+    symbol: "IR_GOLD_18K",
+  },
   { keys: ["24ayar", "geram24", "gold_24k", "gold24"], symbol: "IR_GOLD_24K" },
   { keys: ["abshodeh", "mesghal", "mithqal"], symbol: "IR_GOLD_MELTED" },
-  { keys: ["silver_925", "silver925", "noghreh", "silver"], symbol: "IR_SILVER_925" },
+  {
+    keys: ["silver_925", "silver925", "noghreh", "silver"],
+    symbol: "IR_SILVER_925",
+  },
   { keys: ["ons", "xau", "xauusd"], symbol: "XAUUSD" },
 ];
 
@@ -517,7 +571,9 @@ function extractScalarOrPriceObj(entry: unknown): {
   if (entry && typeof entry === "object") {
     const rec = entry as Record<string, unknown>;
     return {
-      price: toNumber(rec.value ?? rec.price ?? rec.p ?? rec.amount ?? rec.rate),
+      price: toNumber(
+        rec.value ?? rec.price ?? rec.p ?? rec.amount ?? rec.rate,
+      ),
       change: toNumber(rec.change ?? rec.d ?? rec.diff),
       date: rec.date ? String(rec.date) : rec.ts ? String(rec.ts) : undefined,
     };
@@ -525,7 +581,10 @@ function extractScalarOrPriceObj(entry: unknown): {
   return { price: 0, change: 0 };
 }
 
-function parseNavasanPayload(data: unknown, unitScale = 1): GoldRatePreviewItem[] {
+function parseNavasanPayload(
+  data: unknown,
+  unitScale = 1,
+): GoldRatePreviewItem[] {
   const root = data as Record<string, unknown>;
   const target =
     root?.data && typeof root.data === "object" && !Array.isArray(root.data)
@@ -538,7 +597,7 @@ function parseNavasanPayload(data: unknown, unitScale = 1): GoldRatePreviewItem[
 
   const items: GoldRatePreviewItem[] = [];
   for (const mapping of NAVASAN_KEY_MAP) {
-    let found: unknown = undefined;
+    let found: unknown;
     for (const k of mapping.keys) {
       if (target[k] !== undefined) {
         found = target[k];
@@ -554,13 +613,17 @@ function parseNavasanPayload(data: unknown, unitScale = 1): GoldRatePreviewItem[
 
     items.push(
       buildPreviewItem(mapping.symbol, price, {
-        change_value: normalizePriceScale(mapping.symbol, extracted.change, scale),
+        change_value: normalizePriceScale(
+          mapping.symbol,
+          extracted.change,
+          scale,
+        ),
         change_percent:
           price > 0 && extracted.change !== 0
             ? Number(((extracted.change / extracted.price) * 100).toFixed(2))
             : 0,
         market_date: extracted.date || new Date().toLocaleDateString("fa-IR"),
-      })
+      }),
     );
   }
 
@@ -581,22 +644,49 @@ const GENERIC_ALIAS_MAP: Record<string, string[]> = {
     "price_18k",
     "price",
   ],
-  IR_GOLD_24K: ["IR_GOLD_24K", "ir_gold_24k", "gold24k", "gold_24k", "gold24", "geram24", "24ayar", "24k"],
-  IR_GOLD_MELTED: ["IR_GOLD_MELTED", "ir_gold_melted", "melted", "abshodeh", "mesghal", "mithqal"],
-  IR_SILVER_925: ["IR_SILVER_925", "ir_silver_925", "silver925", "silver_925", "silver", "noghreh"],
+  IR_GOLD_24K: [
+    "IR_GOLD_24K",
+    "ir_gold_24k",
+    "gold24k",
+    "gold_24k",
+    "gold24",
+    "geram24",
+    "24ayar",
+    "24k",
+  ],
+  IR_GOLD_MELTED: [
+    "IR_GOLD_MELTED",
+    "ir_gold_melted",
+    "melted",
+    "abshodeh",
+    "mesghal",
+    "mithqal",
+  ],
+  IR_SILVER_925: [
+    "IR_SILVER_925",
+    "ir_silver_925",
+    "silver925",
+    "silver_925",
+    "silver",
+    "noghreh",
+  ],
   XAUUSD: ["XAUUSD", "xauusd", "xau", "ons", "ounce", "gold_ounce"],
 };
 
 function parseGenericJsonPayload(
   data: unknown,
-  mapping?: GoldApiResponseMapping | null
+  mapping?: GoldApiResponseMapping | null,
 ): GoldRatePreviewItem[] {
   const unitScale =
-    mapping?.unitScale && Number.isFinite(Number(mapping.unitScale)) && Number(mapping.unitScale) > 0
+    mapping?.unitScale &&
+    Number.isFinite(Number(mapping.unitScale)) &&
+    Number(mapping.unitScale) > 0
       ? Number(mapping.unitScale)
       : 1;
 
-  const baseData = mapping?.dataPath ? getValueByPath(data, mapping.dataPath) : data;
+  const baseData = mapping?.dataPath
+    ? getValueByPath(data, mapping.dataPath)
+    : data;
   const itemsBySymbol = new Map<string, GoldRatePreviewItem>();
 
   // ۱. بررسی نگاشت دستی کاربر (Dot-path برای هر نماد روی کل پاسخ یا dataPath)
@@ -605,7 +695,8 @@ function parseGenericJsonPayload(
     const cleanPath = String(pathExpr || "").trim();
     if (!cleanPath || !GOLD_SYMBOLS.has(symbol)) continue;
 
-    const rawNode = getValueByPath(baseData, cleanPath) ?? getValueByPath(data, cleanPath);
+    const rawNode =
+      getValueByPath(baseData, cleanPath) ?? getValueByPath(data, cleanPath);
     const extracted = extractScalarOrPriceObj(rawNode);
     const scale = symbol === "XAUUSD" ? 1 : unitScale;
     const price = normalizePriceScale(symbol, extracted.price, scale);
@@ -615,7 +706,7 @@ function parseGenericJsonPayload(
         buildPreviewItem(symbol, price, {
           change_value: extracted.change,
           market_date: extracted.date,
-        })
+        }),
       );
     }
   }
@@ -628,19 +719,23 @@ function parseGenericJsonPayload(
   const arrayCandidate = Array.isArray(baseData)
     ? baseData
     : baseData && typeof baseData === "object"
-    ? (["gold", "items", "data", "rates", "results", "list"]
-        .map((k) => (baseData as Record<string, unknown>)[k])
-        .find((v) => Array.isArray(v)) as unknown[] | undefined)
-    : undefined;
+      ? (["gold", "items", "data", "rates", "results", "list"]
+          .map((k) => (baseData as Record<string, unknown>)[k])
+          .find((v) => Array.isArray(v)) as unknown[] | undefined)
+      : undefined;
 
   if (Array.isArray(arrayCandidate)) {
     for (const row of arrayCandidate) {
       if (!row || typeof row !== "object") continue;
       const rec = row as Record<string, unknown>;
-      const rawSym = String(rec.symbol || rec.code || rec.key || rec.slug || "").trim();
+      const rawSym = String(
+        rec.symbol || rec.code || rec.key || rec.slug || "",
+      ).trim();
       if (!rawSym) continue;
 
-      let matchedSymbol: string | undefined = GOLD_SYMBOLS.has(rawSym) ? rawSym : undefined;
+      let matchedSymbol: string | undefined = GOLD_SYMBOLS.has(rawSym)
+        ? rawSym
+        : undefined;
       if (!matchedSymbol) {
         const lower = rawSym.toLowerCase();
         for (const [stdSym, aliases] of Object.entries(GENERIC_ALIAS_MAP)) {
@@ -659,13 +754,20 @@ function parseGenericJsonPayload(
         itemsBySymbol.set(
           matchedSymbol,
           buildPreviewItem(matchedSymbol, price, {
-            name: String(rec.name || rec.title || SYMBOL_LABELS[matchedSymbol]?.name || matchedSymbol),
+            name: String(
+              rec.name ||
+                rec.title ||
+                SYMBOL_LABELS[matchedSymbol]?.name ||
+                matchedSymbol,
+            ),
             change_value: toNumber(rec.change_value ?? rec.change),
             change_percent: toNumber(rec.change_percent ?? rec.dp),
-            unit: String(rec.unit || SYMBOL_LABELS[matchedSymbol]?.unit || "تومان"),
+            unit: String(
+              rec.unit || SYMBOL_LABELS[matchedSymbol]?.unit || "تومان",
+            ),
             market_date: rec.date ? String(rec.date) : undefined,
             market_time: rec.time ? String(rec.time) : undefined,
-          })
+          }),
         );
       }
     }
@@ -678,7 +780,10 @@ function parseGenericJsonPayload(
   if (baseData && typeof baseData === "object" && !Array.isArray(baseData)) {
     const obj = baseData as Record<string, unknown>;
     if (obj.current && typeof obj.current === "object") {
-      const tgjuItems = parseTgjuPayload(obj, unitScale === 1 ? 0.1 : unitScale);
+      const tgjuItems = parseTgjuPayload(
+        obj,
+        unitScale === 1 ? 0.1 : unitScale,
+      );
       if (tgjuItems.length > 0) return tgjuItems;
     }
 
@@ -697,7 +802,7 @@ function parseGenericJsonPayload(
             buildPreviewItem(stdSym, price, {
               change_value: extracted.change,
               market_date: extracted.date,
-            })
+            }),
           );
           break;
         }
@@ -709,7 +814,7 @@ function parseGenericJsonPayload(
 }
 
 export async function testGoldApiSource(
-  source: GoldApiSourceConfig
+  source: GoldApiSourceConfig,
 ): Promise<GoldApiTestResult> {
   const startedAt = Date.now();
   const parsedUrl = validateExternalApiUrl(source.url);
@@ -720,7 +825,12 @@ export async function testGoldApiSource(
     for (const [k, v] of Object.entries(source.headersJson)) {
       const cleanKey = String(k || "").trim();
       const cleanVal = String(v || "").trim();
-      if (cleanKey && cleanVal && !/[\r\n]/.test(cleanKey) && !/[\r\n]/.test(cleanVal)) {
+      if (
+        cleanKey &&
+        cleanVal &&
+        !/[\r\n]/.test(cleanKey) &&
+        !/[\r\n]/.test(cleanVal)
+      ) {
         headers[cleanKey] = cleanVal;
       }
     }
@@ -730,11 +840,19 @@ export async function testGoldApiSource(
   if (authType === "env_brs") {
     effectiveKey = effectiveKey || (process.env.BRS_API_KEY || "").trim();
     if (!effectiveKey) {
-      throw new Error("کلید BRS_API_KEY در سرور تنظیم نشده و کلید اختصاصی هم وارد نشده است.");
+      throw new Error(
+        "کلید BRS_API_KEY در سرور تنظیم نشده و کلید اختصاصی هم وارد نشده است.",
+      );
     }
-    parsedUrl.searchParams.set(source.authParamName?.trim() || "key", effectiveKey);
+    parsedUrl.searchParams.set(
+      source.authParamName?.trim() || "key",
+      effectiveKey,
+    );
   } else if (authType === "query" && effectiveKey) {
-    parsedUrl.searchParams.set(source.authParamName?.trim() || "api_key", effectiveKey);
+    parsedUrl.searchParams.set(
+      source.authParamName?.trim() || "api_key",
+      effectiveKey,
+    );
   } else if (authType === "bearer" && effectiveKey) {
     headers.Authorization = `Bearer ${effectiveKey}`;
   } else if (authType === "header" && effectiveKey) {
@@ -752,12 +870,14 @@ export async function testGoldApiSource(
     let details = "";
     try {
       const errObj = JSON.parse(response.body) as Record<string, unknown>;
-      details = String(errObj.message_error || errObj.message || errObj.error || "");
+      details = String(
+        errObj.message_error || errObj.message || errObj.error || "",
+      );
     } catch {
       // ignore non-JSON error body
     }
     throw new Error(
-      `API با وضعیت HTTP ${response.statusCode} پاسخ داد${details ? `: ${details}` : "."}`
+      `API با وضعیت HTTP ${response.statusCode} پاسخ داد${details ? `: ${details}` : "."}`,
     );
   }
 
@@ -781,7 +901,6 @@ export async function testGoldApiSource(
     case "navasan":
       items = parseNavasanPayload(jsonData, unitScale ?? 1);
       break;
-    case "generic_json":
     default:
       items = parseGenericJsonPayload(jsonData, source.responseMapping);
       break;
@@ -789,7 +908,7 @@ export async function testGoldApiSource(
 
   if (items.length === 0) {
     throw new Error(
-      "پاسخ از API دریافت شد اما هیچ نرخ معتبر طلایی (بزرگ‌تر از صفر) در آن پیدا نشد. در صورت سفارشی بودن ساختار، نگاشت فیلدها را بررسی کنید."
+      "پاسخ از API دریافت شد اما هیچ نرخ معتبر طلایی (بزرگ‌تر از صفر) در آن پیدا نشد. در صورت سفارشی بودن ساختار، نگاشت فیلدها را بررسی کنید.",
     );
   }
 
@@ -803,7 +922,9 @@ export async function testGoldApiSource(
   };
 }
 
-export function serializeGoldSource(record: Record<string, unknown>): GoldApiSourcePublic {
+export function serializeGoldSource(
+  record: Record<string, unknown>,
+): GoldApiSourcePublic {
   const apiKey = String(record.apiKey || "").trim();
   const headersRaw = record.headersJson;
   const mappingRaw = record.responseMapping;
@@ -812,10 +933,12 @@ export function serializeGoldSource(record: Record<string, unknown>): GoldApiSou
     id: String(record.id || ""),
     name: String(record.name || ""),
     slug: String(record.slug || ""),
-    providerType: (String(record.providerType || "generic_json") as GoldApiProviderType),
+    providerType: String(
+      record.providerType || "generic_json",
+    ) as GoldApiProviderType,
     url: String(record.url || ""),
     method: record.method === "POST" ? "POST" : "GET",
-    authType: (String(record.authType || "none") as GoldApiAuthType),
+    authType: String(record.authType || "none") as GoldApiAuthType,
     authParamName: String(record.authParamName || ""),
     hasApiKey: Boolean(apiKey),
     apiKeyMasked: maskApiKey(apiKey),
@@ -874,7 +997,8 @@ const DEFAULT_BUILTIN_SOURCES: GoldApiSourceConfig[] = [
     isBuiltin: true,
     priority: 2,
     lastStatus: "untested",
-    notes: "دریافت مستقیم مظنه ۱۸ و ۲۴ عیار، آب‌شده، نقره ۹۲۵ و انس جهانی از تابلوی TGJU (تبدیل خودکار ریال به تومان).",
+    notes:
+      "دریافت مستقیم مظنه ۱۸ و ۲۴ عیار، آب‌شده، نقره ۹۲۵ و انس جهانی از تابلوی TGJU (تبدیل خودکار ریال به تومان).",
   },
   {
     name: "وب‌سرویس نوسان (Navasan)",
@@ -890,13 +1014,16 @@ const DEFAULT_BUILTIN_SOURCES: GoldApiSourceConfig[] = [
     isBuiltin: true,
     priority: 3,
     lastStatus: "untested",
-    notes: "منبع جایگزین نوسان؛ پیش از انتخاب به عنوان منبع فعال، کلید API خود را وارد و تست کنید.",
+    notes:
+      "منبع جایگزین نوسان؛ پیش از انتخاب به عنوان منبع فعال، کلید API خود را وارد و تست کنید.",
   },
 ];
 
 let collectionEnsurePromise: Promise<void> | null = null;
 
-export async function ensureGoldApiSourcesCollection(pb: PocketBase): Promise<void> {
+export async function ensureGoldApiSourcesCollection(
+  pb: PocketBase,
+): Promise<void> {
   if (collectionEnsurePromise) {
     return collectionEnsurePromise;
   }
@@ -904,7 +1031,9 @@ export async function ensureGoldApiSourcesCollection(pb: PocketBase): Promise<vo
   collectionEnsurePromise = (async () => {
     let exists = true;
     try {
-      await pb.collections.getOne(GOLD_API_SOURCES_COLLECTION, { requestKey: null });
+      await pb.collections.getOne(GOLD_API_SOURCES_COLLECTION, {
+        requestKey: null,
+      });
     } catch {
       exists = false;
     }
@@ -939,11 +1068,21 @@ export async function ensureGoldApiSourcesCollection(pb: PocketBase): Promise<vo
             { name: "lastSample18k", type: "number" },
             { name: "lastError", type: "text" },
             { name: "notes", type: "text" },
-            { name: "created", type: "autodate", onCreate: true, onUpdate: false },
-            { name: "updated", type: "autodate", onCreate: true, onUpdate: true },
+            {
+              name: "created",
+              type: "autodate",
+              onCreate: true,
+              onUpdate: false,
+            },
+            {
+              name: "updated",
+              type: "autodate",
+              onCreate: true,
+              onUpdate: true,
+            },
           ],
         },
-        { requestKey: null }
+        { requestKey: null },
       );
     }
 
@@ -962,7 +1101,7 @@ export async function ensureGoldApiSourcesCollection(pb: PocketBase): Promise<vo
             lastSample18k: 0,
             lastError: "",
           },
-          { requestKey: null }
+          { requestKey: null },
         );
       }
     }
@@ -973,17 +1112,21 @@ export async function ensureGoldApiSourcesCollection(pb: PocketBase): Promise<vo
   return collectionEnsurePromise;
 }
 
-export async function listGoldApiSources(pb: PocketBase): Promise<GoldApiSourcePublic[]> {
+export async function listGoldApiSources(
+  pb: PocketBase,
+): Promise<GoldApiSourcePublic[]> {
   await ensureGoldApiSourcesCollection(pb);
   const records = await pb.collection(GOLD_API_SOURCES_COLLECTION).getFullList({
     sort: "priority",
     requestKey: null,
   });
-  return records.map((r) => serializeGoldSource(r as unknown as Record<string, unknown>));
+  return records.map((r) =>
+    serializeGoldSource(r as unknown as Record<string, unknown>),
+  );
 }
 
 export async function getActiveGoldApiSourceRecord(
-  pb: PocketBase
+  pb: PocketBase,
 ): Promise<Record<string, unknown> | null> {
   await ensureGoldApiSourcesCollection(pb);
   const records = await pb.collection(GOLD_API_SOURCES_COLLECTION).getFullList({
@@ -1020,7 +1163,7 @@ export async function fetchFromBrsApi(): Promise<BrsItem[]> {
 
 export async function syncGoldRatesWithPb(
   pb: PocketBase,
-  options?: { sourceId?: string; operatorName?: string }
+  options?: { sourceId?: string; operatorName?: string },
 ): Promise<{
   results: GoldSyncResult[];
   sourceName: string;
@@ -1044,14 +1187,19 @@ export async function syncGoldRatesWithPb(
         id: String(sourceRec.id),
         name: String(sourceRec.name || "API فعال"),
         slug: String(sourceRec.slug || "custom"),
-        providerType: String(sourceRec.providerType || "generic_json") as GoldApiProviderType,
+        providerType: String(
+          sourceRec.providerType || "generic_json",
+        ) as GoldApiProviderType,
         url: String(sourceRec.url || BRS_API_URL),
         method: sourceRec.method === "POST" ? "POST" : "GET",
         authType: String(sourceRec.authType || "none") as GoldApiAuthType,
         authParamName: String(sourceRec.authParamName || ""),
         apiKey: String(sourceRec.apiKey || ""),
         headersJson: (sourceRec.headersJson as Record<string, string>) || {},
-        responseMapping: (sourceRec.responseMapping as GoldApiResponseMapping) || { unitScale: 1 },
+        responseMapping:
+          (sourceRec.responseMapping as GoldApiResponseMapping) || {
+            unitScale: 1,
+          },
       }
     : {
         name: "مرجع مرکزی BRS API",
@@ -1064,13 +1212,18 @@ export async function syncGoldRatesWithPb(
         responseMapping: { unitScale: 1 },
       };
 
-  const sourceSlug = String(effectiveSource.slug || effectiveSource.providerType || "custom");
+  const sourceSlug = String(
+    effectiveSource.slug || effectiveSource.providerType || "custom",
+  );
   let testResult: GoldApiTestResult;
 
   try {
     testResult = await testGoldApiSource(effectiveSource);
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : "خطا در خواندن قیمت از API انتخاب‌شده";
+    const msg =
+      err instanceof Error
+        ? err.message
+        : "خطا در خواندن قیمت از API انتخاب‌شده";
     if (effectiveSource.id) {
       await pb
         .collection(GOLD_API_SOURCES_COLLECTION)
@@ -1081,7 +1234,7 @@ export async function syncGoldRatesWithPb(
             lastStatus: "error",
             lastError: msg.slice(0, 500),
           },
-          { requestKey: null }
+          { requestKey: null },
         )
         .catch(() => {});
     }
@@ -1093,7 +1246,11 @@ export async function syncGoldRatesWithPb(
   for (const item of testResult.items) {
     const symbol = String(item.symbol || "").trim();
     if (!symbol) {
-      results.push({ action: "skipped", symbol: "", error: "نماد نرخ خالی است." });
+      results.push({
+        action: "skipped",
+        symbol: "",
+        error: "نماد نرخ خالی است.",
+      });
       continue;
     }
 
@@ -1170,13 +1327,13 @@ export async function syncGoldRatesWithPb(
           lastSample18k: testResult.gold18kPrice || 0,
           lastError: "",
         },
-        { requestKey: null }
+        { requestKey: null },
       )
       .catch(() => {});
   }
 
   const updatedCount = results.filter(
-    (r) => r.action === "updated" || r.action === "created"
+    (r) => r.action === "updated" || r.action === "created",
   ).length;
 
   if (updatedCount > 0) {

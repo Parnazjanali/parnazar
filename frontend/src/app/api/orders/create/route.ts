@@ -1,14 +1,16 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
+import { createAuditLog } from "@/lib/audit-log";
 import { getAdminPb } from "@/lib/pocketbase";
 import { verifyRequestAuth } from "@/lib/server-auth";
 import {
+  type CheckoutCartInputItem,
   calculateServerOrderTotals,
   verifyOrderStockAvailable,
-  type CheckoutCartInputItem,
 } from "@/lib/server-order-pricing";
-import { createAuditLog } from "@/lib/audit-log";
 import { normalizeDigits, normalizeIranPhone } from "@/lib/sms-auth-store";
+import { isValidIranNationalId } from "@/lib/utils";
+import { resolveZarinpalConfig } from "@/lib/zarinpal";
 
 export const runtime = "nodejs";
 
@@ -17,8 +19,11 @@ export async function POST(request: Request) {
     const auth = await verifyRequestAuth(request);
     if (!auth) {
       return NextResponse.json(
-        { success: false, message: "جلسه کاربری شما نامعتبر یا منقضی شده است. لطفاً وارد شوید." },
-        { status: 401 }
+        {
+          success: false,
+          message: "جلسه کاربری شما نامعتبر یا منقضی شده است. لطفاً وارد شوید.",
+        },
+        { status: 401 },
       );
     }
 
@@ -27,47 +32,93 @@ export async function POST(request: Request) {
       ? (body.items as CheckoutCartInputItem[])
       : [];
     const shipping = (body?.shippingInfo || {}) as Record<string, unknown>;
-    const discountCode = typeof body?.discountCode === "string" ? body.discountCode : "";
+    const discountCode =
+      typeof body?.discountCode === "string" ? body.discountCode : "";
 
     const shippingFullName = String(shipping.fullName || "").trim();
     const rawShippingPhone = String(shipping.phone || "").trim();
     const shippingPhone =
       normalizeIranPhone(rawShippingPhone) ||
-      normalizeDigits(rawShippingPhone).replace(/[\s\-]/g, "");
+      normalizeDigits(rawShippingPhone).replace(/[\s-]/g, "");
     const shippingProvince = String(shipping.province || "").trim();
     const shippingCity = String(shipping.city || "").trim();
     const shippingAddressText = String(shipping.address || "").trim();
-    const shippingPostalCode = normalizeDigits(String(shipping.postalCode || ""))
+    const shippingPostalCode = normalizeDigits(
+      String(shipping.postalCode || ""),
+    )
       .replace(/\s/g, "")
       .trim();
-    const shippingAddressId = typeof shipping.id === "string" ? shipping.id.trim() : "";
+    const shippingNationalId = normalizeDigits(
+      String(shipping.nationalId || ""),
+    )
+      .replace(/\s/g, "")
+      .trim();
+    const shippingAddressId =
+      typeof shipping.id === "string" ? shipping.id.trim() : "";
 
     if (shippingFullName.length < 2) {
       return NextResponse.json(
-        { success: false, message: "نام و نام خانوادگی گیرنده باید معتبر باشد." },
-        { status: 400 }
+        {
+          success: false,
+          message: "نام و نام خانوادگی گیرنده باید معتبر باشد.",
+        },
+        { status: 400 },
       );
     }
 
     if (!/^09\d{9}$/.test(shippingPhone) || shippingPhone === "09120000000") {
       return NextResponse.json(
-        { success: false, message: "شماره تماس معتبر ۱۱ رقمی برای گیرنده الزامی است." },
-        { status: 400 }
+        {
+          success: false,
+          message: "شماره تماس معتبر ۱۱ رقمی برای گیرنده الزامی است.",
+        },
+        { status: 400 },
+      );
+    }
+
+    if (!shippingNationalId || !isValidIranNationalId(shippingNationalId)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "کد ملی واردشده معتبر نیست. لطفاً کد ملی ۱۰ رقمی صحیح را برای صدور فاکتور رسمی وارد کنید.",
+        },
+        { status: 400 },
       );
     }
 
     if (
-      shippingPostalCode &&
-      (!/^\d{10}$/.test(shippingPostalCode) || shippingPostalCode === "1234567890")
+      !shippingPostalCode ||
+      !/^\d{10}$/.test(shippingPostalCode) ||
+      shippingPostalCode === "1234567890"
     ) {
       return NextResponse.json(
-        { success: false, message: "کد پستی واردشده معتبر نیست (باید ۱۰ رقم معتبر باشد)." },
-        { status: 400 }
+        {
+          success: false,
+          message: "کد پستی ۱۰ رقمی معتبر برای ارسال بیمه‌شده الزامی است.",
+        },
+        { status: 400 },
       );
     }
 
     const adminPb = await getAdminPb();
     const userId = String(auth.record.id || "");
+
+    // پیش از ثبت سفارش، فعال بودن و تنظیمات درگاه پرداخت را بررسی کن تا سفارش سرگردان ساخته نشود
+    if (body?.paymentMethod !== "offline") {
+      try {
+        await resolveZarinpalConfig(adminPb);
+      } catch (gwErr) {
+        const gwMsg =
+          gwErr instanceof Error && gwErr.message
+            ? gwErr.message
+            : "درگاه پرداخت آنلاین در حال حاضر در دسترس نیست.";
+        return NextResponse.json(
+          { success: false, message: gwMsg },
+          { status: 503 },
+        );
+      }
+    }
 
     let resolvedAddressId = "";
     let resolvedProvince = shippingProvince;
@@ -83,7 +134,8 @@ export async function POST(request: Request) {
           String(addr.address || "").trim().length >= 5
         ) {
           resolvedAddressId = shippingAddressId;
-          resolvedProvince = resolvedProvince || String(addr.province || "").trim();
+          resolvedProvince =
+            resolvedProvince || String(addr.province || "").trim();
         }
       } catch {
         // Fallback to direct shipping fields below
@@ -100,9 +152,10 @@ export async function POST(request: Request) {
         return NextResponse.json(
           {
             success: false,
-            message: "لطفاً استان، شهر و نشانی کامل پستی را پیش از ثبت سفارش وارد کنید.",
+            message:
+              "لطفاً استان، شهر و نشانی کامل پستی را پیش از ثبت سفارش وارد کنید.",
           },
-          { status: 400 }
+          { status: 400 },
         );
       }
     }
@@ -110,17 +163,17 @@ export async function POST(request: Request) {
     const calculated = await calculateServerOrderTotals(
       adminPb,
       rawItems,
-      discountCode
+      discountCode,
     );
 
     const stockCheck = await verifyOrderStockAvailable(
       adminPb,
-      calculated.items as unknown as Record<string, unknown>[]
+      calculated.items as unknown as Record<string, unknown>[],
     );
     if (!stockCheck.ok) {
       return NextResponse.json(
         { success: false, message: stockCheck.message },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
@@ -135,9 +188,10 @@ export async function POST(request: Request) {
       shippingFullName,
       shippingPhone,
       shippingProvince: resolvedProvince || "ثبت نشده",
-      shippingPostalCode: shippingPostalCode || "",
+      shippingPostalCode,
+      shippingNationalId,
       shippingMethod: "پستی پیشتاز بیمه‌شده پرنا زر",
-      shippingCost: "رایگان",
+      shippingCost: `${calculated.shippingCost.toLocaleString("fa-IR")} تومان`,
       items: calculated.items,
       paidInstallments: [],
     };
@@ -159,7 +213,7 @@ export async function POST(request: Request) {
             isDefault: false,
             isActive: true,
           },
-          { requestKey: null }
+          { requestKey: null },
         );
         orderPayload.address = createdAddr.id;
       } catch {
@@ -199,7 +253,8 @@ export async function POST(request: Request) {
       error instanceof Error && error.message
         ? error.message
         : "خطای سرور هنگام محاسبه و ثبت سفارش.";
-    const status = message.includes("منقضی") || message.includes("همگام‌سازی") ? 503 : 400;
+    const status =
+      message.includes("منقضی") || message.includes("همگام‌سازی") ? 503 : 400;
     return NextResponse.json({ success: false, message }, { status });
   }
 }

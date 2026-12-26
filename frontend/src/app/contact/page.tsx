@@ -1,11 +1,5 @@
+import { AtSign, Clock3, MapPin, MessageCircle, Phone } from "lucide-react";
 import type { Metadata } from "next";
-import {
-  AtSign,
-  Clock3,
-  MapPin,
-  MessageCircle,
-  Phone,
-} from "lucide-react";
 import ContactForm from "@/components/ContactForm";
 
 export const metadata: Metadata = {
@@ -31,8 +25,8 @@ export default function ContactPage() {
           <div className="mx-auto mt-6 h-px w-20 bg-[#6E1226]/40" />
 
           <p className="mx-auto mt-8 max-w-2xl text-base leading-8 md:text-lg text-[#6E3A44]">
-            اگر سوالی درباره دست‌ساخته‌های طلا، نرخ روز طلا، ثبت سفارش یا
-            نحوه خرید دارید، خوشحال می‌شویم با شما در ارتباط باشیم.
+            اگر سوالی درباره دست‌ساخته‌های طلا، نرخ روز طلا، ثبت سفارش یا نحوه
+            خرید دارید، خوشحال می‌شویم با شما در ارتباط باشیم.
           </p>
         </div>
       </section>
@@ -47,8 +41,8 @@ export default function ContactPage() {
             </h2>
 
             <p className="mt-4 leading-8 text-[#6E3A44]">
-              برای دریافت مشاوره یا پیگیری سفارش، می‌توانید
-              از طریق راه‌های زیر با ما در ارتباط باشید.
+              برای دریافت مشاوره یا پیگیری سفارش، می‌توانید از طریق راه‌های زیر با
+              ما در ارتباط باشید.
             </p>
 
             <div className="mt-8 space-y-4">
@@ -129,9 +123,7 @@ export default function ContactPage() {
 
                 <div>
                   <p className="text-xs text-[#6E3A44]">اینستاگرام</p>
-                  <p className="mt-1 font-bold text-[#3B0B14]">
-                    parnazar.gold
-                  </p>
+                  <p className="mt-1 font-bold text-[#3B0B14]">parnazar.gold</p>
                 </div>
               </a>
             </div>
@@ -144,8 +136,8 @@ export default function ContactPage() {
             </h2>
 
             <p className="mt-4 leading-8 text-[#6E3A44]">
-              سوال یا درخواستی دارید؟ فرم زیر را پر کنید
-              تا بتوانیم با شما در ارتباط باشیم.
+              سوال یا درخواستی دارید؟ فرم زیر را پر کنید تا بتوانیم با شما در
+              ارتباط باشیم.
             </p>
 
             <ContactForm />

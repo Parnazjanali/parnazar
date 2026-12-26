@@ -8,13 +8,7 @@ const POCKETBASE_URL =
 export type AuditLogInput = {
   logCode?: string;
 
-  category:
-    | "price"
-    | "order"
-    | "stock"
-    | "auth"
-    | "settings"
-    | "invoice";
+  category: "price" | "order" | "stock" | "auth" | "settings" | "invoice";
 
   title: string;
   description?: string;

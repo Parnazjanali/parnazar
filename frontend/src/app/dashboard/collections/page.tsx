@@ -1,33 +1,36 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
-import Link from "next/link";
 import {
-  Sparkles,
-  Plus,
-  Trash2,
-  Edit3,
-  Search,
-  ExternalLink,
-  RefreshCw,
-  Gem,
-  CheckCircle2,
-  XCircle,
-  Eye,
-  Save,
-  X,
   AlertCircle,
-  Layers,
   ArrowUpDown,
+  Edit3,
+  ExternalLink,
+  Gem,
   Image as ImageIcon,
+  Layers,
+  Plus,
+  RefreshCw,
+  Save,
+  Search,
+  Sparkles,
+  Trash2,
+  X,
 } from "lucide-react";
+import Link from "next/link";
+import type React from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { pb } from "@/lib/pocketbase";
-import { recordAuditLogClient } from "@/lib/audit-client";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { recordAuditLogClient } from "@/lib/audit-client";
+import { pb } from "@/lib/pocketbase";
 import { cn } from "@/lib/utils";
 
 /* =========================================================
@@ -58,15 +61,20 @@ const PRESET_IMAGES = [
 
 export default function DashboardCollectionsPage() {
   const [collections, setCollections] = useState<ExclusiveCollectionItem[]>([]);
-  const [productCounts, setProductCounts] = useState<Record<string, number>>({});
+  const [productCounts, setProductCounts] = useState<Record<string, number>>(
+    {},
+  );
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [featuredFilter, setFeaturedFilter] = useState<"all" | "featured" | "standard">("all");
+  const [featuredFilter, setFeaturedFilter] = useState<
+    "all" | "featured" | "standard"
+  >("all");
 
   // Modal State
   const [modalOpen, setModalOpen] = useState(false);
-  const [editingCollection, setEditingCollection] = useState<ExclusiveCollectionItem | null>(null);
+  const [editingCollection, setEditingCollection] =
+    useState<ExclusiveCollectionItem | null>(null);
   const [saving, setSaving] = useState(false);
 
   // Form State
@@ -83,7 +91,8 @@ export default function DashboardCollectionsPage() {
 
   // Delete State
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [collectionToDelete, setCollectionToDelete] = useState<ExclusiveCollectionItem | null>(null);
+  const [collectionToDelete, setCollectionToDelete] =
+    useState<ExclusiveCollectionItem | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   /* =========================================================
@@ -93,13 +102,18 @@ export default function DashboardCollectionsPage() {
     try {
       setRefreshing(true);
       const [colList, prods] = await Promise.all([
-        pb.collection("exclusive_collections").getFullList<ExclusiveCollectionItem>({
-          sort: "sort_order",
-          requestKey: null,
-        }),
-        pb.collection("products").getFullList<{ id: string; collection_slug?: string }>({
-          requestKey: null,
-        }).catch(() => []),
+        pb
+          .collection("exclusive_collections")
+          .getFullList<ExclusiveCollectionItem>({
+            sort: "sort_order",
+            requestKey: null,
+          }),
+        pb
+          .collection("products")
+          .getFullList<{ id: string; collection_slug?: string }>({
+            requestKey: null,
+          })
+          .catch(() => []),
       ]);
 
       setCollections(colList);
@@ -126,7 +140,11 @@ export default function DashboardCollectionsPage() {
     // Subscribe to realtime updates
     try {
       pb.collection("exclusive_collections").subscribe("*", (e) => {
-        if (e.action === "create" || e.action === "update" || e.action === "delete") {
+        if (
+          e.action === "create" ||
+          e.action === "update" ||
+          e.action === "delete"
+        ) {
           fetchData();
         }
       });
@@ -136,7 +154,7 @@ export default function DashboardCollectionsPage() {
     } catch {
       // fallback
     }
-  }, []);
+  }, [fetchData]);
 
   /* =========================================================
      Open Add / Edit Modal
@@ -188,7 +206,10 @@ export default function DashboardCollectionsPage() {
     }
 
     // نرمال‌سازی اسلاگ به حروف کوچک و بدون فاصله
-    const normalizedSlug = formData.slug.trim().toLowerCase().replace(/\s+/g, "-");
+    const normalizedSlug = formData.slug
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, "-");
 
     setSaving(true);
     try {
@@ -204,7 +225,9 @@ export default function DashboardCollectionsPage() {
       };
 
       if (editingCollection) {
-        await pb.collection("exclusive_collections").update(editingCollection.id, payload);
+        await pb
+          .collection("exclusive_collections")
+          .update(editingCollection.id, payload);
         toast.success(`کالکشن «${payload.title}» با موفقیت ویرایش شد.`);
         recordAuditLogClient({
           category: "settings",
@@ -241,7 +264,9 @@ export default function DashboardCollectionsPage() {
     if (!collectionToDelete) return;
     setDeleting(true);
     try {
-      await pb.collection("exclusive_collections").delete(collectionToDelete.id);
+      await pb
+        .collection("exclusive_collections")
+        .delete(collectionToDelete.id);
       toast.success(`کالکشن «${collectionToDelete.title}» با موفقیت حذف شد.`);
       recordAuditLogClient({
         category: "settings",
@@ -278,18 +303,20 @@ export default function DashboardCollectionsPage() {
         featuredFilter === "all"
           ? true
           : featuredFilter === "featured"
-          ? c.featured === true
-          : c.featured !== true;
+            ? c.featured === true
+            : c.featured !== true;
 
       return matchSearch && matchFeatured;
     });
   }, [collections, searchQuery, featuredFilter]);
 
-  const totalProductsAssigned = Object.values(productCounts).reduce((a, b) => a + b, 0);
+  const totalProductsAssigned = Object.values(productCounts).reduce(
+    (a, b) => a + b,
+    0,
+  );
 
   return (
     <div className="space-y-8" dir="rtl">
-      
       {/* هدر بخش مدیریت کالکشن‌ها */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#3B0B14]/10 pb-6 dark:border-white/10">
         <div>
@@ -302,7 +329,8 @@ export default function DashboardCollectionsPage() {
             </h1>
           </div>
           <p className="text-xs sm:text-sm text-[#6E3A44] dark:text-zinc-400">
-            تعریف و ویرایش مجموعه‌های انحصاری پرنا زر در پاکت‌بیس (جدول exclusive_collections) و اتصال به آثار ویترین.
+            تعریف و ویرایش مجموعه‌های انحصاری پرنا زر در پاکت‌بیس (جدول
+            exclusive_collections) و اتصال به آثار ویترین.
           </p>
         </div>
 
@@ -332,17 +360,24 @@ export default function DashboardCollectionsPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card className="rounded-2xl border-[#3B0B14]/10 bg-white/70 backdrop-blur-sm dark:border-white/10 dark:bg-[#1C080E]/70 shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">تعداد کل کالکشن‌ها</CardDescription>
+            <CardDescription className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
+              تعداد کل کالکشن‌ها
+            </CardDescription>
             <CardTitle className="text-2xl font-black text-[#3B0B14] dark:text-white font-mono flex items-center justify-between">
               <span>{collections.length}</span>
-              <Layers size={22} className="text-[#8B142D] dark:text-[#DFB76C] opacity-80" />
+              <Layers
+                size={22}
+                className="text-[#8B142D] dark:text-[#DFB76C] opacity-80"
+              />
             </CardTitle>
           </CardHeader>
         </Card>
 
         <Card className="rounded-2xl border-[#3B0B14]/10 bg-white/70 backdrop-blur-sm dark:border-white/10 dark:bg-[#1C080E]/70 shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">کالکشن‌های ویژه صفحه اصلی</CardDescription>
+            <CardDescription className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
+              کالکشن‌های ویژه صفحه اصلی
+            </CardDescription>
             <CardTitle className="text-2xl font-black text-[#3B0B14] dark:text-white font-mono flex items-center justify-between">
               <span>{collections.filter((c) => c.featured).length}</span>
               <Sparkles size={22} className="text-amber-500 opacity-90" />
@@ -352,10 +387,15 @@ export default function DashboardCollectionsPage() {
 
         <Card className="rounded-2xl border-[#3B0B14]/10 bg-white/70 backdrop-blur-sm dark:border-white/10 dark:bg-[#1C080E]/70 shadow-xs">
           <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">کل محصولات پیوند یافته</CardDescription>
+            <CardDescription className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
+              کل محصولات پیوند یافته
+            </CardDescription>
             <CardTitle className="text-2xl font-black text-[#3B0B14] dark:text-white font-mono flex items-center justify-between">
               <span>{totalProductsAssigned} اثر</span>
-              <Gem size={22} className="text-[#8B142D] dark:text-[#DFB76C] opacity-80" />
+              <Gem
+                size={22}
+                className="text-[#8B142D] dark:text-[#DFB76C] opacity-80"
+              />
             </CardTitle>
           </CardHeader>
         </Card>
@@ -364,7 +404,10 @@ export default function DashboardCollectionsPage() {
       {/* فیلتر و جستجو */}
       <div className="flex flex-col sm:flex-row gap-3 items-center justify-between bg-white dark:bg-[#1C080E] p-4 rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 shadow-xs">
         <div className="relative w-full sm:w-80">
-          <Search size={16} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6E3A44] dark:text-zinc-400" />
+          <Search
+            size={16}
+            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6E3A44] dark:text-zinc-400"
+          />
           <Input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -374,7 +417,9 @@ export default function DashboardCollectionsPage() {
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          <span className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400 shrink-0">فیلتر وضعیت:</span>
+          <span className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400 shrink-0">
+            فیلتر وضعیت:
+          </span>
           <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto">
             <Button
               size="sm"
@@ -382,7 +427,8 @@ export default function DashboardCollectionsPage() {
               onClick={() => setFeaturedFilter("all")}
               className={cn(
                 "rounded-xl text-xs h-8 px-3",
-                featuredFilter === "all" && "bg-[#3B0B14] text-white dark:bg-[#DFB76C] dark:text-[#140508]"
+                featuredFilter === "all" &&
+                  "bg-[#3B0B14] text-white dark:bg-[#DFB76C] dark:text-[#140508]",
               )}
             >
               همه ({collections.length})
@@ -393,7 +439,8 @@ export default function DashboardCollectionsPage() {
               onClick={() => setFeaturedFilter("featured")}
               className={cn(
                 "rounded-xl text-xs h-8 px-3",
-                featuredFilter === "featured" && "bg-[#3B0B14] text-white dark:bg-[#DFB76C] dark:text-[#140508]"
+                featuredFilter === "featured" &&
+                  "bg-[#3B0B14] text-white dark:bg-[#DFB76C] dark:text-[#140508]",
               )}
             >
               ویژه صفحه اصلی
@@ -404,7 +451,8 @@ export default function DashboardCollectionsPage() {
               onClick={() => setFeaturedFilter("standard")}
               className={cn(
                 "rounded-xl text-xs h-8 px-3",
-                featuredFilter === "standard" && "bg-[#3B0B14] text-white dark:bg-[#DFB76C] dark:text-[#140508]"
+                featuredFilter === "standard" &&
+                  "bg-[#3B0B14] text-white dark:bg-[#DFB76C] dark:text-[#140508]",
               )}
             >
               عادی
@@ -420,9 +468,16 @@ export default function DashboardCollectionsPage() {
         </div>
       ) : filteredCollections.length === 0 ? (
         <div className="py-16 text-center rounded-2xl border border-dashed border-[#3B0B14]/20 bg-white/50 dark:bg-black/20 p-8 space-y-3">
-          <Gem size={36} className="mx-auto text-[#8B142D] dark:text-[#DFB76C] opacity-50" />
-          <p className="text-sm font-bold text-[#3B0B14] dark:text-white">کالکشنی یافت نشد.</p>
-          <p className="text-xs text-[#6E3A44] dark:text-zinc-400">می‌توانید اولین کالکشن اختصاصی را با دکمه بالا ثبت کنید.</p>
+          <Gem
+            size={36}
+            className="mx-auto text-[#8B142D] dark:text-[#DFB76C] opacity-50"
+          />
+          <p className="text-sm font-bold text-[#3B0B14] dark:text-white">
+            کالکشنی یافت نشد.
+          </p>
+          <p className="text-xs text-[#6E3A44] dark:text-zinc-400">
+            می‌توانید اولین کالکشن اختصاصی را با دکمه بالا ثبت کنید.
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -496,7 +551,10 @@ export default function DashboardCollectionsPage() {
                       onClick={() => handleOpenEditModal(col)}
                       className="rounded-xl h-8 px-2.5 text-xs font-bold border-[#3B0B14]/20 hover:border-[#8B142D] hover:bg-[#8B142D]/10"
                     >
-                      <Edit3 size={13} className="ml-1 text-[#8B142D] dark:text-[#DFB76C]" />
+                      <Edit3
+                        size={13}
+                        className="ml-1 text-[#8B142D] dark:text-[#DFB76C]"
+                      />
                       ویرایش
                     </Button>
 
@@ -534,14 +592,15 @@ export default function DashboardCollectionsPage() {
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
           <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#140508] rounded-3xl border border-[#3B0B14]/15 dark:border-white/15 p-6 sm:p-8 shadow-2xl space-y-6">
-            
             <div className="flex items-center justify-between border-b border-[#3B0B14]/10 dark:border-white/10 pb-4">
               <div className="flex items-center gap-2">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#8B142D]/15 text-[#8B142D] dark:bg-[#DFB76C]/15 dark:text-[#DFB76C]">
                   {editingCollection ? <Edit3 size={18} /> : <Plus size={18} />}
                 </span>
                 <h2 className="text-lg font-black text-[#3B0B14] dark:text-white font-heading">
-                  {editingCollection ? `ویرایش «${editingCollection.title}»` : "افزودن کالکشن اختصاصی جدید"}
+                  {editingCollection
+                    ? `ویرایش «${editingCollection.title}»`
+                    : "افزودن کالکشن اختصاصی جدید"}
                 </h2>
               </div>
               <button
@@ -554,7 +613,6 @@ export default function DashboardCollectionsPage() {
 
             <form onSubmit={handleSave} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                
                 {/* نام فارسی کالکشن */}
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200">
@@ -563,7 +621,9 @@ export default function DashboardCollectionsPage() {
                   <Input
                     required
                     value={formData.title}
-                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, title: e.target.value })
+                    }
                     placeholder="مثلاً: کالکشن نسیما"
                     className="rounded-xl text-xs"
                   />
@@ -578,7 +638,9 @@ export default function DashboardCollectionsPage() {
                     required
                     dir="ltr"
                     value={formData.slug}
-                    onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, slug: e.target.value })
+                    }
                     placeholder="e.g. nasima"
                     className="rounded-xl text-xs font-mono text-left"
                   />
@@ -586,7 +648,6 @@ export default function DashboardCollectionsPage() {
                     آدرس صفحه: /collections/{formData.slug || "slug"}
                   </span>
                 </div>
-
               </div>
 
               {/* عنوان فرعی / شعار */}
@@ -596,7 +657,9 @@ export default function DashboardCollectionsPage() {
                 </label>
                 <Input
                   value={formData.subtitle}
-                  onChange={(e) => setFormData({ ...formData, subtitle: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, subtitle: e.target.value })
+                  }
                   placeholder="مثلاً: لطافت باد ملایم و انحناهای طلایی"
                   className="rounded-xl text-xs"
                 />
@@ -610,7 +673,9 @@ export default function DashboardCollectionsPage() {
                 <textarea
                   rows={2}
                   value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, description: e.target.value })
+                  }
                   placeholder="شرح کوتاه کالکشن برای نمایش در ویترین و سئو..."
                   className="w-full p-3 rounded-xl border border-input bg-transparent text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 />
@@ -624,7 +689,9 @@ export default function DashboardCollectionsPage() {
                 <textarea
                   rows={4}
                   value={formData.story}
-                  onChange={(e) => setFormData({ ...formData, story: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, story: e.target.value })
+                  }
                   placeholder="روایت کامل هنری، منبع الهام و فلسفه آفرینش این کالکشن..."
                   className="w-full p-3 rounded-xl border border-input bg-transparent text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 />
@@ -634,10 +701,15 @@ export default function DashboardCollectionsPage() {
               <div className="space-y-2 border border-[#3B0B14]/10 dark:border-white/10 p-3.5 rounded-2xl bg-[#FAF8F5]/60 dark:bg-black/20">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200 flex items-center gap-1.5">
-                    <ImageIcon size={14} className="text-[#8B142D] dark:text-[#DFB76C]" />
+                    <ImageIcon
+                      size={14}
+                      className="text-[#8B142D] dark:text-[#DFB76C]"
+                    />
                     <span>آدرس تصویر کاور کالکشن</span>
                   </label>
-                  <span className="text-[10.5px] text-[#6E3A44] dark:text-zinc-400">پیش‌فرض‌های سریع زیر:</span>
+                  <span className="text-[10.5px] text-[#6E3A44] dark:text-zinc-400">
+                    پیش‌فرض‌های سریع زیر:
+                  </span>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
@@ -645,12 +717,14 @@ export default function DashboardCollectionsPage() {
                     <button
                       key={img.url}
                       type="button"
-                      onClick={() => setFormData({ ...formData, image: img.url })}
+                      onClick={() =>
+                        setFormData({ ...formData, image: img.url })
+                      }
                       className={cn(
                         "text-[10.5px] px-2.5 py-1 rounded-lg border transition font-bold cursor-pointer",
                         formData.image === img.url
                           ? "bg-[#3B0B14] text-white border-[#3B0B14] dark:bg-[#DFB76C] dark:text-[#140508]"
-                          : "bg-white dark:bg-zinc-800 text-[#3B0B14] dark:text-zinc-200 border-zinc-200 dark:border-zinc-700 hover:border-[#8B142D]"
+                          : "bg-white dark:bg-zinc-800 text-[#3B0B14] dark:text-zinc-200 border-zinc-200 dark:border-zinc-700 hover:border-[#8B142D]",
                       )}
                     >
                       {img.label}
@@ -661,7 +735,9 @@ export default function DashboardCollectionsPage() {
                 <Input
                   dir="ltr"
                   value={formData.image}
-                  onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, image: e.target.value })
+                  }
                   placeholder="/banner.webp یا آدرس اینترنتی تصویر"
                   className="rounded-xl text-xs font-mono text-left"
                 />
@@ -669,7 +745,6 @@ export default function DashboardCollectionsPage() {
 
               {/* تنظیمات نمایش و اولویت */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200 flex items-center gap-1">
                     <ArrowUpDown size={13} />
@@ -679,7 +754,12 @@ export default function DashboardCollectionsPage() {
                     type="number"
                     min={1}
                     value={formData.sort_order}
-                    onChange={(e) => setFormData({ ...formData, sort_order: Number(e.target.value) || 1 })}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        sort_order: Number(e.target.value) || 1,
+                      })
+                    }
                     className="rounded-xl text-xs font-mono"
                   />
                 </div>
@@ -689,7 +769,9 @@ export default function DashboardCollectionsPage() {
                     <input
                       type="checkbox"
                       checked={formData.featured}
-                      onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, featured: e.target.checked })
+                      }
                       className="w-4 h-4 rounded border-gray-300 text-[#3B0B14] focus:ring-[#8B142D] accent-[#3B0B14] dark:accent-[#DFB76C]"
                     />
                     <span className="text-xs font-bold text-[#3B0B14] dark:text-zinc-200">
@@ -697,7 +779,6 @@ export default function DashboardCollectionsPage() {
                     </span>
                   </label>
                 </div>
-
               </div>
 
               {/* دکمه‌های فرم */}
@@ -716,12 +797,16 @@ export default function DashboardCollectionsPage() {
                   className="rounded-xl bg-[#3B0B14] hover:bg-[#8B142D] text-white dark:bg-[#DFB76C] dark:text-[#140508] dark:hover:bg-[#EAD9A0] text-xs font-bold gap-1.5 shadow-md"
                 >
                   <Save size={15} />
-                  <span>{saving ? "در حال ذخیره..." : editingCollection ? "ذخیره تغییرات" : "ثبت کالکشن"}</span>
+                  <span>
+                    {saving
+                      ? "در حال ذخیره..."
+                      : editingCollection
+                        ? "ذخیره تغییرات"
+                        : "ثبت کالکشن"}
+                  </span>
                 </Button>
               </div>
-
             </form>
-
           </div>
         </div>
       )}
@@ -740,12 +825,22 @@ export default function DashboardCollectionsPage() {
                 <h3 className="text-base font-black font-heading text-[#3B0B14] dark:text-white">
                   حذف کالکشن
                 </h3>
-                <p className="text-xs text-[#6E3A44] dark:text-zinc-400">این عملیات قابل بازگشت نیست.</p>
+                <p className="text-xs text-[#6E3A44] dark:text-zinc-400">
+                  این عملیات قابل بازگشت نیست.
+                </p>
               </div>
             </div>
 
             <p className="text-xs sm:text-sm text-[#3B0B14] dark:text-zinc-200 leading-relaxed">
-              آیا از حذف کالکشن «<strong className="font-bold text-rose-600">{collectionToDelete.title}</strong>» با نامک <span className="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">{collectionToDelete.slug}</span> اطمینان دارید؟
+              آیا از حذف کالکشن «
+              <strong className="font-bold text-rose-600">
+                {collectionToDelete.title}
+              </strong>
+              » با نامک{" "}
+              <span className="font-mono text-xs bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded">
+                {collectionToDelete.slug}
+              </span>{" "}
+              اطمینان دارید؟
             </p>
 
             <div className="flex items-center justify-end gap-2.5 pt-3">
@@ -774,7 +869,6 @@ export default function DashboardCollectionsPage() {
           </div>
         </div>
       )}
-
     </div>
   );
 }

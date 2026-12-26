@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Activity,
   AlertCircle,
@@ -20,13 +19,11 @@ import {
   SlidersHorizontal,
   Trash2,
 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-
-import pb from "@/lib/pocketbase";
-import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -35,10 +32,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import pb from "@/lib/pocketbase";
 import { cn } from "@/lib/utils";
 
-export type GoldApiProviderType = "brsapi" | "tgju" | "navasan" | "generic_json";
-export type GoldApiAuthType = "none" | "env_brs" | "query" | "bearer" | "header";
+export type GoldApiProviderType =
+  "brsapi" | "tgju" | "navasan" | "generic_json";
+export type GoldApiAuthType =
+  "none" | "env_brs" | "query" | "bearer" | "header";
 
 export interface GoldApiResponseMapping {
   dataPath?: string;
@@ -92,7 +93,10 @@ interface TestPreviewState {
 interface GoldApiSourcesPanelProps {
   currentGold18kPrice?: number;
   onSourceChanged?: (activeSource: GoldApiSourcePublic | null) => void;
-  onRatesSynced?: (info?: { sourceName?: string; count?: number }) => Promise<void> | void;
+  onRatesSynced?: (info?: {
+    sourceName?: string;
+    count?: number;
+  }) => Promise<void> | void;
 }
 
 const PROVIDER_LABELS: Record<GoldApiProviderType, string> = {
@@ -102,12 +106,36 @@ const PROVIDER_LABELS: Record<GoldApiProviderType, string> = {
   generic_json: "JSON عمومی / سفارشی",
 };
 
-const MAPPING_FIELDS: Array<{ symbol: string; label: string; placeholder: string }> = [
-  { symbol: "IR_GOLD_18K", label: "طلای ۱۸ عیار", placeholder: "مثلاً: gold18.price یا geram18.p" },
-  { symbol: "IR_GOLD_24K", label: "طلای ۲۴ عیار", placeholder: "مثلاً: gold24.price یا geram24.p" },
-  { symbol: "IR_GOLD_MELTED", label: "طلای آب‌شده", placeholder: "مثلاً: melted.price یا mesghal.p" },
-  { symbol: "IR_SILVER_925", label: "نقره ۹۲۵", placeholder: "مثلاً: silver925.price" },
-  { symbol: "XAUUSD", label: "انس جهانی طلا", placeholder: "مثلاً: xauusd.price یا ons.p" },
+const MAPPING_FIELDS: Array<{
+  symbol: string;
+  label: string;
+  placeholder: string;
+}> = [
+  {
+    symbol: "IR_GOLD_18K",
+    label: "طلای ۱۸ عیار",
+    placeholder: "مثلاً: gold18.price یا geram18.p",
+  },
+  {
+    symbol: "IR_GOLD_24K",
+    label: "طلای ۲۴ عیار",
+    placeholder: "مثلاً: gold24.price یا geram24.p",
+  },
+  {
+    symbol: "IR_GOLD_MELTED",
+    label: "طلای آب‌شده",
+    placeholder: "مثلاً: melted.price یا mesghal.p",
+  },
+  {
+    symbol: "IR_SILVER_925",
+    label: "نقره ۹۲۵",
+    placeholder: "مثلاً: silver925.price",
+  },
+  {
+    symbol: "XAUUSD",
+    label: "انس جهانی طلا",
+    placeholder: "مثلاً: xauusd.price یا ons.p",
+  },
 ];
 
 function formatPrice(value: number) {
@@ -143,9 +171,11 @@ export default function GoldApiSourcesPanel({
 
   /* Add / Edit API Modal */
   const [editorOpen, setEditorOpen] = useState(false);
-  const [editingSource, setEditingSource] = useState<GoldApiSourcePublic | null>(null);
+  const [editingSource, setEditingSource] =
+    useState<GoldApiSourcePublic | null>(null);
   const [formName, setFormName] = useState("");
-  const [formProvider, setFormProvider] = useState<GoldApiProviderType>("generic_json");
+  const [formProvider, setFormProvider] =
+    useState<GoldApiProviderType>("generic_json");
   const [formUrl, setFormUrl] = useState("");
   const [formMethod, setFormMethod] = useState<"GET" | "POST">("GET");
   const [formAuthType, setFormAuthType] = useState<GoldApiAuthType>("none");
@@ -153,18 +183,22 @@ export default function GoldApiSourcesPanel({
   const [formApiKey, setFormApiKey] = useState("");
   const [formUnitScale, setFormUnitScale] = useState<"1" | "0.1">("1");
   const [formDataPath, setFormDataPath] = useState("");
-  const [formSymbolMappings, setFormSymbolMappings] = useState<Record<string, string>>({});
+  const [formSymbolMappings, setFormSymbolMappings] = useState<
+    Record<string, string>
+  >({});
   const [formNotes, setFormNotes] = useState("");
   const [showAdvancedMapping, setShowAdvancedMapping] = useState(false);
 
   const [editorTesting, setEditorTesting] = useState(false);
   const [editorSaving, setEditorSaving] = useState(false);
   const [editorError, setEditorError] = useState("");
-  const [editorPreview, setEditorPreview] = useState<TestPreviewState | null>(null);
+  const [editorPreview, setEditorPreview] = useState<TestPreviewState | null>(
+    null,
+  );
 
   const activeSource = useMemo(
     () => sources.find((s) => s.isActive) || sources[0] || null,
-    [sources]
+    [sources],
   );
 
   const fetchSources = useCallback(async () => {
@@ -180,16 +214,20 @@ export default function GoldApiSourcesPanel({
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.success) {
-        throw new Error(data?.message || "دریافت لیست APIهای نرخ طلا ناموفق بود.");
+        throw new Error(
+          data?.message || "دریافت لیست APIهای نرخ طلا ناموفق بود.",
+        );
       }
 
-      const loaded: GoldApiSourcePublic[] = Array.isArray(data.sources) ? data.sources : [];
+      const loaded: GoldApiSourcePublic[] = Array.isArray(data.sources)
+        ? data.sources
+        : [];
       setSources(loaded);
 
       const active = loaded.find((s) => s.isActive) || loaded[0] || null;
       if (active) {
         setSelectedDropdownId((prev) =>
-          prev && loaded.some((s) => s.id === prev) ? prev : active.id
+          prev && loaded.some((s) => s.id === prev) ? prev : active.id,
         );
       }
       onSourceChanged?.(active);
@@ -237,11 +275,13 @@ export default function GoldApiSourcesPanel({
         (src.authType === "header"
           ? "X-API-Key"
           : src.authType === "env_brs"
-          ? "key"
-          : "api_key")
+            ? "key"
+            : "api_key"),
     );
     setFormApiKey("");
-    setFormUnitScale(Number(src.responseMapping?.unitScale) === 0.1 ? "0.1" : "1");
+    setFormUnitScale(
+      Number(src.responseMapping?.unitScale) === 0.1 ? "0.1" : "1",
+    );
     setFormDataPath(String(src.responseMapping?.dataPath || ""));
     const initialSymbols: Record<string, string> = {};
     if (src.responseMapping?.symbols) {
@@ -255,8 +295,8 @@ export default function GoldApiSourcesPanel({
       Boolean(
         src.responseMapping?.dataPath ||
           (src.responseMapping?.symbols &&
-            Object.values(src.responseMapping.symbols).some(Boolean))
-      )
+            Object.values(src.responseMapping.symbols).some(Boolean)),
+      ),
     );
     setEditorError("");
     setEditorPreview(null);
@@ -276,7 +316,9 @@ export default function GoldApiSourcesPanel({
 
       if (!res.ok || !data?.success) {
         await fetchSources();
-        throw new Error(data?.message || "تست خواندن قیمت از این API ناموفق بود.");
+        throw new Error(
+          data?.message || "تست خواندن قیمت از این API ناموفق بود.",
+        );
       }
 
       setPreviewData({
@@ -314,7 +356,9 @@ export default function GoldApiSourcesPanel({
         throw new Error(data?.message || "تغییر منبع فعال API ناموفق بود.");
       }
 
-      toast.success(data.message || "منبع API با موفقیت تغییر یافت و قیمت‌ها همگام شدند.");
+      toast.success(
+        data.message || "منبع API با موفقیت تغییر یافت و قیمت‌ها همگام شدند.",
+      );
       setSelectedDropdownId(sourceId);
       setPreviewData(null);
       await fetchSources();
@@ -377,7 +421,8 @@ export default function GoldApiSourcesPanel({
       responseMapping: {
         unitScale: formUnitScale === "0.1" ? 0.1 : 1,
         dataPath: formDataPath.trim() || undefined,
-        symbols: Object.keys(cleanedSymbols).length > 0 ? cleanedSymbols : undefined,
+        symbols:
+          Object.keys(cleanedSymbols).length > 0 ? cleanedSymbols : undefined,
       },
       notes: formNotes.trim(),
     };
@@ -412,7 +457,9 @@ export default function GoldApiSourcesPanel({
         latencyMs: Number(data.latencyMs || 0),
         gold18kPrice: Number(data.gold18kPrice || 0),
       });
-      toast.success("اتصال برقرار شد! قیمت‌های خوانده‌شده را در پیش‌نمایش بررسی و تایید کنید.");
+      toast.success(
+        "اتصال برقرار شد! قیمت‌های خوانده‌شده را در پیش‌نمایش بررسی و تایید کنید.",
+      );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "خطا در تست API.";
       setEditorError(msg);
@@ -446,7 +493,9 @@ export default function GoldApiSourcesPanel({
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data?.success) {
-          throw new Error(data?.message || "ذخیره تغییرات منبع API ناموفق بود.");
+          throw new Error(
+            data?.message || "ذخیره تغییرات منبع API ناموفق بود.",
+          );
         }
         toast.success(data.message || "تغییرات منبع ذخیره شد.");
       } else {
@@ -501,7 +550,8 @@ export default function GoldApiSourcesPanel({
               )}
             </div>
             <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-              لیست APIهای موجود را مشاهده و انتخاب کنید، از منبع دلخواه قیمت را بخوانید، پیش‌نمایش را بررسی و سپس برای کل سایت تایید کنید.
+              لیست APIهای موجود را مشاهده و انتخاب کنید، از منبع دلخواه قیمت را
+              بخوانید، پیش‌نمایش را بررسی و سپس برای کل سایت تایید کنید.
             </p>
           </div>
         </div>
@@ -622,7 +672,7 @@ export default function GoldApiSourcesPanel({
                     "flex flex-col justify-between rounded-2xl border p-4 transition-all",
                     src.isActive
                       ? "border-emerald-500/50 bg-emerald-50/40 shadow-xs dark:border-emerald-500/40 dark:bg-emerald-950/20"
-                      : "border-[#3B0B14]/12 bg-white/90 hover:border-[#C5A059]/60 dark:border-white/10 dark:bg-zinc-900/60"
+                      : "border-[#3B0B14]/12 bg-white/90 hover:border-[#C5A059]/60 dark:border-white/10 dark:bg-zinc-900/60",
                   )}
                 >
                   <div className="space-y-2.5">
@@ -633,22 +683,34 @@ export default function GoldApiSourcesPanel({
                             {src.name}
                           </h3>
                           {src.isActive && (
-                            <Badge variant="success" className="text-[10px] py-0">
+                            <Badge
+                              variant="success"
+                              className="text-[10px] py-0"
+                            >
                               فعال
                             </Badge>
                           )}
                         </div>
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                          <Badge variant="secondary" className="text-[10px] font-bold">
+                          <Badge
+                            variant="secondary"
+                            className="text-[10px] font-bold"
+                          >
                             {PROVIDER_LABELS[src.providerType]}
                           </Badge>
                           {src.lastStatus === "ok" && (
-                            <Badge variant="outline" className="text-[10px] text-emerald-700 border-emerald-300 dark:text-emerald-300">
+                            <Badge
+                              variant="outline"
+                              className="text-[10px] text-emerald-700 border-emerald-300 dark:text-emerald-300"
+                            >
                               متصل
                             </Badge>
                           )}
                           {src.lastStatus === "error" && (
-                            <Badge variant="destructive" className="text-[10px]">
+                            <Badge
+                              variant="destructive"
+                              className="text-[10px]"
+                            >
                               خطا در آخرین تست
                             </Badge>
                           )}
@@ -685,7 +747,10 @@ export default function GoldApiSourcesPanel({
                       className="flex items-center gap-1.5 rounded-xl bg-[#FDF8F9] px-2.5 py-1.5 font-mono text-[11px] text-[#6E3A44] border border-[#3B0B14]/8 truncate dark:bg-zinc-950/60 dark:border-white/10 dark:text-zinc-300"
                       title={src.url}
                     >
-                      <Globe size={12} className="shrink-0 text-[#8B142D] dark:text-[#DFB76C]" />
+                      <Globe
+                        size={12}
+                        className="shrink-0 text-[#8B142D] dark:text-[#DFB76C]"
+                      />
                       <span className="truncate">{src.url}</span>
                     </div>
 
@@ -775,10 +840,13 @@ export default function GoldApiSourcesPanel({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base font-black text-[#3B0B14] dark:text-zinc-100">
               <CheckCircle2 size={18} className="text-emerald-600" />
-              <span>پیش‌نمایش قیمت‌های خوانده‌شده از «{previewData?.sourceName}»</span>
+              <span>
+                پیش‌نمایش قیمت‌های خوانده‌شده از «{previewData?.sourceName}»
+              </span>
             </DialogTitle>
             <DialogDescription className="text-xs text-[#6E3A44] dark:text-zinc-400">
-              زمان پاسخ: {previewData?.latencyMs} میلی‌ثانیه • در صورت تایید این نرخ‌ها، به عنوان قیمت رسمی سایت ذخیره و جایگزین می‌شوند.
+              زمان پاسخ: {previewData?.latencyMs} میلی‌ثانیه • در صورت تایید این
+              نرخ‌ها، به عنوان قیمت رسمی سایت ذخیره و جایگزین می‌شوند.
             </DialogDescription>
           </DialogHeader>
 
@@ -886,7 +954,8 @@ export default function GoldApiSourcesPanel({
                 : "افزودن API جدید و خواندن قیمت"}
             </DialogTitle>
             <DialogDescription className="text-xs text-[#6E3A44] dark:text-zinc-400">
-              آدرس API دلخواه را وارد کنید، ابتدا دکمه «تست و خواندن قیمت» را بزنید تا نرخ‌های خوانده‌شده را ببینید، سپس تایید و فعال‌سازی کنید.
+              آدرس API دلخواه را وارد کنید، ابتدا دکمه «تست و خواندن قیمت» را
+              بزنید تا نرخ‌های خوانده‌شده را ببینید، سپس تایید و فعال‌سازی کنید.
             </DialogDescription>
           </DialogHeader>
 
@@ -917,7 +986,9 @@ export default function GoldApiSourcesPanel({
                   }}
                   className="h-9 w-full rounded-xl border border-[#3B0B14]/15 bg-white px-3 text-xs font-bold text-[#3B0B14] outline-none focus:border-[#8B142D] dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-100"
                 >
-                  <option value="generic_json">تشخیص خودکار / JSON سفارشی</option>
+                  <option value="generic_json">
+                    تشخیص خودکار / JSON سفارشی
+                  </option>
                   <option value="tgju">TGJU (ساختار call.tgju.org)</option>
                   <option value="brsapi">BRS API (ساختار آرایه gold)</option>
                   <option value="navasan">نوسان (ساختار Navasan)</option>
@@ -945,7 +1016,9 @@ export default function GoldApiSourcesPanel({
                 </label>
                 <select
                   value={formMethod}
-                  onChange={(e) => setFormMethod(e.target.value === "POST" ? "POST" : "GET")}
+                  onChange={(e) =>
+                    setFormMethod(e.target.value === "POST" ? "POST" : "GET")
+                  }
                   className="h-9 w-full rounded-xl border border-[#3B0B14]/15 bg-white px-3 text-xs font-mono font-bold text-[#3B0B14] outline-none dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-100"
                 >
                   <option value="GET">GET</option>
@@ -964,8 +1037,10 @@ export default function GoldApiSourcesPanel({
                   onChange={(e) => {
                     const next = e.target.value as GoldApiAuthType;
                     setFormAuthType(next);
-                    if (next === "query" && !formAuthParamName) setFormAuthParamName("api_key");
-                    if (next === "header" && !formAuthParamName) setFormAuthParamName("X-API-Key");
+                    if (next === "query" && !formAuthParamName)
+                      setFormAuthParamName("api_key");
+                    if (next === "header" && !formAuthParamName)
+                      setFormAuthParamName("X-API-Key");
                     if (next === "env_brs") setFormAuthParamName("key");
                   }}
                   className="h-9 w-full rounded-xl border border-[#3B0B14]/15 bg-white px-3 text-xs font-bold text-[#3B0B14] outline-none dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-100"
@@ -978,16 +1053,22 @@ export default function GoldApiSourcesPanel({
                 </select>
               </div>
 
-              {(formAuthType === "query" || formAuthType === "header" || formAuthType === "env_brs") && (
+              {(formAuthType === "query" ||
+                formAuthType === "header" ||
+                formAuthType === "env_brs") && (
                 <div className="space-y-1.5">
                   <label className="text-[11px] font-bold text-[#6E3A44] dark:text-zinc-300">
-                    {formAuthType === "header" ? "نام هدر:" : "نام پارامتر Query:"}
+                    {formAuthType === "header"
+                      ? "نام هدر:"
+                      : "نام پارامتر Query:"}
                   </label>
                   <Input
                     dir="ltr"
                     value={formAuthParamName}
                     onChange={(e) => setFormAuthParamName(e.target.value)}
-                    placeholder={formAuthType === "header" ? "X-API-Key" : "api_key"}
+                    placeholder={
+                      formAuthType === "header" ? "X-API-Key" : "api_key"
+                    }
                     className="font-mono text-xs"
                   />
                 </div>
@@ -999,7 +1080,10 @@ export default function GoldApiSourcesPanel({
                     <KeyRound size={12} />
                     <span>
                       کلید API
-                      {editingSource?.hasApiKey ? ` (فعلی: ${editingSource.apiKeyMasked})` : ""}:
+                      {editingSource?.hasApiKey
+                        ? ` (فعلی: ${editingSource.apiKeyMasked})`
+                        : ""}
+                      :
                     </span>
                   </label>
                   <Input
@@ -1023,11 +1107,15 @@ export default function GoldApiSourcesPanel({
                 </label>
                 <select
                   value={formUnitScale}
-                  onChange={(e) => setFormUnitScale(e.target.value === "0.1" ? "0.1" : "1")}
+                  onChange={(e) =>
+                    setFormUnitScale(e.target.value === "0.1" ? "0.1" : "1")
+                  }
                   className="h-9 w-full rounded-xl border border-[#3B0B14]/15 bg-white px-3 text-xs font-bold text-[#3B0B14] outline-none dark:border-white/15 dark:bg-zinc-900 dark:text-zinc-100"
                 >
                   <option value="1">تومان (بدون تبدیل)</option>
-                  <option value="0.1">ریال ← تبدیل به تومان (تقسیم بر ۱۰)</option>
+                  <option value="0.1">
+                    ریال ← تبدیل به تومان (تقسیم بر ۱۰)
+                  </option>
                 </select>
               </div>
             </div>
@@ -1040,10 +1128,19 @@ export default function GoldApiSourcesPanel({
                 className="flex w-full items-center justify-between text-xs font-bold text-[#3B0B14] dark:text-zinc-200"
               >
                 <span className="flex items-center gap-1.5">
-                  <SlidersHorizontal size={14} className="text-[#8B142D] dark:text-[#DFB76C]" />
-                  <span>تنظیم پیشرفته مسیر فیلدهای JSON (اختیاری برای APIهای سفارشی)</span>
+                  <SlidersHorizontal
+                    size={14}
+                    className="text-[#8B142D] dark:text-[#DFB76C]"
+                  />
+                  <span>
+                    تنظیم پیشرفته مسیر فیلدهای JSON (اختیاری برای APIهای سفارشی)
+                  </span>
                 </span>
-                {showAdvancedMapping ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                {showAdvancedMapping ? (
+                  <ChevronUp size={15} />
+                ) : (
+                  <ChevronDown size={15} />
+                )}
               </button>
 
               {showAdvancedMapping && (
@@ -1099,7 +1196,10 @@ export default function GoldApiSourcesPanel({
 
             {editorError && (
               <div className="flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs font-bold text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-200">
-                <AlertCircle size={15} className="mt-0.5 shrink-0 text-rose-600" />
+                <AlertCircle
+                  size={15}
+                  className="mt-0.5 shrink-0 text-rose-600"
+                />
                 <span>{editorError}</span>
               </div>
             )}
@@ -1110,7 +1210,10 @@ export default function GoldApiSourcesPanel({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 text-xs font-black text-emerald-800 dark:text-emerald-300">
                     <CheckCircle2 size={16} />
-                    <span>خواندن قیمت از API موفقیت‌آمیز بود ({editorPreview.latencyMs}ms)</span>
+                    <span>
+                      خواندن قیمت از API موفقیت‌آمیز بود (
+                      {editorPreview.latencyMs}ms)
+                    </span>
                   </div>
                   {editorPreview.gold18kPrice > 0 && (
                     <Badge variant="success" className="font-mono text-xs">
@@ -1149,7 +1252,8 @@ export default function GoldApiSourcesPanel({
                 {editorPreview.rawKeys.length > 0 && (
                   <details className="text-[11px] text-[#6E3A44] dark:text-zinc-400">
                     <summary className="cursor-pointer font-bold hover:underline">
-                      مشاهده نمونه کلیدهای خام دریافتی از JSON ({editorPreview.rawKeys.length} کلید)
+                      مشاهده نمونه کلیدهای خام دریافتی از JSON (
+                      {editorPreview.rawKeys.length} کلید)
                     </summary>
                     <div
                       dir="ltr"
@@ -1192,7 +1296,9 @@ export default function GoldApiSourcesPanel({
               onClick={() => void handleSaveEditor(false)}
               disabled={editorTesting || editorSaving}
             >
-              {editorSaving ? <Loader2 size={14} className="animate-spin ml-1" /> : null}
+              {editorSaving ? (
+                <Loader2 size={14} className="animate-spin ml-1" />
+              ) : null}
               ذخیره در لیست
             </Button>
 

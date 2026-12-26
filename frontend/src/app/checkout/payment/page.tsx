@@ -1,25 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  Award,
   CheckCircle2,
   CreditCard,
+  Loader2,
   Lock,
   MapPin,
   PackageCheck,
   ShieldCheck,
   ShoppingBag,
-  Loader2,
   Tag,
-  Award,
 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { pb } from "@/lib/pocketbase";
 import { useCart } from "@/context/CartContext";
 import { roundPrice } from "@/lib/format";
+import { pb } from "@/lib/pocketbase";
 import { isSilverProduct } from "@/lib/products";
 
 const SHAPARAK_MAX_SINGLE_TX_TOMAN = 100_000_000; // سقف ۱۰۰ میلیون تومان تراکنش شاپرک
@@ -44,6 +44,8 @@ type ShippingInfo = {
 type CartItem = {
   id?: string;
   productTitle: string;
+  quantity?: number;
+  selectedSize?: string;
   metal?: "gold" | "silver";
   weight?: number;
   totalWeight?: number;
@@ -65,12 +67,17 @@ export default function PaymentPage() {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [cartTotal, setCartTotal] = useState(0);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [pendingOrder, setPendingOrder] = useState<{ id: string; orderNumber: string } | null>(null);
+  const [pendingOrder, setPendingOrder] = useState<{
+    id: string;
+    orderNumber: string;
+  } | null>(null);
   const [gatewayError, setGatewayError] = useState("");
   const [discountCode, setDiscountCode] = useState("");
   const [discountApplied, setDiscountApplied] = useState(false);
   const [discountPercent, setDiscountPercent] = useState(0);
-  const [discountRecordId, setDiscountRecordId] = useState<string | null>(null);
+  const [_discountRecordId, setDiscountRecordId] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     try {
@@ -86,7 +93,7 @@ export default function PaymentPage() {
         const raw = localStorage.getItem(key);
         if (raw) {
           const parsed = JSON.parse(raw) as ShippingInfo;
-          if (parsed && parsed.fullName && parsed.address) {
+          if (parsed?.fullName && parsed.address) {
             foundInfo = parsed;
             break;
           }
@@ -103,65 +110,90 @@ export default function PaymentPage() {
 
       // ۲. نگاشت دقیق و صحیح قیمت‌ها از CartContext
       if (cartContextItems && cartContextItems.length > 0) {
-        const formattedItems: CartItem[] = cartContextItems.map((cartItem: any) => {
-          const prod = cartItem.product || {};
-          const quantity = Math.max(1, Number(cartItem.quantity) || 1);
+        const formattedItems: CartItem[] = cartContextItems.map(
+          (cartItem: any) => {
+            const prod = cartItem.product || {};
+            const quantity = Math.max(1, Number(cartItem.quantity) || 1);
 
-          // قیمت هر گرم طلای زنده ثبت‌شده روی محصول
-          const goldPrice = Number(
-            prod.goldPricePerGram || 
-            prod.goldPrice || 
-            prod.currentGoldPrice || 
-            0
-          );
+            // قیمت هر گرم طلای زنده ثبت‌شده روی محصول
+            const goldPrice = Number(
+              prod.goldPricePerGram ||
+                prod.goldPrice ||
+                prod.currentGoldPrice ||
+                0,
+            );
 
-          // قیمت نهایی هر آیتم شامل اجرت، سود و مالیات (نه فقط قیمت طلای خام!)
-          const unitFinalPrice = Number(cartItem.price ?? prod.price ?? 0);
-          const itemTotal = roundPrice(unitFinalPrice * quantity);
+            // قیمت نهایی هر آیتم شامل اجرت، سود و مالیات (نه فقط قیمت طلای خام!)
+            const unitFinalPrice = Number(cartItem.price ?? prod.price ?? 0);
+            const itemTotal = roundPrice(unitFinalPrice * quantity);
 
-          const isSilver = isSilverProduct(prod);
-          // بررسی خرید اقساطی (طلا یا ۳ قسطه اختصاصی نقره)
-          const isInstallment = Boolean(prod.isInstallment || cartItem.isInstallment);
-          const installmentNumber = prod.installmentNumber || cartItem.installmentNumber || (isInstallment ? 1 : undefined);
-          const installmentTotalCount = isInstallment ? 3 : undefined;
-          const rawW = Number(prod.weight) || 0;
-          const totalW = Number(prod.totalWeight) || (isInstallment ? rawW * 3 : rawW);
-          const installmentW = Number(prod.installmentWeight) || (isInstallment ? rawW : totalW / 3);
+            const isSilver = isSilverProduct(prod);
+            // بررسی خرید اقساطی (طلا یا ۳ قسطه اختصاصی نقره)
+            const isInstallment = Boolean(
+              prod.isInstallment || cartItem.isInstallment,
+            );
+            const installmentNumber =
+              prod.installmentNumber ||
+              cartItem.installmentNumber ||
+              (isInstallment ? 1 : undefined);
+            const installmentTotalCount = isInstallment ? 3 : undefined;
+            const rawW = Number(prod.weight) || 0;
+            const totalW =
+              Number(prod.totalWeight) || (isInstallment ? rawW * 3 : rawW);
+            const installmentW =
+              Number(prod.installmentWeight) ||
+              (isInstallment ? rawW : totalW / 3);
 
-          const roundedTotalWeight = Math.round(totalW * 100) / 100;
-          const roundedInstallmentWeight = Math.round(installmentW * 100) / 100;
+            const roundedTotalWeight = Math.round(totalW * 100) / 100;
+            const roundedInstallmentWeight =
+              Math.round(installmentW * 100) / 100;
 
-          return {
-            productTitle: prod.name || prod.title || (isSilver ? "محصول نقره پرنا زر" : "گالری طلا پرنا زر"),
-            metal: isSilver ? "silver" : "gold",
-            weight: isInstallment ? roundedInstallmentWeight : roundedTotalWeight,
-            totalWeight: roundedTotalWeight,
-            installmentWeight: isInstallment ? roundedInstallmentWeight : undefined,
-            colour: prod.colour || prod.color || (isSilver ? "سفید" : "زرد"),
-            goldPricePerGram: goldPrice,
-            totalPrice: itemTotal, // مبلغ پرداختی کامل و همخوان با درگاه
-            isInstallment,
-            installmentNumber,
-            installmentTotalCount,
-          };
-        });
+            return {
+              productTitle:
+                prod.name ||
+                prod.title ||
+                (isSilver ? "محصول نقره پرنا زر" : "گالری طلا پرنا زر"),
+              metal: isSilver ? "silver" : "gold",
+              weight: isInstallment
+                ? roundedInstallmentWeight
+                : roundedTotalWeight,
+              totalWeight: roundedTotalWeight,
+              installmentWeight: isInstallment
+                ? roundedInstallmentWeight
+                : undefined,
+              colour: prod.colour || prod.color || (isSilver ? "سفید" : "زرد"),
+              goldPricePerGram: goldPrice,
+              totalPrice: itemTotal, // مبلغ پرداختی کامل و همخوان با درگاه
+              isInstallment,
+              installmentNumber,
+              installmentTotalCount,
+            };
+          },
+        );
 
         setCartItems(formattedItems);
 
         // جمع کل مبلغ سبد
-        const calculatedTotal = formattedItems.reduce((acc, curr) => acc + curr.totalPrice, 0);
-        setCartTotal(cartContextTotal > 0 ? roundPrice(cartContextTotal) : calculatedTotal);
+        const calculatedTotal = formattedItems.reduce(
+          (acc, curr) => acc + curr.totalPrice,
+          0,
+        );
+        setCartTotal(
+          cartContextTotal > 0 ? roundPrice(cartContextTotal) : calculatedTotal,
+        );
       }
     } catch (e) {
       console.error("Failed to load checkout details:", e);
     }
-  }, [cartContextItems, cartContextTotal]);
+  }, [cartContextItems, cartContextTotal, router.replace]);
 
-  const finalAmount = Math.round(
+  const INSURED_SHIPPING_FEE = 120000;
+  const discountedSubtotal = Math.round(
     discountApplied
       ? roundPrice(cartTotal * (1 - discountPercent / 100))
-      : cartTotal
+      : cartTotal,
   );
+  const finalAmount = discountedSubtotal + INSURED_SHIPPING_FEE;
   const exceedsShaparakCap = finalAmount > SHAPARAK_MAX_SINGLE_TX_TOMAN;
 
   const handleApplyDiscount = async () => {
@@ -235,7 +267,7 @@ export default function PaymentPage() {
       if (!activeOrder) {
         const serverItemsPayload = cartContextItems.map((cartItem: any) => {
           const isInst = Boolean(
-            cartItem?.product?.isInstallment || cartItem?.isInstallment
+            cartItem?.product?.isInstallment || cartItem?.isInstallment,
           );
           return {
             productId: String(cartItem?.product?.id || ""),
@@ -264,7 +296,9 @@ export default function PaymentPage() {
 
         activeOrder = {
           id: String(createData.order.id),
-          orderNumber: String(createData.order.orderNumber || createData.order.id),
+          orderNumber: String(
+            createData.order.orderNumber || createData.order.id,
+          ),
         };
         setPendingOrder(activeOrder);
       }
@@ -285,8 +319,13 @@ export default function PaymentPage() {
           return;
         }
 
-        // اگر سفارش منقضی شده بود، برای تلاش بعدی سفارش جدید بساز
-        if (response.status === 409 || response.status === 410) {
+        // اگر سفارش منقضی یا به دلیل خطای درگاه لغو شده بود، برای تلاش بعدی سفارش جدید بساز
+        if (
+          response.status === 409 ||
+          response.status === 410 ||
+          data?.orderCancelled ||
+          data?.gatewayUnavailable
+        ) {
           setPendingOrder(null);
         }
 
@@ -319,7 +358,6 @@ export default function PaymentPage() {
       className="min-h-screen pb-24 pt-36 lg:pt-42 font-sans bg-[#FAF5EE] text-[#3B0B14]"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        
         {/* مراحل خرید */}
         <section
           className="mb-8 overflow-hidden rounded-3xl border border-[#3B0B14]/15 p-4 sm:p-6 shadow-xs bg-white"
@@ -349,7 +387,10 @@ export default function PaymentPage() {
                 const isActive = step.id === 3;
 
                 return (
-                  <div key={step.id} className="flex min-w-0 flex-col items-center text-center">
+                  <div
+                    key={step.id}
+                    className="flex min-w-0 flex-col items-center text-center"
+                  >
                     <div
                       className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-full border-2 sm:h-11 sm:w-11 transition-all ${
                         isCompleted || isActive
@@ -357,7 +398,11 @@ export default function PaymentPage() {
                           : "bg-white border-[#3B0B14]/20 text-[#6E3A44]"
                       }`}
                     >
-                      {isCompleted ? <CheckCircle2 size={18} /> : <Icon size={17} />}
+                      {isCompleted ? (
+                        <CheckCircle2 size={18} />
+                      ) : (
+                        <Icon size={17} />
+                      )}
                     </div>
                     <span
                       className={`mt-2 max-w-20 text-[10px] leading-4 font-bold sm:max-w-none sm:text-xs ${
@@ -423,7 +468,11 @@ export default function PaymentPage() {
                   ⚠️ هشدار سقف تراکنش بانکی شاپرک (۱۰۰ میلیون تومان)
                 </p>
                 <p className="text-xs leading-6 text-amber-900">
-                  مبلغ فعلی قابل پرداخت ({new Intl.NumberFormat("fa-IR").format(finalAmount)} تومان) از سقف مجاز هر تراکنش اینترنتی شاپرک (۱۰۰٬۰۰۰٬۰۰۰ تومان) بیشتر است و ممکن است درگاه بانکی آن را رد کند. لطفاً با پشتیبانی گالری جهت هماهنگی پرداخت تماس بگیرید.
+                  مبلغ فعلی قابل پرداخت (
+                  {new Intl.NumberFormat("fa-IR").format(finalAmount)} تومان) از
+                  سقف مجاز هر تراکنش اینترنتی شاپرک (۱۰۰٬۰۰۰٬۰۰۰ تومان) بیشتر
+                  است و ممکن است درگاه بانکی آن را رد کند. لطفاً با پشتیبانی
+                  گالری جهت هماهنگی پرداخت تماس بگیرید.
                 </p>
               </div>
             )}
@@ -460,13 +509,18 @@ export default function PaymentPage() {
 
             {gatewayError && (
               <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs leading-6 text-rose-800 space-y-2">
-                <div className="font-black">اتصال به درگاه پرداخت برقرار نشد</div>
+                <div className="font-black">
+                  اتصال به درگاه پرداخت برقرار نشد
+                </div>
                 <p>{gatewayError}</p>
                 {pendingOrder && (
                   <p className="font-bold text-[#3B0B14]">
                     سفارش شما با شماره{" "}
-                    <span className="font-mono">{pendingOrder.orderNumber}</span> در وضعیت
-                    «در انتظار پرداخت» ثبت شده و اقلام سبد خریدتان همچنان محفوظ است.
+                    <span className="font-mono">
+                      {pendingOrder.orderNumber}
+                    </span>{" "}
+                    در وضعیت «در انتظار پرداخت» ثبت شده و اقلام سبد خریدتان
+                    همچنان محفوظ است.
                   </p>
                 )}
               </div>
@@ -496,7 +550,8 @@ export default function PaymentPage() {
                 ) : (
                   <>
                     <Lock size={16} />
-                    پرداخت نهایی و ثبت سفارش ({new Intl.NumberFormat("fa-IR").format(finalAmount)} تومان)
+                    پرداخت نهایی و ثبت سفارش (
+                    {new Intl.NumberFormat("fa-IR").format(finalAmount)} تومان)
                   </>
                 )}
               </button>
@@ -511,9 +566,19 @@ export default function PaymentPage() {
                 </h3>
                 <div className="space-y-3 text-xs">
                   {cartItems.map((item, idx) => (
-                    <div key={idx} className="flex items-start justify-between gap-2 pb-2 border-b border-[#3B0B14]/5 last:border-none last:pb-0">
+                    <div
+                      key={idx}
+                      className="flex items-start justify-between gap-2 pb-2 border-b border-[#3B0B14]/5 last:border-none last:pb-0"
+                    >
                       <div className="space-y-1">
-                        <p className="font-bold text-[#3B0B14] leading-5">{item.productTitle}</p>
+                        <p className="font-bold text-[#3B0B14] leading-5">
+                          {item.productTitle}
+                          {Number(item.quantity) > 0 && (
+                            <span className="mr-1.5 text-[11px] font-black text-[#6E1226]">
+                              × {new Intl.NumberFormat("fa-IR").format(Number(item.quantity))}
+                            </span>
+                          )}
+                        </p>
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -522,21 +587,28 @@ export default function PaymentPage() {
                                 : "bg-[#FAF5EE] text-[#6E1226]"
                             }`}
                           >
-                            {item.metal === "silver"
-                              ? item.isInstallment
-                                ? "طرح ۳ قسطه نقره"
-                                : "نقره ۹۲۵"
-                              : item.isInstallment
-                                ? "طرح ۳ قسطه طلایی"
-                                : "طلای ۱۸ عیار"}
+                            {item.metal === "silver" ? "نقره ۹۲۵" : "طلای ۱۸ عیار"}
                           </span>
+                          {(item as any).selectedSize && (
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FAF5EE] text-[#3B0B14]">
+                              سایز/طول: {(item as any).selectedSize}
+                            </span>
+                          )}
                         </div>
                       </div>
                       <span className="font-mono font-bold text-[#3B0B14] shrink-0">
-                        {new Intl.NumberFormat("fa-IR").format(item.totalPrice)} ت
+                        {new Intl.NumberFormat("fa-IR").format(item.totalPrice)}{" "}
+                        ت
                       </span>
                     </div>
                   ))}
+                  <div className="flex items-center justify-between pt-2 border-t border-[#3B0B14]/10 text-[#6E3A44]">
+                    <span>ارسال پیشتاز (همراه با بیمه)</span>
+                    <span className="font-mono font-bold text-[#3B0B14]">
+                      {new Intl.NumberFormat("fa-IR").format(INSURED_SHIPPING_FEE)}{" "}
+                      ت
+                    </span>
+                  </div>
                 </div>
               </section>
             )}
@@ -547,12 +619,29 @@ export default function PaymentPage() {
                   خلاصه نشانی تحویل
                 </h3>
                 <div className="text-xs space-y-2 text-[#6E3A44]">
-                  <p><strong className="text-[#3B0B14]">تحویل‌گیرنده:</strong> {shippingInfo.fullName}</p>
-                  <p><strong className="text-[#3B0B14]">شماره تماس:</strong> {shippingInfo.phone}</p>
-                  <p className="leading-5">
-                    <strong className="text-[#3B0B14]">مقصد:</strong> {shippingInfo.province}، {shippingInfo.city}، {shippingInfo.address}
+                  <p>
+                    <strong className="text-[#3B0B14]">تحویل‌گیرنده:</strong>{" "}
+                    {shippingInfo.fullName}
                   </p>
-                  <p><strong className="text-[#3B0B14]">کد پستی:</strong> {shippingInfo.postalCode}</p>
+                  <p>
+                    <strong className="text-[#3B0B14]">شماره تماس:</strong>{" "}
+                    {shippingInfo.phone}
+                  </p>
+                  <p className="leading-5">
+                    <strong className="text-[#3B0B14]">مقصد:</strong>{" "}
+                    {shippingInfo.province}، {shippingInfo.city}،{" "}
+                    {shippingInfo.address}
+                  </p>
+                  <p>
+                    <strong className="text-[#3B0B14]">کد پستی:</strong>{" "}
+                    {shippingInfo.postalCode}
+                  </p>
+                  {(shippingInfo as any).nationalId && (
+                    <p>
+                      <strong className="text-[#3B0B14]">کد ملی:</strong>{" "}
+                      {(shippingInfo as any).nationalId}
+                    </p>
+                  )}
                 </div>
               </section>
             )}
@@ -567,7 +656,9 @@ export default function PaymentPage() {
                     ضمانت اصالت، بازگشت و شفافیت قانونی
                   </h2>
                   <p className="mt-2 text-xs leading-6 text-[#6E3A44]">
-                    در خریدهای اقساطی یا سفارش ساخت، مبالغ پیش‌پرداخت به‌عنوان «علی‌الحساب هزینه ساخت و مواد اولیه» ثبت شده و فاکتور رسمی واحد تنها پس از تسویه نهایی و آماده‌سازی جهت ارسال آنی صادر می‌گردد.
+                    تمامی سفارش‌های گالری پرنا زر همراه با فاکتور رسمی معتبر و
+                    ارسال بیمه‌شده ارسال می‌گردند. مبلغ پرداختی تنها پس از تایید
+                    نهایی درگاه بانکی ثبت و پردازش می‌شود.
                   </p>
                 </div>
               </div>
@@ -590,15 +681,16 @@ export default function PaymentPage() {
                 onClick={() => setGatewayError("")}
                 className="flex-1 rounded-xl bg-[#3B0B14] hover:bg-[#6E1226] text-white py-2.5 px-4 text-xs font-black transition cursor-pointer"
               >
-                تایید و انتخاب درگاه دیگر
+                متوجه شدم
               </button>
-              <button
-                type="button"
-                onClick={() => router.push("/account/orders")}
-                className="flex-1 rounded-xl border border-[#3B0B14]/20 text-[#3B0B14] py-2.5 px-4 text-xs font-bold hover:bg-[#FAF5EE] transition cursor-pointer"
+              <a
+                href="https://wa.me/989383080950"
+                target="_blank"
+                rel="noreferrer"
+                className="flex-1 rounded-xl border border-emerald-600/30 bg-emerald-50 text-emerald-800 py-2.5 px-4 text-xs font-bold hover:bg-emerald-100 transition text-center"
               >
-                مشاهده سفارش‌های من
-              </button>
+                تماس با پشتیبانی واتساپ
+              </a>
             </div>
           </div>
         </div>

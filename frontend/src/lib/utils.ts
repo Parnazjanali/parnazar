@@ -14,7 +14,9 @@ export function fa(value: string | number): string {
 
 /** Persian digits back to Latin (for parsing user input). */
 export function en(value: string): string {
-  return value.replace(/[۰-۹]/g, (d) => String(FA_DIGITS.indexOf(d))).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+  return value
+    .replace(/[۰-۹]/g, (d) => String(FA_DIGITS.indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
 }
 
 /** Thousands-separated Persian number: 12450000 -> ۱۲٬۴۵۰٬۰۰۰ */
@@ -37,4 +39,19 @@ export function faFileSize(bytes: number): string {
   if (bytes < 1024) return `${fa(bytes)} بایت`;
   if (bytes < 1024 ** 2) return `${fa((bytes / 1024).toFixed(0))} کیلوبایت`;
   return `${fa((bytes / 1024 ** 2).toFixed(1)).replace(".", "٫")} مگابایت`;
+}
+
+/** Validate 10-digit Iranian national ID using the official check-digit algorithm. */
+export function isValidIranNationalId(raw: string): boolean {
+  const code = en(String(raw || "")).replace(/\D/g, "");
+  if (!/^\d{10}$/.test(code)) return false;
+  if (/^(\d)\1{9}$/.test(code)) return false;
+
+  const check = Number(code[9]);
+  let sum = 0;
+  for (let i = 0; i < 9; i++) {
+    sum += Number(code[i]) * (10 - i);
+  }
+  const remainder = sum % 11;
+  return remainder < 2 ? check === remainder : check === 11 - remainder;
 }

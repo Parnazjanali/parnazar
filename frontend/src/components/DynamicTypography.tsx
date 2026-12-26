@@ -16,8 +16,8 @@ export type TypographyConfig = {
   fontBody: string;
   fontPrint: string;
   fontHeadingSize?: number; // scale percent e.g. 100 (range 85 - 135)
-  fontBodySize?: number;    // base px size e.g. 14 (range 12 - 20)
-  fontPrintSize?: number;   // print px size e.g. 11 (range 9 - 16)
+  fontBodySize?: number; // base px size e.g. 14 (range 12 - 20)
+  fontPrintSize?: number; // print px size e.g. 11 (range 9 - 16)
   customFonts?: CustomFont[];
 };
 
@@ -28,15 +28,22 @@ export const FONT_FAMILY_MAP: Record<string, string> = {
   Vazirmatn: "'Vazirmatn', Tahoma, sans-serif",
 };
 
-export function resolveFontFamily(fontKey: string, customFonts: CustomFont[] = []): string {
+export function resolveFontFamily(
+  fontKey: string,
+  customFonts: CustomFont[] = [],
+): string {
   if (FONT_FAMILY_MAP[fontKey]) {
     return FONT_FAMILY_MAP[fontKey];
   }
-  const custom = customFonts.find((f) => f.family === fontKey || f.name === fontKey);
+  const custom = customFonts.find(
+    (f) => f.family === fontKey || f.name === fontKey,
+  );
   if (custom) {
     return `'${custom.family}', Tahoma, sans-serif`;
   }
-  return fontKey ? `'${fontKey}', Tahoma, sans-serif` : FONT_FAMILY_MAP["IRANSans"];
+  return fontKey
+    ? `'${fontKey}', Tahoma, sans-serif`
+    : FONT_FAMILY_MAP.IRANSans;
 }
 
 export function applyTypography(config: TypographyConfig) {
@@ -46,7 +53,9 @@ export function applyTypography(config: TypographyConfig) {
   const customFonts = config.customFonts || [];
 
   // 1. Inject @font-face for custom fonts
-  let styleEl = document.getElementById("custom-fonts-style") as HTMLStyleElement | null;
+  let styleEl = document.getElementById(
+    "custom-fonts-style",
+  ) as HTMLStyleElement | null;
   if (!styleEl) {
     styleEl = document.createElement("style");
     styleEl.id = "custom-fonts-style";
@@ -63,7 +72,7 @@ export function applyTypography(config: TypographyConfig) {
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
-}`
+}`,
       )
       .join("\n");
   } else {
@@ -71,15 +80,30 @@ export function applyTypography(config: TypographyConfig) {
   }
 
   // 2. Resolve CSS font family strings
-  const headingFont = resolveFontFamily(config.fontHeading || "Doran", customFonts);
-  const bodyFont = resolveFontFamily(config.fontBody || "IRANSans", customFonts);
-  const printFont = resolveFontFamily(config.fontPrint || "IRANSans", customFonts);
+  const headingFont = resolveFontFamily(
+    config.fontHeading || "Doran",
+    customFonts,
+  );
+  const bodyFont = resolveFontFamily(
+    config.fontBody || "IRANSans",
+    customFonts,
+  );
+  const printFont = resolveFontFamily(
+    config.fontPrint || "IRANSans",
+    customFonts,
+  );
 
   // 3. Resolve Font Sizes
   const headingSizeNum = Number(config.fontHeadingSize || 100);
   const headingScale = Math.max(0.7, Math.min(1.6, headingSizeNum / 100));
-  const bodySizeNum = Math.max(11, Math.min(22, Number(config.fontBodySize || 14)));
-  const printSizeNum = Math.max(8, Math.min(18, Number(config.fontPrintSize || 11)));
+  const bodySizeNum = Math.max(
+    11,
+    Math.min(22, Number(config.fontBodySize || 14)),
+  );
+  const printSizeNum = Math.max(
+    8,
+    Math.min(18, Number(config.fontPrintSize || 11)),
+  );
 
   // 4. Set CSS variables on document root
   root.style.setProperty("--font-heading", headingFont);
@@ -107,7 +131,7 @@ export function applyTypography(config: TypographyConfig) {
         fontBodySize: bodySizeNum,
         fontPrintSize: printSizeNum,
         customFonts: customFonts,
-      })
+      }),
     );
   } catch {}
 }
@@ -128,7 +152,10 @@ export default function DynamicTypography() {
       .then((res) => res.json())
       .then((res) => {
         if (res.success && res.data) {
-          if (typeof res.data.roundingUnit === "number" && res.data.roundingUnit >= 1) {
+          if (
+            typeof res.data.roundingUnit === "number" &&
+            res.data.roundingUnit >= 1
+          ) {
             setGlobalRoundingUnit(res.data.roundingUnit);
           }
           applyTypography({

@@ -1,10 +1,10 @@
 "use client";
 
+import { Loader2, ShieldCheck, Sparkles, X } from "lucide-react";
 import { useState } from "react";
-import { X, Sparkles, ShieldCheck, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { formatProductPrice } from "@/lib/product-detail";
 import { pb } from "@/lib/pocketbase";
+import { formatProductPrice } from "@/lib/product-detail";
 
 type InstallmentModalProps = {
   isOpen: boolean;
@@ -96,14 +96,20 @@ export default function InstallmentPaymentModal({
         <div className="space-y-3 text-xs leading-6 bg-[#FAF5EE] p-4 rounded-2xl border border-[#3B0B14]/10">
           <div className="flex justify-between border-b border-[#3B0B14]/5 pb-2">
             <span className="text-[#6E3A44]">وزن سهمی این قسط:</span>
-            <strong className="font-bold">{Number(shareWeight).toFixed(2)} گرم</strong>
+            <strong className="font-bold">
+              {Number(shareWeight).toFixed(2)} گرم
+            </strong>
           </div>
           <div className="flex justify-between border-b border-[#3B0B14]/5 pb-2">
             <span className="text-[#6E3A44]">مظنه روز طلای ۱۸ عیار:</span>
-            <strong className="font-bold">{formatProductPrice(currentGoldPrice)}</strong>
+            <strong className="font-bold">
+              {formatProductPrice(currentGoldPrice)}
+            </strong>
           </div>
           <div className="flex justify-between pt-1">
-            <span className="font-bold text-[#3B0B14]">مبلغ نهایی قابل پرداخت:</span>
+            <span className="font-bold text-[#3B0B14]">
+              مبلغ نهایی قابل پرداخت:
+            </span>
             <strong className="text-sm font-black text-[#6E1226]">
               {formatProductPrice(calculatedAmount)}
             </strong>
@@ -111,7 +117,8 @@ export default function InstallmentPaymentModal({
         </div>
 
         <p className="text-[11px] text-[#6E3A44] leading-5">
-          🔒 مبلغ اقساط بر پایه وزن قطعی طلا و نرخ زنده بازار محاسبه می‌شود. پس از واریز، فاکتور به‌صورت خودکار به‌روزرسانی خواهد شد.
+          🔒 مبلغ اقساط بر پایه وزن قطعی طلا و نرخ زنده بازار محاسبه می‌شود. پس
+          از واریز، فاکتور به‌صورت خودکار به‌روزرسانی خواهد شد.
         </p>
 
         {/* دکمه انتقال به درگاه */}

@@ -2,16 +2,15 @@
 
 import {
   createContext,
+  type ReactNode,
   useContext,
   useEffect,
   useMemo,
-  useState,
   useRef,
-  type ReactNode,
+  useState,
 } from "react";
-
-import { roundPrice } from "@/lib/format";
 import { clearCartAndCheckoutStorage } from "@/lib/client-session";
+import { roundPrice } from "@/lib/format";
 import pb from "@/lib/pocketbase";
 
 export type CartProduct = {
@@ -65,23 +64,35 @@ export function createCartItemId(
   productId: string,
   variantId?: string | null,
   isInstallment?: boolean,
+  selectedSize?: string | null,
+  color?: string | null,
 ): string {
   const normalizedProductId = String(productId).trim();
-  const normalizedVariantId = typeof variantId === "string" ? variantId.trim() : "";
+  const normalizedVariantId =
+    typeof variantId === "string" ? variantId.trim() : "";
+  const normalizedSize =
+    typeof selectedSize === "string" ? selectedSize.trim() : "";
+  const normalizedColor = typeof color === "string" ? color.trim() : "";
   const installmentTag = isInstallment ? "::installment" : "";
+  const sizeTag = normalizedSize ? `::size::${normalizedSize}` : "";
+  const colorTag = normalizedColor ? `::color::${normalizedColor}` : "";
 
   if (normalizedVariantId) {
-    return `${normalizedProductId}::variant::${normalizedVariantId}${installmentTag}`;
+    return `${normalizedProductId}::variant::${normalizedVariantId}${sizeTag}${colorTag}${installmentTag}`;
   }
 
-  return `${normalizedProductId}::base${installmentTag}`;
+  return `${normalizedProductId}::base${sizeTag}${colorTag}${installmentTag}`;
 }
 
 function toFiniteNumber(value: number | string | null | undefined): number {
   if (value === null || value === undefined || value === "") return 0;
   if (typeof value === "number") return Number.isFinite(value) ? value : 0;
   if (typeof value === "string") {
-    const normalized = value.trim().replace(/,/g, "").replace(/٬/g, "").replace(/،/g, "");
+    const normalized = value
+      .trim()
+      .replace(/,/g, "")
+      .replace(/٬/g, "")
+      .replace(/،/g, "");
     if (normalized === "") return 0;
     const parsed = Number(normalized);
     return Number.isFinite(parsed) ? parsed : 0;
@@ -90,21 +101,42 @@ function toFiniteNumber(value: number | string | null | undefined): number {
 }
 
 function getVariantIdFromProduct(product: CartProduct): string | null {
-  const directVariantId = typeof product.selectedVariantId === "string" ? product.selectedVariantId.trim() : "";
+  const directVariantId =
+    typeof product.selectedVariantId === "string"
+      ? product.selectedVariantId.trim()
+      : "";
   if (directVariantId) return directVariantId;
 
-  const possibleVariantId = product.variantId ?? product.selected_variant_id ?? product.selectedVariant;
-  if (typeof possibleVariantId === "string") return possibleVariantId.trim() || null;
+  const possibleVariantId =
+    product.variantId ?? product.selected_variant_id ?? product.selectedVariant;
+  if (typeof possibleVariantId === "string")
+    return possibleVariantId.trim() || null;
   return null;
 }
 
 function getCartItemId(item: CartItem, product: CartProduct): string {
   const variantId = getVariantIdFromProduct(product);
-  const isInstallment = Boolean(product.isInstallment || (item as any).isInstallment);
-  return createCartItemId(product.id, variantId, isInstallment);
+  const isInstallment = Boolean(
+    product.isInstallment || (item as any).isInstallment,
+  );
+  const selectedSize =
+    typeof product.selectedSize === "string"
+      ? product.selectedSize.trim()
+      : null;
+  const color = typeof product.color === "string" ? product.color.trim() : null;
+  return createCartItemId(
+    product.id,
+    variantId,
+    isInstallment,
+    selectedSize,
+    color,
+  );
 }
 
-function normalizeProduct(product: CartProduct, fallbackPrice?: number | string | null): CartProduct {
+function normalizeProduct(
+  product: CartProduct,
+  fallbackPrice?: number | string | null,
+): CartProduct {
   const resolvedName =
     typeof product.name === "string" && product.name.trim() !== ""
       ? product.name.trim()
@@ -114,7 +146,9 @@ function normalizeProduct(product: CartProduct, fallbackPrice?: number | string 
 
   const rawPrice = toFiniteNumber(product.price ?? fallbackPrice);
   const resolvedPrice = rawPrice > 0 ? roundPrice(rawPrice) : 0;
-  const resolvedWeight = toFiniteNumber(product.selectedWeight ?? product.weight);
+  const resolvedWeight = toFiniteNumber(
+    product.selectedWeight ?? product.weight,
+  );
   const resolvedKarat = toFiniteNumber(product.karat);
   const resolvedAyar = toFiniteNumber(product.ayar);
   const selectedVariantId = getVariantIdFromProduct(product);
@@ -215,7 +249,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const addItem = (item: CartItem) => {
     const normalizedProduct = normalizeProduct(item.product, item.price);
     const normalizedItemId = getCartItemId(item, normalizedProduct);
-    const normalizedQuantity = Math.max(1, Math.floor(toFiniteNumber(item.quantity) || 1));
+    const normalizedQuantity = Math.max(
+      1,
+      Math.floor(toFiniteNumber(item.quantity) || 1),
+    );
 
     const normalizedItem: CartItem = {
       id: normalizedItemId,
@@ -225,13 +262,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
     };
 
     setItems((currentItems) => {
-      const existingIndex = currentItems.findIndex((ci) => ci.id === normalizedItem.id);
+      const existingIndex = currentItems.findIndex(
+        (ci) => ci.id === normalizedItem.id,
+      );
       if (existingIndex >= 0) {
         const next = [...currentItems];
         next[existingIndex] = {
           ...next[existingIndex],
           quantity: next[existingIndex].quantity + normalizedItem.quantity,
           price: normalizedItem.price,
+          product: {
+            ...next[existingIndex].product,
+            ...normalizedItem.product,
+            price: normalizedItem.price,
+          },
         };
         return next;
       }
@@ -249,7 +293,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       removeItem(itemId);
       return;
     }
-    setItems((curr) => curr.map((i) => (i.id === String(itemId) ? { ...i, quantity: q } : i)));
+    setItems((curr) =>
+      curr.map((i) => (i.id === String(itemId) ? { ...i, quantity: q } : i)),
+    );
   };
 
   // خالی کردن قطعی، فوری و بدون برگشت
@@ -268,7 +314,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const totalItems = useMemo(() => {
-    return items.reduce((sum, item) => sum + Math.max(1, Math.floor(toFiniteNumber(item.quantity))), 0);
+    return items.reduce(
+      (sum, item) =>
+        sum + Math.max(1, Math.floor(toFiniteNumber(item.quantity))),
+      0,
+    );
   }, [items]);
 
   const totalPrice = useMemo(() => {

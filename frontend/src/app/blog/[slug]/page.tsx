@@ -1,21 +1,17 @@
-import { notFound } from "next/navigation";
-import Link from "next/link";
-import type { Metadata } from "next";
 import {
+  ArrowRight,
   Calendar,
   Clock,
-  User,
-  ArrowRight,
-  Sparkles,
   Eye,
+  Sparkles,
   Tag,
-  ChevronLeft,
-  BookOpen,
-  ShieldCheck,
-  Gem,
+  User,
 } from "lucide-react";
-import pb from "@/lib/pocketbase";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
 import BlogShareButtons from "@/components/BlogShareButtons";
+import pb from "@/lib/pocketbase";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +40,7 @@ type PocketBaseBlogPost = {
 function formatPersianDate(dateString: string): string {
   try {
     const d = new Date(dateString);
-    if (isNaN(d.getTime())) return "اخیراً";
+    if (Number.isNaN(d.getTime())) return "اخیراً";
     return d.toLocaleDateString("fa-IR", {
       year: "numeric",
       month: "long",
@@ -59,10 +55,12 @@ async function getPostBySlug(slug: string): Promise<PocketBaseBlogPost | null> {
   const decoded = decodeURIComponent(slug).trim();
   const safe = decoded.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
   try {
-    const records = await pb.collection("blog_posts").getFullList<PocketBaseBlogPost>({
-      filter: `published = true && (slug = "${safe}" || id = "${safe}")`,
-      requestKey: null,
-    });
+    const records = await pb
+      .collection("blog_posts")
+      .getFullList<PocketBaseBlogPost>({
+        filter: `published = true && (slug = "${safe}" || id = "${safe}")`,
+        requestKey: null,
+      });
     if (records.length > 0) return records[0];
   } catch (e) {
     console.error("Error fetching blog post by slug:", e);
@@ -130,26 +128,28 @@ export default async function BlogPostDetailPage({ params }: Props) {
   try {
     const { getAdminPb } = await import("@/lib/pocketbase");
     const adminPb = await getAdminPb();
-    await adminPb.collection("blog_posts").update(
-      post.id,
-      { views: (post.views || 0) + 1 },
-      { requestKey: null }
-    );
+    await adminPb
+      .collection("blog_posts")
+      .update(post.id, { views: (post.views || 0) + 1 }, { requestKey: null });
   } catch {}
 
   // دریافت مقالات مرتبط از همان دسته‌بندی
   let relatedPosts: PocketBaseBlogPost[] = [];
   try {
     const safeId = post.id.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-    const safeCategory = String(post.category || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+    const safeCategory = String(post.category || "")
+      .replace(/\\/g, "\\\\")
+      .replace(/"/g, '\\"');
     const filter = safeCategory
       ? `published = true && id != "${safeId}" && category = "${safeCategory}"`
       : `published = true && id != "${safeId}"`;
-    const list = await pb.collection("blog_posts").getList<PocketBaseBlogPost>(1, 3, {
-      filter,
-      sort: "-sort_order",
-      requestKey: null,
-    });
+    const list = await pb
+      .collection("blog_posts")
+      .getList<PocketBaseBlogPost>(1, 3, {
+        filter,
+        sort: "-sort_order",
+        requestKey: null,
+      });
     relatedPosts = list.items;
   } catch {}
 
@@ -222,11 +222,35 @@ export default async function BlogPostDetailPage({ params }: Props) {
     ],
   };
 
-  // رندر متن مقاله با پاراگراف‌ها و هدینگ‌های فرمت‌یافته
+  // رندر متن مقاله با پشتیبانی ایمن از Markdown (**bold**) و تگ‌های HTML (<p>)
+  const renderInlineFormatting = (text: string): React.ReactNode[] => {
+    const parts = text.split(/(\*\*[^*]+\*\*)/g);
+    return parts.map((part, i) => {
+      if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+        return (
+          <strong
+            key={`b-${i}`}
+            className="font-black text-[#3B0B14] dark:text-white"
+          >
+            {part.slice(2, -2)}
+          </strong>
+        );
+      }
+      return part;
+    });
+  };
+
   const renderContent = (content?: string) => {
     if (!content) return null;
 
-    const lines = content.split("\n");
+    const normalized = content
+      .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
+      .replace(/<\/?p[^>]*>/gi, "")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<strong>([\s\S]*?)<\/strong>/gi, "**$1**")
+      .replace(/<b>([\s\S]*?)<\/b>/gi, "**$1**");
+
+    const lines = normalized.split("\n");
     const elements: React.ReactNode[] = [];
     let currentParagraph: string[] = [];
 
@@ -234,9 +258,12 @@ export default async function BlogPostDetailPage({ params }: Props) {
       if (currentParagraph.length > 0) {
         const text = currentParagraph.join(" ");
         elements.push(
-          <p key={`p-${idx}`} className="text-sm sm:text-base leading-[2.1] text-zinc-700 dark:text-zinc-300 font-normal mb-5">
-            {text}
-          </p>
+          <p
+            key={`p-${idx}`}
+            className="text-sm sm:text-base leading-[2.1] text-zinc-700 dark:text-zinc-300 font-normal mb-5"
+          >
+            {renderInlineFormatting(text)}
+          </p>,
         );
         currentParagraph = [];
       }
@@ -248,31 +275,53 @@ export default async function BlogPostDetailPage({ params }: Props) {
       if (trimmed.startsWith("### ")) {
         flushParagraph(idx);
         elements.push(
-          <h3 key={`h3-${idx}`} className="text-base sm:text-lg font-black text-[#3B0B14] dark:text-[#DFB76C] font-heading mt-8 mb-3 flex items-center gap-2">
+          <h3
+            key={`h3-${idx}`}
+            className="text-base sm:text-lg font-black text-[#3B0B14] dark:text-[#DFB76C] font-heading mt-8 mb-3 flex items-center gap-2"
+          >
             <span className="w-1.5 h-4 rounded-full bg-[#DFB76C]" />
-            <span>{trimmed.replace("### ", "")}</span>
-          </h3>
+            <span>{renderInlineFormatting(trimmed.replace("### ", ""))}</span>
+          </h3>,
         );
       } else if (trimmed.startsWith("## ")) {
         flushParagraph(idx);
         elements.push(
-          <h2 key={`h2-${idx}`} className="text-lg sm:text-xl md:text-2xl font-black text-[#3B0B14] dark:text-white font-heading mt-10 mb-4 pb-2 border-b border-[#DFB76C]/20">
-            {trimmed.replace("## ", "")}
-          </h2>
+          <h2
+            key={`h2-${idx}`}
+            className="text-lg sm:text-xl md:text-2xl font-black text-[#3B0B14] dark:text-white font-heading mt-10 mb-4 pb-2 border-b border-[#DFB76C]/20"
+          >
+            {renderInlineFormatting(trimmed.replace("## ", ""))}
+          </h2>,
         );
       } else if (trimmed.startsWith("> ")) {
         flushParagraph(idx);
         elements.push(
-          <blockquote key={`bq-${idx}`} className="my-6 p-4 sm:p-5 rounded-2xl bg-[#DFB76C]/10 border-r-4 border-[#DFB76C] text-xs sm:text-sm text-[#3B0B14] dark:text-zinc-200 leading-relaxed font-medium">
-            {trimmed.replace("> ", "")}
-          </blockquote>
+          <blockquote
+            key={`bq-${idx}`}
+            className="my-6 p-4 sm:p-5 rounded-2xl bg-[#DFB76C]/10 border-r-4 border-[#DFB76C] text-xs sm:text-sm text-[#3B0B14] dark:text-zinc-200 leading-relaxed font-medium"
+          >
+            {renderInlineFormatting(trimmed.replace("> ", ""))}
+          </blockquote>,
         );
       } else if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
         flushParagraph(idx);
         elements.push(
-          <li key={`li-${idx}`} className="mr-5 text-sm sm:text-base leading-relaxed text-zinc-700 dark:text-zinc-300 mb-2 list-disc list-inside">
-            {trimmed.replace(/^[-*]\s+/, "")}
-          </li>
+          <li
+            key={`li-${idx}`}
+            className="mr-5 text-sm sm:text-base leading-relaxed text-zinc-700 dark:text-zinc-300 mb-2 list-disc list-inside"
+          >
+            {renderInlineFormatting(trimmed.replace(/^[-*]\s+/, ""))}
+          </li>,
+        );
+      } else if (/^\d+\.\s+/.test(trimmed)) {
+        flushParagraph(idx);
+        elements.push(
+          <li
+            key={`oli-${idx}`}
+            className="mr-5 text-sm sm:text-base leading-relaxed text-zinc-700 dark:text-zinc-300 mb-2 list-none"
+          >
+            {renderInlineFormatting(trimmed)}
+          </li>,
         );
       } else if (trimmed === "") {
         flushParagraph(idx);
@@ -296,15 +345,23 @@ export default async function BlogPostDetailPage({ params }: Props) {
       />
 
       <div className="max-w-[900px] mx-auto px-4 sm:px-6 lg:px-8">
-        
         {/* نوار ناوبری بالا و خرده نان */}
-        <nav aria-label="Breadcrumb" className="flex items-center justify-between gap-3 text-xs text-[#6E3A44] dark:text-zinc-400 mb-8 pb-4 border-b border-[#DFB76C]/20">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center justify-between gap-3 text-xs text-[#6E3A44] dark:text-zinc-400 mb-8 pb-4 border-b border-[#DFB76C]/20"
+        >
           <div className="flex items-center gap-1.5 overflow-hidden">
-            <Link href="/" className="hover:text-[#6E1226] dark:hover:text-[#DFB76C] transition-colors shrink-0">
+            <Link
+              href="/"
+              className="hover:text-[#6E1226] dark:hover:text-[#DFB76C] transition-colors shrink-0"
+            >
               صفحه اصلی
             </Link>
             <span>/</span>
-            <Link href="/blog" className="hover:text-[#6E1226] dark:hover:text-[#DFB76C] transition-colors shrink-0">
+            <Link
+              href="/blog"
+              className="hover:text-[#6E1226] dark:hover:text-[#DFB76C] transition-colors shrink-0"
+            >
               مجله تخصصی
             </Link>
             <span>/</span>
@@ -324,7 +381,6 @@ export default async function BlogPostDetailPage({ params }: Props) {
 
         {/* سربرگ اصلی مقاله */}
         <header className="space-y-4 mb-8">
-          
           <div className="flex items-center gap-2">
             <span className="text-xs font-black px-3 py-1 bg-[#3B0B14] text-[#DFB76C] dark:bg-[#DFB76C] dark:text-[#140508] rounded-full shadow-xs">
               {post.category || "دانستنی‌های طلا"}
@@ -368,7 +424,6 @@ export default async function BlogPostDetailPage({ params }: Props) {
 
             <BlogShareButtons title={post.title} url={shareUrl} />
           </div>
-
         </header>
 
         {/* تصویر شاخص اصلی مقاله */}
@@ -423,10 +478,11 @@ export default async function BlogPostDetailPage({ params }: Props) {
               <span>گالری طلا پرنا زر</span>
             </div>
             <h3 className="text-lg sm:text-xl font-black font-heading text-white">
-              «مثل زر بدرخش» — خرید آنلاین و اقساطی طلای ۱۸ عیار
+              «مثل زر بدرخش» — خرید آنلاین و مطمئن طلا و نقره
             </h3>
             <p className="text-xs text-zinc-300 max-w-xl leading-relaxed">
-              طرح ویژه خرید در ۳ قسط ماهانه بدون سود و کارمزد به نرخ روز طلا همراه با فاکتور رسمی معتبر اتحادیه.
+              محاسبه شفاف قیمت بر اساس نرخ لحظه‌ای طلا و نقره همراه با فاکتور
+              رسمی معتبر اتحادیه و ارسال بیمه‌شده.
             </p>
           </div>
 
@@ -478,7 +534,6 @@ export default async function BlogPostDetailPage({ params }: Props) {
             </div>
           </section>
         )}
-
       </div>
     </article>
   );

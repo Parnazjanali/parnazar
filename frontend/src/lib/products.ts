@@ -78,10 +78,7 @@ export type ProductItem = {
 
   variants?: ProductVariantLike[] | string | null;
   weights?: ProductVariantLike[] | string | null;
-  product_variants?:
-    | ProductVariantLike[]
-    | string
-    | null;
+  product_variants?: ProductVariantLike[] | string | null;
 
   created?: string | null;
   updated?: string | null;
@@ -95,15 +92,12 @@ export type ProductItem = {
   [key: string]: unknown;
 };
 
-export type PocketBaseProductRecord =
-  RecordModel &
-    Omit<ProductItem, "id"> & {
-      id: string;
-    };
+export type PocketBaseProductRecord = RecordModel &
+  Omit<ProductItem, "id"> & {
+    id: string;
+  };
 
-function normalizeString(
-  value: unknown,
-): string | null {
+function normalizeString(value: unknown): string | null {
   if (typeof value !== "string") {
     return null;
   }
@@ -113,21 +107,12 @@ function normalizeString(
   return result.length > 0 ? result : null;
 }
 
-export function toFiniteNumber(
-  value: unknown,
-): number | null {
-  if (
-    value === null ||
-    value === undefined ||
-    value === ""
-  ) {
+export function toFiniteNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") {
     return null;
   }
 
-  const parsed =
-    typeof value === "number"
-      ? value
-      : Number(value);
+  const parsed = typeof value === "number" ? value : Number(value);
 
   return Number.isFinite(parsed) ? parsed : null;
 }
@@ -139,11 +124,7 @@ function getFirstValue(
   for (const key of keys) {
     const value = source[key];
 
-    if (
-      value !== undefined &&
-      value !== null &&
-      value !== ""
-    ) {
+    if (value !== undefined && value !== null && value !== "") {
       return value;
     }
   }
@@ -151,9 +132,7 @@ function getFirstValue(
   return null;
 }
 
-function parseJsonArray(
-  value: unknown,
-): unknown[] {
+function parseJsonArray(value: unknown): unknown[] {
   if (Array.isArray(value)) {
     return value;
   }
@@ -181,20 +160,15 @@ export function parseProductVariants(
   product: ProductItem,
 ): ProductVariantLike[] {
   const rawVariants =
-    product.variants ??
-    product.weights ??
-    product.product_variants;
+    product.variants ?? product.weights ?? product.product_variants;
 
   return parseJsonArray(rawVariants).filter(
     (variant): variant is ProductVariantLike =>
-      typeof variant === "object" &&
-      variant !== null,
+      typeof variant === "object" && variant !== null,
   );
 }
 
-export function getProductName(
-  product: ProductItem,
-): string {
+export function getProductName(product: ProductItem): string {
   const source = product as Record<string, unknown>;
 
   const value = getFirstValue(source, [
@@ -205,15 +179,10 @@ export function getProductName(
     "label",
   ]);
 
-  return (
-    normalizeString(value) ??
-    "محصول بدون نام"
-  );
+  return normalizeString(value) ?? "محصول بدون نام";
 }
 
-export function getProductDescription(
-  product: ProductItem,
-): string {
+export function getProductDescription(product: ProductItem): string {
   const source = product as Record<string, unknown>;
 
   const value = getFirstValue(source, [
@@ -224,15 +193,10 @@ export function getProductDescription(
     "summary",
   ]);
 
-  return (
-    normalizeString(value) ??
-    "توضیحات محصول موجود نیست."
-  );
+  return normalizeString(value) ?? "توضیحات محصول موجود نیست.";
 }
 
-function getFirstImageFilename(
-  product: ProductItem,
-): string | null {
+function getFirstImageFilename(product: ProductItem): string | null {
   const source = product as Record<string, unknown>;
 
   const singleImage = getFirstValue(source, [
@@ -243,23 +207,17 @@ function getFirstImageFilename(
     "cover",
   ]);
 
-  const normalizedSingleImage =
-    normalizeString(singleImage);
+  const normalizedSingleImage = normalizeString(singleImage);
 
   if (normalizedSingleImage) {
     return normalizedSingleImage;
   }
 
-  const gallery = getFirstValue(source, [
-    "images",
-    "photos",
-    "gallery",
-  ]);
+  const gallery = getFirstValue(source, ["images", "photos", "gallery"]);
 
   if (Array.isArray(gallery)) {
     for (const image of gallery) {
-      const normalizedImage =
-        normalizeString(image);
+      const normalizedImage = normalizeString(image);
 
       if (normalizedImage) {
         return normalizedImage;
@@ -275,13 +233,11 @@ function getFirstImageFilename(
     }
 
     try {
-      const parsed: unknown =
-        JSON.parse(normalizedGallery);
+      const parsed: unknown = JSON.parse(normalizedGallery);
 
       if (Array.isArray(parsed)) {
         for (const image of parsed) {
-          const normalizedImage =
-            normalizeString(image);
+          const normalizedImage = normalizeString(image);
 
           if (normalizedImage) {
             return normalizedImage;
@@ -300,11 +256,8 @@ function getFirstImageFilename(
   return null;
 }
 
-export function getProductImageUrl(
-  product: ProductItem,
-): string | null {
-  const filename =
-    getFirstImageFilename(product);
+export function getProductImageUrl(product: ProductItem): string | null {
+  const filename = getFirstImageFilename(product);
 
   if (!filename) {
     return null;
@@ -319,13 +272,9 @@ export function getProductImageUrl(
     return filename;
   }
 
-  const record =
-    product as PocketBaseProductRecord;
+  const record = product as PocketBaseProductRecord;
 
-  if (
-    !record.id ||
-    !record.collectionName
-  ) {
+  if (!record.id || !record.collectionName) {
     return null;
   }
 
@@ -336,19 +285,28 @@ export function getProductImageUrl(
   }
 }
 
-export function getProductColor(
-  product: ProductItem,
-): ProductColor | null {
-  const rawColor = getFirstValue(product as Record<string, unknown>, ["color", "colour"]);
+export function getProductColor(product: ProductItem): ProductColor | null {
+  const rawColor = getFirstValue(product as Record<string, unknown>, [
+    "color",
+    "colour",
+  ]);
   const color = normalizeString(rawColor)?.toLowerCase();
 
   if (!color) return null;
 
   if (color === "yellow" || color === "زرد") return "زرد";
   if (color === "white" || color === "سفید") return "سفید";
-  if (color === "rose" || color === "رزگلد" || color === "رز گلد") return "رزگلد";
-  if (color === "mixed" || color === "دو رنگ" || color === "دورنگ") return "دو رنگ";
-  if (color === "silver" || color === "نقره‌ای" || color === "نقره ای" || color === "نقره") return "نقره‌ای";
+  if (color === "rose" || color === "رزگلد" || color === "رز گلد")
+    return "رزگلد";
+  if (color === "mixed" || color === "دو رنگ" || color === "دورنگ")
+    return "دو رنگ";
+  if (
+    color === "silver" ||
+    color === "نقره‌ای" ||
+    color === "نقره ای" ||
+    color === "نقره"
+  )
+    return "نقره‌ای";
 
   return null;
 }
@@ -356,7 +314,9 @@ export function getProductColor(
 /**
  * تشخیص جنس فلز محصول (طلا یا نقره) از روی فیلد اختصاصی، دسته‌بندی، عیار یا کد کالا
  */
-export function getProductMetal(product: ProductItem | Record<string, unknown>): ProductMetal {
+export function getProductMetal(
+  product: ProductItem | Record<string, unknown>,
+): ProductMetal {
   const src = product as Record<string, unknown>;
   const explicitMetal = normalizeString(src.metal)?.toLowerCase();
   if (explicitMetal === "silver" || explicitMetal === "نقره") return "silver";
@@ -396,7 +356,9 @@ export function getProductMetal(product: ProductItem | Record<string, unknown>):
   return "gold";
 }
 
-export function isSilverProduct(product: ProductItem | Record<string, unknown>): boolean {
+export function isSilverProduct(
+  product: ProductItem | Record<string, unknown>,
+): boolean {
   return getProductMetal(product) === "silver";
 }
 
@@ -411,7 +373,7 @@ export function calculateDynamicGoldPrice(
     fixed_price?: number | string | null;
   },
   goldGramPrice: number = 25658600,
-  silverGramPrice: number = 350000
+  silverGramPrice: number = 350000,
 ): {
   raw: number;
   wage: number;
@@ -434,7 +396,8 @@ export function calculateDynamicGoldPrice(
   const isSilver =
     product.metal === "silver" ||
     product.metal === "نقره" ||
-    (toFiniteNumber(product.karat) !== null && (toFiniteNumber(product.karat) as number) >= 900);
+    (toFiniteNumber(product.karat) !== null &&
+      (toFiniteNumber(product.karat) as number) >= 900);
 
   const unitRate = isSilver ? silverGramPrice : goldGramPrice;
   if (weight <= 0 || !unitRate || unitRate <= 0) return null;
@@ -445,33 +408,31 @@ export function calculateDynamicGoldPrice(
   const taxPercent = toFiniteNumber(product.tax_percent) ?? 9;
 
   const purityFactor = isSilver ? (karat >= 900 ? karat / 925 : 1) : karat / 18;
-  const raw = weight * unitRate * purityFactor;
-  const wage = raw * (wagePercent / 100);
-  const profit = (raw + wage) * (profitPercent / 100);
-  const tax = (wage + profit) * (taxPercent / 100);
+  const raw = Math.round(weight * unitRate * purityFactor);
+  const wage = Math.round(raw * (wagePercent / 100));
+  const profit = Math.round((raw + wage) * (profitPercent / 100));
+  const tax = Math.round((wage + profit) * (taxPercent / 100));
   const total = raw + wage + profit + tax;
 
   return {
-    raw: Math.round(raw),
-    wage: Math.round(wage),
-    profit: Math.round(profit),
-    tax: Math.round(tax),
-    total: Math.round(total),
+    raw,
+    wage,
+    profit,
+    tax,
+    total,
   };
 }
 
 export function getProductPrice(
   product: ProductItem,
   goldGramPrice?: number,
-  silverGramPrice?: number
+  silverGramPrice?: number,
 ): number | null {
-  const variants =
-    parseProductVariants(product);
+  const variants = parseProductVariants(product);
 
   const primaryVariant = variants[0];
 
-  const variantPrice =
-    primaryVariant?.price;
+  const variantPrice = primaryVariant?.price;
 
   const source = product as Record<string, unknown>;
 
@@ -483,15 +444,15 @@ export function getProductPrice(
   ]);
 
   const directPrice =
-    toFiniteNumber(variantPrice) ??
-    toFiniteNumber(productPrice);
+    toFiniteNumber(variantPrice) ?? toFiniteNumber(productPrice);
 
   if (directPrice !== null && directPrice > 0) {
     return directPrice;
   }
 
   const metal = getProductMetal(product);
-  const rateToUse = metal === "silver" ? (silverGramPrice || 350000) : goldGramPrice;
+  const rateToUse =
+    metal === "silver" ? silverGramPrice || 350000 : goldGramPrice;
 
   // اگر قیمت ثابت در دیتابیس نبود، بر اساس وزن و عیار و مظنه لحظه‌ای محاسبه می‌شود
   if (rateToUse && rateToUse > 0) {
@@ -506,7 +467,7 @@ export function getProductPrice(
         fixed_price: (source.fixed_price as number) ?? null,
       },
       goldGramPrice || 25658600,
-      silverGramPrice || 350000
+      silverGramPrice || 350000,
     );
 
     if (calc && calc.total > 0) {
@@ -517,11 +478,8 @@ export function getProductPrice(
   return null;
 }
 
-export function getProductWeight(
-  product: ProductItem,
-): number {
-  const variants =
-    parseProductVariants(product);
+export function getProductWeight(product: ProductItem): number {
+  const variants = parseProductVariants(product);
 
   const primaryVariant = variants[0];
 
@@ -534,27 +492,18 @@ export function getProductWeight(
   ]);
 
   return (
-    toFiniteNumber(primaryVariant?.weight) ??
-    toFiniteNumber(productWeight) ??
-    0
+    toFiniteNumber(primaryVariant?.weight) ?? toFiniteNumber(productWeight) ?? 0
   );
 }
 
-export function getProductKarat(
-  product: ProductItem,
-): number {
-  const variants =
-    parseProductVariants(product);
+export function getProductKarat(product: ProductItem): number {
+  const variants = parseProductVariants(product);
 
   const primaryVariant = variants[0];
 
   const source = product as Record<string, unknown>;
 
-  const productKarat = getFirstValue(source, [
-    "karat",
-    "ayar",
-    "gold_karat",
-  ]);
+  const productKarat = getFirstValue(source, ["karat", "ayar", "gold_karat"]);
 
   return (
     toFiniteNumber(primaryVariant?.karat) ??
@@ -564,49 +513,33 @@ export function getProductKarat(
   );
 }
 
-export function getProductCreatedTime(
-  product: ProductItem,
-): number {
+export function getProductCreatedTime(product: ProductItem): number {
   const source = product as Record<string, unknown>;
 
-  const created = getFirstValue(source, [
-    "createdAt",
-    "created",
-    "updated",
-  ]);
+  const created = getFirstValue(source, ["createdAt", "created", "updated"]);
 
-  const normalized =
-    normalizeString(created);
+  const normalized = normalizeString(created);
 
   if (!normalized) {
     return 0;
   }
 
-  const timestamp =
-    new Date(normalized).getTime();
+  const timestamp = new Date(normalized).getTime();
 
-  return Number.isFinite(timestamp)
-    ? timestamp
-    : 0;
+  return Number.isFinite(timestamp) ? timestamp : 0;
 }
 
-export function formatPrice(
-  value: unknown,
-): string {
+export function formatPrice(value: unknown): string {
   const price = toFiniteNumber(value);
 
   if (price === null || price <= 0) {
     return "تماس بگیرید";
   }
 
-  return `${price.toLocaleString(
-    "fa-IR",
-  )} تومان`;
+  return `${price.toLocaleString("fa-IR")} تومان`;
 }
 
-export function getColorName(
-  color: ProductColor | null,
-): string {
+export function getColorName(color: ProductColor | null): string {
   switch (color) {
     case "yellow":
     case "زرد":
@@ -654,35 +587,46 @@ export function mapPocketBaseProduct(
     "cover",
   ]);
 
-  const mappedImages = getFirstValue(source, [
-    "images",
-    "photos",
-    "gallery",
-  ]);
+  const mappedImages = getFirstValue(source, ["images", "photos", "gallery"]);
 
-  const rawCategory = getFirstValue(source, ["category", "category_name", "type"]);
+  const rawCategory = getFirstValue(source, [
+    "category",
+    "category_name",
+    "type",
+  ]);
   const rawColor = getFirstValue(source, ["color", "colour"]);
 
   const expandObj = (source.expand as Record<string, unknown>) || {};
   const expandCats = Array.isArray(expandObj.category)
-    ? (expandObj.category as Array<{ id?: string; name?: string; slug?: string }>)
+    ? (expandObj.category as Array<{
+        id?: string;
+        name?: string;
+        slug?: string;
+      }>)
     : [];
 
   const categorySlugs = expandCats
-    .map((c) => (c && typeof c.slug === "string" ? c.slug.toLowerCase().trim() : ""))
+    .map((c) =>
+      c && typeof c.slug === "string" ? c.slug.toLowerCase().trim() : "",
+    )
     .filter(Boolean);
 
   const categoryNames = expandCats
     .map((c) => (c && typeof c.name === "string" ? c.name.trim() : ""))
     .filter(Boolean);
 
-  const collectionSlug = typeof source.collection_slug === "string" ? source.collection_slug.trim() : null;
+  const collectionSlug =
+    typeof source.collection_slug === "string"
+      ? source.collection_slug.trim()
+      : null;
   const resolvedMetal: ProductMetal =
     normalizeString(source.metal)?.toLowerCase() === "silver" ||
     categorySlugs.includes("silver") ||
     categoryNames.some((n) => n.includes("نقره")) ||
     (toFiniteNumber(source.karat ?? source.ayar) ?? 0) >= 900 ||
-    String(source.sku || "").toUpperCase().startsWith("SLV") ||
+    String(source.sku || "")
+      .toUpperCase()
+      .startsWith("SLV") ||
     String(mappedName || "").includes("نقره")
       ? "silver"
       : "gold";
@@ -703,32 +647,24 @@ export function mapPocketBaseProduct(
     category_slugs: categorySlugs.length > 0 ? categorySlugs : null,
     category_names: categoryNames.length > 0 ? categoryNames : null,
 
-    category: Array.isArray(rawCategory) 
-      ? rawCategory 
+    category: Array.isArray(rawCategory)
+      ? rawCategory
       : normalizeString(rawCategory),
 
     description: normalizeString(
-      getFirstValue(source, [
-        "description",
-        "details",
-        "detail",
-        "summary",
-      ]),
+      getFirstValue(source, ["description", "details", "detail", "summary"]),
     ),
 
     short_detail: normalizeString(
-      getFirstValue(source, [
-        "short_detail",
-        "description",
-        "summary",
-      ]),
+      getFirstValue(source, ["short_detail", "description", "summary"]),
     ),
 
     image: typeof mappedImage === "string" ? mappedImage : null,
 
-    images: Array.isArray(mappedImages) || typeof mappedImages === "string"
-      ? (mappedImages as string | string[])
-      : null,
+    images:
+      Array.isArray(mappedImages) || typeof mappedImages === "string"
+        ? (mappedImages as string | string[])
+        : null,
 
     fixed_price: toFiniteNumber(source.fixed_price),
 
@@ -745,17 +681,15 @@ export function mapPocketBaseProduct(
       "productWeight",
     ]) as number | string | null,
 
-    karat: getFirstValue(source, [
-      "karat",
-      "ayar",
-      "gold_karat",
-    ]) as number | string | null,
+    karat: getFirstValue(source, ["karat", "ayar", "gold_karat"]) as
+      | number
+      | string
+      | null,
 
-    ayar: getFirstValue(source, [
-      "ayar",
-      "karat",
-      "gold_karat",
-    ]) as number | string | null,
+    ayar: getFirstValue(source, ["ayar", "karat", "gold_karat"]) as
+      | number
+      | string
+      | null,
 
     variants: getFirstValue(source, [
       "variants",

@@ -1,42 +1,35 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
-import Link from "next/link";
 import {
-  CreditCard,
-  Plus,
-  Trash2,
-  Edit3,
   CheckCircle2,
-  Clock3,
-  XCircle,
+  CreditCard,
+  Edit3,
+  Plus,
   RefreshCw,
+  Save,
   ShieldCheck,
   Star,
-  Settings,
-  AlertTriangle,
-  Zap,
-  Save,
+  Trash2,
   X,
-  ExternalLink,
-  Lock,
-  Layers,
-  ArrowRight,
+  Zap,
 } from "lucide-react";
+import type React from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { pb } from "@/lib/pocketbase";
-import { recordAuditLogClient } from "@/lib/audit-client";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { recordAuditLogClient } from "@/lib/audit-client";
+import { pb } from "@/lib/pocketbase";
 import { cn } from "@/lib/utils";
 
 /* =========================================================
    Types
 ========================================================= */
 
-export type GatewayProvider = "zarinpal" | "mellat" | "sadad" | "nextpay" | "idpay" | "balepay" | "custom";
+export type GatewayProvider =
+  "zarinpal" | "mellat" | "sadad" | "nextpay" | "idpay" | "balepay" | "custom";
 
 export interface PaymentGateway {
   id: string;
@@ -74,8 +67,10 @@ const providerPresets: Record<
 > = {
   zarinpal: {
     title: "زرین‌پال (ZarinPal)",
-    description: "پرداخت‌یار رسمی بانک مرکزی - اتصال سریع با مرچنت‌آیدی ۳۶ کاراکتری",
-    badgeColor: "bg-[#DFB76C]/20 text-[#8B142D] border-[#DFB76C]/50 dark:text-[#DFB76C]",
+    description:
+      "پرداخت‌یار رسمی بانک مرکزی - اتصال سریع با مرچنت‌آیدی ۳۶ کاراکتری",
+    badgeColor:
+      "bg-[#DFB76C]/20 text-[#8B142D] border-[#DFB76C]/50 dark:text-[#DFB76C]",
     needsMerchant: true,
     needsTerminal: false,
     needsApiKey: false,
@@ -86,7 +81,8 @@ const providerPresets: Record<
   mellat: {
     title: "به‌پرداخت ملت (Mellat)",
     description: "درگاه پرداخت اینترنتی پی‌اس‌پی به‌پرداخت ملت (IPG شاپرک)",
-    badgeColor: "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300",
+    badgeColor:
+      "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300",
     needsMerchant: false,
     needsTerminal: true,
     needsApiKey: false,
@@ -97,7 +93,8 @@ const providerPresets: Record<
   sadad: {
     title: "سداد بانک ملی (Sadad)",
     description: "درگاه پرداخت اینترنتی پرداخت الکترونیک سداد بانک ملی ایران",
-    badgeColor: "bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300",
+    badgeColor:
+      "bg-sky-50 text-sky-800 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300",
     needsMerchant: true,
     needsTerminal: true,
     needsApiKey: true,
@@ -108,7 +105,8 @@ const providerPresets: Record<
   nextpay: {
     title: "نکست‌پی (NextPay)",
     description: "سامانه پرداخت یار نکست پی با سوییچ هوشمند بین بانکی",
-    badgeColor: "bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-950/40 dark:text-teal-300",
+    badgeColor:
+      "bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-950/40 dark:text-teal-300",
     needsMerchant: false,
     needsTerminal: false,
     needsApiKey: true,
@@ -119,7 +117,8 @@ const providerPresets: Record<
   idpay: {
     title: "آیدی‌پی (IDPay)",
     description: "پرداخت یار آیدی پی با تسویه اتوماتیک شتابی",
-    badgeColor: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300",
+    badgeColor:
+      "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300",
     needsMerchant: false,
     needsTerminal: false,
     needsApiKey: true,
@@ -130,7 +129,8 @@ const providerPresets: Record<
   balepay: {
     title: "بله پی (BalePay)",
     description: "درگاه پرداخت درون‌برنامه‌ای و اینترنتی پیام‌رسان بله",
-    badgeColor: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300",
+    badgeColor:
+      "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300",
     needsMerchant: true,
     needsTerminal: false,
     needsApiKey: true,
@@ -140,7 +140,8 @@ const providerPresets: Record<
   custom: {
     title: "درگاه سفارشی / متفرقه",
     description: "پیکربندی اختصاصی کلیدها و وب‌سرویس درگاه متفرقه",
-    badgeColor: "bg-zinc-100 text-zinc-800 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-200",
+    badgeColor:
+      "bg-zinc-100 text-zinc-800 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-200",
     needsMerchant: true,
     needsTerminal: true,
     needsApiKey: true,
@@ -155,7 +156,9 @@ export default function DashboardPaymentGatewaysPage() {
 
   // مودال افزودن / ویرایش درگاه
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingGateway, setEditingGateway] = useState<PaymentGateway | null>(null);
+  const [editingGateway, setEditingGateway] = useState<PaymentGateway | null>(
+    null,
+  );
   const [saving, setSaving] = useState(false);
 
   const [form, setForm] = useState({
@@ -176,13 +179,15 @@ export default function DashboardPaymentGatewaysPage() {
   });
 
   // واکشی داده‌های درگاه‌ها
-// واکشی داده‌های درگاه‌ها (نسخه ایمن بدون خطای سینتکس)
+  // واکشی داده‌های درگاه‌ها (نسخه ایمن بدون خطای سینتکس)
   const fetchGateways = async () => {
     try {
       setLoading(true);
-      const records = await pb.collection("payment_gateways").getFullList<PaymentGateway>({
-        requestKey: null,
-      });
+      const records = await pb
+        .collection("payment_gateways")
+        .getFullList<PaymentGateway>({
+          requestKey: null,
+        });
 
       // مرتب‌سازی در سمت کلاینت
       const sorted = [...records].sort((a, b) => {
@@ -203,7 +208,7 @@ export default function DashboardPaymentGatewaysPage() {
 
   useEffect(() => {
     void fetchGateways();
-  }, []);
+  }, [fetchGateways]);
 
   // باز کردن فرم ساخت درگاه جدید
   const openNewGatewayModal = () => {
@@ -222,7 +227,7 @@ export default function DashboardPaymentGatewaysPage() {
       description: "پرداخت اینترنتی امن با کلیه کارت‌های بانکی عضو شتاب",
       min_amount: 10000,
       max_amount: 500000000,
-      sort_order: (gateways.length + 1),
+      sort_order: gateways.length + 1,
     });
     setIsModalOpen(true);
   };
@@ -276,7 +281,9 @@ export default function DashboardPaymentGatewaysPage() {
         for (const gw of gateways) {
           if (editingGateway && gw.id === editingGateway.id) continue;
           if (gw.is_default) {
-            await pb.collection("payment_gateways").update(gw.id, { is_default: false });
+            await pb
+              .collection("payment_gateways")
+              .update(gw.id, { is_default: false });
           }
         }
       }
@@ -321,12 +328,16 @@ export default function DashboardPaymentGatewaysPage() {
   const handleToggleActive = async (gw: PaymentGateway) => {
     try {
       const newStatus = !gw.is_active;
-      await pb.collection("payment_gateways").update(gw.id, { is_active: newStatus });
+      await pb
+        .collection("payment_gateways")
+        .update(gw.id, { is_active: newStatus });
       setGateways((prev) =>
-        prev.map((g) => (g.id === gw.id ? { ...g, is_active: newStatus } : g))
+        prev.map((g) => (g.id === gw.id ? { ...g, is_active: newStatus } : g)),
       );
       toast.success(
-        newStatus ? `درگاه «${gw.name}» فعال شد.` : `درگاه «${gw.name}» غیرفعال شد.`
+        newStatus
+          ? `درگاه «${gw.name}» فعال شد.`
+          : `درگاه «${gw.name}» غیرفعال شد.`,
       );
     } catch {
       toast.error("خطا در تغییر وضعیت درگاه");
@@ -339,7 +350,9 @@ export default function DashboardPaymentGatewaysPage() {
       // غیرفعال کردن بقیه پیش‌فرض‌ها
       for (const item of gateways) {
         if (item.id !== gw.id && item.is_default) {
-          await pb.collection("payment_gateways").update(item.id, { is_default: false });
+          await pb
+            .collection("payment_gateways")
+            .update(item.id, { is_default: false });
         }
       }
       await pb.collection("payment_gateways").update(gw.id, {
@@ -352,10 +365,12 @@ export default function DashboardPaymentGatewaysPage() {
           ...g,
           is_default: g.id === gw.id,
           is_active: g.id === gw.id ? true : g.is_active,
-        }))
+        })),
       );
 
-      toast.success(`درگاه «${gw.name}» به عنوان درگاه اصلی پیش‌فرض سایت انتخاب شد.`);
+      toast.success(
+        `درگاه «${gw.name}» به عنوان درگاه اصلی پیش‌فرض سایت انتخاب شد.`,
+      );
     } catch {
       toast.error("خطا در تنظیم درگاه پیش‌فرض");
     }
@@ -364,12 +379,14 @@ export default function DashboardPaymentGatewaysPage() {
   // حذف درگاه
   const handleDeleteGateway = async (gw: PaymentGateway) => {
     if (gw.is_default && gateways.length > 1) {
-      toast.error("درگاه پیش‌فرض را نمی‌توانید حذف کنید. ابتدا درگاه دیگری را به عنوان پیش‌فرض تعیین فرمایید.");
+      toast.error(
+        "درگاه پیش‌فرض را نمی‌توانید حذف کنید. ابتدا درگاه دیگری را به عنوان پیش‌فرض تعیین فرمایید.",
+      );
       return;
     }
 
     const confirmed = window.confirm(
-      `آیا از حذف درگاه «${gw.name}» اطمینان دارید؟ کلیه تنظیمات این درگاه حذف خواهد شد.`
+      `آیا از حذف درگاه «${gw.name}» اطمینان دارید؟ کلیه تنظیمات این درگاه حذف خواهد شد.`,
     );
     if (!confirmed) return;
 
@@ -395,27 +412,39 @@ export default function DashboardPaymentGatewaysPage() {
   const handleTestConnection = (gw: PaymentGateway) => {
     if (gw.provider === "zarinpal") {
       if (gw.is_sandbox) {
-        toast.success(`درگاه ${gw.name} در وضعیت آزمایشی (سندباکس) آماده دریافت و شبیه‌سازی پرداخت است.`);
+        toast.success(
+          `درگاه ${gw.name} در وضعیت آزمایشی (سندباکس) آماده دریافت و شبیه‌سازی پرداخت است.`,
+        );
       } else if (!gw.merchant_id || gw.merchant_id.length < 32) {
-        toast.warning("مرچنت کد وارد شده استاندارد نیست (باید کد ۳۶ کاراکتری معتبر زرین‌پال باشد).");
+        toast.warning(
+          "مرچنت کد وارد شده استاندارد نیست (باید کد ۳۶ کاراکتری معتبر زرین‌پال باشد).",
+        );
       } else {
-        toast.success(`پیکربندی مرچنت کد ${gw.name} صحیح و آماده پرداخت شتابی است.`);
+        toast.success(
+          `پیکربندی مرچنت کد ${gw.name} صحیح و آماده پرداخت شتابی است.`,
+        );
       }
     } else {
-      toast.info(`تنظیمات وب‌سرویس ${gw.name} ذخیره شده و درگاه در حال حاضر ${gw.is_active ? "فعال" : "غیرفعال"} است.`);
+      toast.info(
+        `تنظیمات وب‌سرویس ${gw.name} ذخیره شده و درگاه در حال حاضر ${gw.is_active ? "فعال" : "غیرفعال"} است.`,
+      );
     }
   };
 
   // پوشاندن مقادیر حساس (Masking)
   const maskSensitive = (str?: string) => {
     if (!str || str.length < 8) return "••••••••";
-    return str.substring(0, 4) + "••••••••" + str.substring(str.length - 4);
+    return `${str.substring(0, 4)}••••••••${str.substring(str.length - 4)}`;
   };
 
-  const selectedPreset = providerPresets[form.provider] || providerPresets.zarinpal;
+  const selectedPreset =
+    providerPresets[form.provider] || providerPresets.zarinpal;
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 pb-16 font-sans text-[#3B0B14] dark:text-zinc-100" dir="rtl">
+    <div
+      className="max-w-7xl mx-auto space-y-6 pb-16 font-sans text-[#3B0B14] dark:text-zinc-100"
+      dir="rtl"
+    >
       {/* هدر صفحه */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-3xl border border-[#3B0B14]/12 bg-white/80 p-5 shadow-xs backdrop-blur-md dark:border-white/10 dark:bg-[#1C080E]/80 sm:p-6">
         <div className="flex items-center gap-3.5">
@@ -435,7 +464,8 @@ export default function DashboardPaymentGatewaysPage() {
               مدیریت درگاه‌های پرداخت آنلاین
             </h1>
             <p className="mt-0.5 text-xs text-[#6E3A44] dark:text-zinc-400">
-              تنظیمات مرچنت، ترمینال، کلیدهای وب‌سرویس، سوئیچ بین حالت آزمایشی (Sandbox) و عملیاتی
+              تنظیمات مرچنت، ترمینال، کلیدهای وب‌سرویس، سوئیچ بین حالت آزمایشی
+              (Sandbox) و عملیاتی
             </p>
           </div>
         </div>
@@ -448,7 +478,12 @@ export default function DashboardPaymentGatewaysPage() {
             disabled={loading}
             className="gap-2 text-xs cursor-pointer border-[#3B0B14]/20 dark:border-white/15"
           >
-            <RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin text-[#8B142D]")} />
+            <RefreshCw
+              className={cn(
+                "h-3.5 w-3.5",
+                loading && "animate-spin text-[#8B142D]",
+              )}
+            />
             <span>بروزرسانی</span>
           </Button>
 
@@ -467,7 +502,9 @@ export default function DashboardPaymentGatewaysPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Card className="border-[#3B0B14]/12 bg-white/90 p-4 dark:border-white/10 dark:bg-[#1C080E]/90">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">درگاه پیش‌فرض سایت</span>
+            <span className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
+              درگاه پیش‌فرض سایت
+            </span>
             <div className="p-2 rounded-xl bg-[#DFB76C]/20 text-[#8B142D] dark:text-[#DFB76C]">
               <Star size={16} />
             </div>
@@ -479,7 +516,9 @@ export default function DashboardPaymentGatewaysPage() {
 
         <Card className="border-[#3B0B14]/12 bg-white/90 p-4 dark:border-white/10 dark:bg-[#1C080E]/90">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">درگاه‌های فعال</span>
+            <span className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
+              درگاه‌های فعال
+            </span>
             <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40">
               <CheckCircle2 size={16} />
             </div>
@@ -488,13 +527,17 @@ export default function DashboardPaymentGatewaysPage() {
             <span className="font-mono text-2xl font-black text-emerald-700 dark:text-emerald-400">
               {gateways.filter((g) => g.is_active).length}
             </span>
-            <span className="text-xs text-[#6E3A44] dark:text-zinc-400">از {gateways.length} درگاه</span>
+            <span className="text-xs text-[#6E3A44] dark:text-zinc-400">
+              از {gateways.length} درگاه
+            </span>
           </div>
         </Card>
 
         <Card className="border-[#3B0B14]/12 bg-white/90 p-4 dark:border-white/10 dark:bg-[#1C080E]/90">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">امنیت و اتصال شاپرک</span>
+            <span className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
+              امنیت و اتصال شاپرک
+            </span>
             <div className="p-2 rounded-xl bg-[#8B142D]/10 text-[#8B142D] dark:bg-[#8B142D]/20">
               <ShieldCheck size={16} />
             </div>
@@ -514,7 +557,8 @@ export default function DashboardPaymentGatewaysPage() {
               هیچ درگاه پرداختی تعریف نشده است
             </h3>
             <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400 max-w-sm mx-auto">
-              برای دریافت وجه فاکتورها، سفارشات و اقساط طلا، حداقل یک درگاه پرداخت اینترنتی پیکربندی نمایید.
+              برای دریافت وجه فاکتورها، سفارشات و اقساط طلا، حداقل یک درگاه
+              پرداخت اینترنتی پیکربندی نمایید.
             </p>
             <Button
               onClick={openNewGatewayModal}
@@ -527,7 +571,8 @@ export default function DashboardPaymentGatewaysPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {gateways.map((gw) => {
-              const preset = providerPresets[gw.provider] || providerPresets.custom;
+              const preset =
+                providerPresets[gw.provider] || providerPresets.custom;
 
               return (
                 <Card
@@ -537,8 +582,8 @@ export default function DashboardPaymentGatewaysPage() {
                     gw.is_default
                       ? "border-[#DFB76C] bg-gradient-to-b from-white to-[#FDF8F9] dark:from-[#1C080E] dark:to-[#250B13] ring-1 ring-[#DFB76C]/30"
                       : gw.is_active
-                      ? "border-[#3B0B14]/15 bg-white/95 dark:border-white/10 dark:bg-[#1C080E]/95"
-                      : "border-zinc-200 bg-zinc-50/70 opacity-70 dark:border-white/5 dark:bg-zinc-900/40"
+                        ? "border-[#3B0B14]/15 bg-white/95 dark:border-white/10 dark:bg-[#1C080E]/95"
+                        : "border-zinc-200 bg-zinc-50/70 opacity-70 dark:border-white/5 dark:bg-zinc-900/40",
                   )}
                 >
                   <div>
@@ -548,21 +593,27 @@ export default function DashboardPaymentGatewaysPage() {
                         <span
                           className={cn(
                             "px-2.5 py-0.5 rounded-lg text-[10px] font-black border",
-                            preset.badgeColor
+                            preset.badgeColor,
                           )}
                         >
                           {preset.title}
                         </span>
 
                         {gw.is_default && (
-                          <Badge variant="gold" className="text-[10px] py-0 px-2 gap-1">
+                          <Badge
+                            variant="gold"
+                            className="text-[10px] py-0 px-2 gap-1"
+                          >
                             <Star size={10} className="fill-current" />
                             پیش‌فرض سایت
                           </Badge>
                         )}
 
                         {gw.is_sandbox && (
-                          <Badge variant="secondary" className="text-[10px] py-0 px-2 font-mono">
+                          <Badge
+                            variant="secondary"
+                            className="text-[10px] py-0 px-2 font-mono"
+                          >
                             سندباکس (تستی)
                           </Badge>
                         )}
@@ -611,7 +662,10 @@ export default function DashboardPaymentGatewaysPage() {
                       {gw.merchant_id && (
                         <div className="flex justify-between items-center text-[#6E3A44] dark:text-zinc-300">
                           <span>مرچنت کد / پذیرنده:</span>
-                          <span className="font-mono font-bold text-[#3B0B14] dark:text-white" dir="ltr">
+                          <span
+                            className="font-mono font-bold text-[#3B0B14] dark:text-white"
+                            dir="ltr"
+                          >
                             {maskSensitive(gw.merchant_id)}
                           </span>
                         </div>
@@ -620,7 +674,10 @@ export default function DashboardPaymentGatewaysPage() {
                       {gw.terminal_id && (
                         <div className="flex justify-between items-center text-[#6E3A44] dark:text-zinc-300">
                           <span>شماره ترمینال:</span>
-                          <span className="font-mono font-bold text-[#3B0B14] dark:text-white" dir="ltr">
+                          <span
+                            className="font-mono font-bold text-[#3B0B14] dark:text-white"
+                            dir="ltr"
+                          >
                             {gw.terminal_id}
                           </span>
                         </div>
@@ -629,7 +686,10 @@ export default function DashboardPaymentGatewaysPage() {
                       {gw.api_key && (
                         <div className="flex justify-between items-center text-[#6E3A44] dark:text-zinc-300">
                           <span>کلید وب‌سرویس:</span>
-                          <span className="font-mono font-bold text-[#3B0B14] dark:text-white" dir="ltr">
+                          <span
+                            className="font-mono font-bold text-[#3B0B14] dark:text-white"
+                            dir="ltr"
+                          >
                             {maskSensitive(gw.api_key)}
                           </span>
                         </div>
@@ -638,7 +698,9 @@ export default function DashboardPaymentGatewaysPage() {
                       <div className="flex justify-between items-center text-[#6E3A44] dark:text-zinc-300">
                         <span>حداقل / حداکثر تراکنش:</span>
                         <span className="font-mono text-[10px] text-[#3B0B14] dark:text-zinc-200">
-                          {(gw.min_amount || 10000).toLocaleString("fa-IR")} تا {(gw.max_amount || 500000000).toLocaleString("fa-IR")} ت
+                          {(gw.min_amount || 10000).toLocaleString("fa-IR")} تا{" "}
+                          {(gw.max_amount || 500000000).toLocaleString("fa-IR")}{" "}
+                          ت
                         </span>
                       </div>
                     </div>
@@ -698,7 +760,9 @@ export default function DashboardPaymentGatewaysPage() {
               <div className="flex items-center gap-2">
                 <CreditCard className="h-5 w-5 text-[#8B142D] dark:text-[#DFB76C]" />
                 <h3 className="text-base font-black text-[#3B0B14] dark:text-zinc-100">
-                  {editingGateway ? "ویرایش تنظیمات درگاه پرداخت" : "افزودن درگاه پرداخت جدید"}
+                  {editingGateway
+                    ? "ویرایش تنظیمات درگاه پرداخت"
+                    : "افزودن درگاه پرداخت جدید"}
                 </h3>
               </div>
               <button
@@ -710,7 +774,10 @@ export default function DashboardPaymentGatewaysPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSaveGateway} className="mt-5 space-y-4 text-xs">
+            <form
+              onSubmit={handleSaveGateway}
+              className="mt-5 space-y-4 text-xs"
+            >
               {/* انتخاب ارائه‌دهنده درگاه */}
               <div className="space-y-1.5">
                 <label className="font-bold text-[#6E3A44] dark:text-zinc-300">
@@ -718,7 +785,9 @@ export default function DashboardPaymentGatewaysPage() {
                 </label>
                 <select
                   value={form.provider}
-                  onChange={(e) => handleProviderChange(e.target.value as GatewayProvider)}
+                  onChange={(e) =>
+                    handleProviderChange(e.target.value as GatewayProvider)
+                  }
                   className="w-full h-10 rounded-2xl border border-[#3B0B14]/15 bg-white px-3 text-xs font-bold outline-none dark:border-white/10 dark:bg-[#140508] dark:text-zinc-100"
                 >
                   <option value="zarinpal">زرین‌پال (ZarinPal)</option>
@@ -756,7 +825,9 @@ export default function DashboardPaymentGatewaysPage() {
                     dir="ltr"
                     placeholder="مثال: 12345678-1234-1234-1234-123456789012"
                     value={form.merchant_id}
-                    onChange={(e) => setForm({ ...form, merchant_id: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, merchant_id: e.target.value })
+                    }
                     className="font-mono text-left"
                   />
                 </div>
@@ -772,7 +843,9 @@ export default function DashboardPaymentGatewaysPage() {
                     dir="ltr"
                     placeholder="مثال: 12345678"
                     value={form.terminal_id}
-                    onChange={(e) => setForm({ ...form, terminal_id: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, terminal_id: e.target.value })
+                    }
                     className="font-mono text-left"
                   />
                 </div>
@@ -788,7 +861,9 @@ export default function DashboardPaymentGatewaysPage() {
                     dir="ltr"
                     placeholder="کلید احراز هویت وب‌سرویس درگاه..."
                     value={form.api_key}
-                    onChange={(e) => setForm({ ...form, api_key: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, api_key: e.target.value })
+                    }
                     className="font-mono text-left"
                   />
                 </div>
@@ -797,23 +872,31 @@ export default function DashboardPaymentGatewaysPage() {
               {selectedPreset.needsUserPass && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <label className="font-bold text-[#6E3A44] dark:text-zinc-300">نام کاربری وب‌سرویس:</label>
+                    <label className="font-bold text-[#6E3A44] dark:text-zinc-300">
+                      نام کاربری وب‌سرویس:
+                    </label>
                     <Input
                       type="text"
                       dir="ltr"
                       value={form.username}
-                      onChange={(e) => setForm({ ...form, username: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, username: e.target.value })
+                      }
                       className="font-mono text-left"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="font-bold text-[#6E3A44] dark:text-zinc-300">کلمه عبور وب‌سرویس:</label>
+                    <label className="font-bold text-[#6E3A44] dark:text-zinc-300">
+                      کلمه عبور وب‌سرویس:
+                    </label>
                     <Input
                       type="password"
                       dir="ltr"
                       value={form.password}
-                      onChange={(e) => setForm({ ...form, password: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, password: e.target.value })
+                      }
                       className="font-mono text-left"
                     />
                   </div>
@@ -823,21 +906,29 @@ export default function DashboardPaymentGatewaysPage() {
               {/* حداقل و حداکثر تراکنش */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="font-bold text-[#6E3A44] dark:text-zinc-300">حداقل مبلغ تراکنش (تومان):</label>
+                  <label className="font-bold text-[#6E3A44] dark:text-zinc-300">
+                    حداقل مبلغ تراکنش (تومان):
+                  </label>
                   <Input
                     type="number"
                     value={form.min_amount}
-                    onChange={(e) => setForm({ ...form, min_amount: Number(e.target.value) })}
+                    onChange={(e) =>
+                      setForm({ ...form, min_amount: Number(e.target.value) })
+                    }
                     className="font-mono"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="font-bold text-[#6E3A44] dark:text-zinc-300">حداکثر مبلغ تراکنش (تومان):</label>
+                  <label className="font-bold text-[#6E3A44] dark:text-zinc-300">
+                    حداکثر مبلغ تراکنش (تومان):
+                  </label>
                   <Input
                     type="number"
                     value={form.max_amount}
-                    onChange={(e) => setForm({ ...form, max_amount: Number(e.target.value) })}
+                    onChange={(e) =>
+                      setForm({ ...form, max_amount: Number(e.target.value) })
+                    }
                     className="font-mono"
                   />
                 </div>
@@ -852,7 +943,9 @@ export default function DashboardPaymentGatewaysPage() {
                   rows={2}
                   placeholder="توضیحاتی که خریدار هنگام انتخاب این روش پرداخت مشاهده می‌کند..."
                   value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, description: e.target.value })
+                  }
                   className="w-full rounded-2xl border border-[#3B0B14]/15 bg-white p-3 text-xs font-bold outline-none dark:border-white/10 dark:bg-[#140508] dark:text-zinc-100 leading-5"
                 />
               </div>
@@ -863,17 +956,23 @@ export default function DashboardPaymentGatewaysPage() {
                   <input
                     type="checkbox"
                     checked={form.is_active}
-                    onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
+                    onChange={(e) =>
+                      setForm({ ...form, is_active: e.target.checked })
+                    }
                     className="rounded accent-[#8B142D] h-4 w-4 cursor-pointer"
                   />
-                  <span>این درگاه پرداخت فعال باشد و به مشتریان پیشنهاد شود.</span>
+                  <span>
+                    این درگاه پرداخت فعال باشد و به مشتریان پیشنهاد شود.
+                  </span>
                 </label>
 
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={form.is_default}
-                    onChange={(e) => setForm({ ...form, is_default: e.target.checked })}
+                    onChange={(e) =>
+                      setForm({ ...form, is_default: e.target.checked })
+                    }
                     className="rounded accent-[#8B142D] h-4 w-4 cursor-pointer"
                   />
                   <span>این درگاه به عنوان «درگاه پیش‌فرض سایت» تعیین شود.</span>
@@ -897,7 +996,9 @@ export default function DashboardPaymentGatewaysPage() {
                   className="gap-2 bg-[#3B0B14] hover:bg-[#8B142D] text-white dark:bg-[#8B142D] cursor-pointer"
                 >
                   <Save size={16} />
-                  <span>{saving ? "در حال ذخیره..." : "ذخیره تنظیمات درگاه"}</span>
+                  <span>
+                    {saving ? "در حال ذخیره..." : "ذخیره تنظیمات درگاه"}
+                  </span>
                 </Button>
               </div>
             </form>

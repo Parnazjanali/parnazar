@@ -1,13 +1,14 @@
 "use client";
 
-import React, { type ComponentType } from "react";
-import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight, ChevronLeft, Minus } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import Link from "next/link";
+import type { ComponentType } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-export type StatAccentColor = "emerald" | "crimson" | "gold" | "blue" | "default";
+export type StatAccentColor =
+  "emerald" | "crimson" | "gold" | "blue" | "default";
 
 export interface DashboardStatCardProps {
   title: string;
@@ -103,14 +104,14 @@ export default function DashboardStatCard({
         "group relative overflow-hidden rounded-3xl border border-[#3B0B14]/12 bg-white/95 p-5 shadow-xs backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md dark:border-white/10 dark:bg-[#1C080E]/95",
         styles.glow,
         href && "cursor-pointer",
-        className
+        className,
       )}
     >
       {/* Decorative top gradient bar */}
       <div
         className={cn(
           "absolute inset-x-0 top-0 h-1 bg-gradient-to-l opacity-0 transition-opacity duration-300 group-hover:opacity-100",
-          styles.topBorder
+          styles.topBorder,
         )}
       />
 
@@ -150,7 +151,7 @@ export default function DashboardStatCard({
               className={cn(
                 "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-black/5 shadow-xs transition-transform duration-300 group-hover:scale-110 dark:border-white/10",
                 styles.iconBg,
-                styles.iconText
+                styles.iconText,
               )}
             >
               <Icon size={22} strokeWidth={2.2} />
@@ -165,8 +166,8 @@ export default function DashboardStatCard({
                   trendType === "positive"
                     ? "success"
                     : trendType === "negative"
-                    ? "destructive"
-                    : "secondary"
+                      ? "destructive"
+                      : "secondary"
                 }
                 className="gap-1 px-2 py-0.5 text-[10px] font-black"
               >
@@ -199,7 +200,7 @@ export default function DashboardStatCard({
                       "font-bold font-mono",
                       secondaryInfo.highlight
                         ? "text-[#8B142D] dark:text-rose-400"
-                        : "text-[#3B0B14] dark:text-zinc-200"
+                        : "text-[#3B0B14] dark:text-zinc-200",
                     )}
                   >
                     {secondaryInfo.value}

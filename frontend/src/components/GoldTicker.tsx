@@ -1,7 +1,7 @@
 // src/components/GoldTicker.tsx
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { pb } from "@/lib/pocketbase";
 
 interface GoldRate {
@@ -22,10 +22,12 @@ export default function GoldTicker() {
   useEffect(() => {
     async function fetchRates() {
       try {
-        const records = await pb.collection("gold_rates").getFullList<GoldRate>({
-          sort: "price",
-          requestKey: null,
-        });
+        const records = await pb
+          .collection("gold_rates")
+          .getFullList<GoldRate>({
+            sort: "price",
+            requestKey: null,
+          });
         setRates(records);
         setLoading(false);
       } catch (err) {
@@ -41,7 +43,9 @@ export default function GoldTicker() {
     pb.collection("gold_rates").subscribe("*", (e) => {
       if (e.action === "update") {
         setRates((prev) =>
-          prev.map((item) => (item.id === e.record.id ? (e.record as any) : item))
+          prev.map((item) =>
+            item.id === e.record.id ? (e.record as any) : item,
+          ),
         );
       } else if (e.action === "create") {
         setRates((prev) => [...prev, e.record as any]);
@@ -78,7 +82,9 @@ export default function GoldTicker() {
       <div className="max-w-7xl mx-auto px-4 py-2 flex items-center justify-between gap-4 overflow-x-auto no-scrollbar">
         <div className="flex items-center gap-2 whitespace-nowrap">
           <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span className="text-[#DFB76C] font-black">نرخ لحظه‌ای طلا و سکه (پرنا زر):</span>
+          <span className="text-[#DFB76C] font-black">
+            نرخ لحظه‌ای طلا و سکه (پرنا زر):
+          </span>
         </div>
 
         <div className="flex items-center gap-8 text-neutral-200">
@@ -92,7 +98,7 @@ export default function GoldTicker() {
                 className="flex items-center gap-2 border-r border-[#FAF5EE]/10 pr-8 first:border-0 first:pr-0 whitespace-nowrap"
               >
                 <span className="font-bold text-white">{rate.name}:</span>
-                
+
                 {/* قیمت خام بازار */}
                 <div className="flex flex-col items-start leading-none">
                   <span className="text-[10px] text-neutral-400">بازار</span>
@@ -103,7 +109,9 @@ export default function GoldTicker() {
 
                 {/* قیمت فروش با ۲ درصد سود */}
                 <div className="flex flex-col items-start leading-none bg-[#6E1226]/20 px-1.5 py-0.5 rounded border border-[#6E1226]/30">
-                  <span className="text-[9px] text-[#DFB76C] font-bold">فروش (+۲٪)</span>
+                  <span className="text-[9px] text-[#DFB76C] font-bold">
+                    فروش (+۲٪)
+                  </span>
                   <span className="font-mono text-amber-200 font-semibold">
                     {formatPrice(sellingPrice)} {rate.unit}
                   </span>

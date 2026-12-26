@@ -1,28 +1,25 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Search,
-  Filter,
-  ScrollText,
-  Shield,
-  Coins,
-  ShoppingCart,
-  Box,
-  User,
-  RefreshCw,
   AlertCircle,
-  CheckCircle2,
   AlertTriangle,
-  XCircle,
-  Receipt,
+  Box,
+  CheckCircle2,
+  Coins,
+  Filter,
   Radio,
-  Clock,
-  Sparkles,
+  Receipt,
+  RefreshCw,
+  ScrollText,
+  Search,
+  Shield,
+  ShoppingCart,
+  User,
+  XCircle,
 } from "lucide-react";
-
-import { pb } from "@/lib/pocketbase";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import DashboardStatCard from "@/components/dashboard/DashboardStatCard";
+import { pb } from "@/lib/pocketbase";
 
 interface AuditLog {
   id: string;
@@ -33,13 +30,7 @@ interface AuditLog {
 
   logCode: string;
 
-  category:
-    | "price"
-    | "order"
-    | "stock"
-    | "auth"
-    | "settings"
-    | "invoice";
+  category: "price" | "order" | "stock" | "auth" | "settings" | "invoice";
 
   title: string;
   description: string;
@@ -89,11 +80,11 @@ export default function DashboardLogsPage() {
     const total = logs.length;
     const price = logs.filter((l) => l.category === "price").length;
     const orderAndInvoice = logs.filter(
-      (l) => l.category === "order" || l.category === "invoice"
+      (l) => l.category === "order" || l.category === "invoice",
     ).length;
     const stock = logs.filter((l) => l.category === "stock").length;
     const errorsAndWarnings = logs.filter(
-      (l) => l.level === "error" || l.level === "warning"
+      (l) => l.level === "error" || l.level === "warning",
     ).length;
 
     return { total, price, orderAndInvoice, stock, errorsAndWarnings };
@@ -123,20 +114,24 @@ export default function DashboardLogsPage() {
               .replace(/\\/g, "\\\\")
               .replace(/"/g, '\\"');
             filterParts.push(
-              `(title ~ "${safe}" || description ~ "${safe}" || operator ~ "${safe}" || logCode ~ "${safe}")`
+              `(title ~ "${safe}" || description ~ "${safe}" || operator ~ "${safe}" || logCode ~ "${safe}")`,
             );
           }
 
           const res = await pb.collection("audit_logs").getList(1, 100, {
             sort: "-created",
-            filter: filterParts.length > 0 ? filterParts.join(" && ") : undefined,
+            filter:
+              filterParts.length > 0 ? filterParts.join(" && ") : undefined,
             requestKey: null,
           });
 
           loadedItems = res.items as unknown as AuditLog[];
           directSucceeded = true;
         } catch (pbErr) {
-          console.warn("Direct PB fetch failed, falling back to API route:", pbErr);
+          console.warn(
+            "Direct PB fetch failed, falling back to API route:",
+            pbErr,
+          );
         }
       }
 
@@ -173,7 +168,7 @@ export default function DashboardLogsPage() {
       setError(
         err instanceof Error
           ? err.message
-          : "خطای ناشناخته در بارگذاری خودکار لاگ‌ها"
+          : "خطای ناشناخته در بارگذاری خودکار لاگ‌ها",
       );
     } finally {
       setLoading(false);
@@ -206,8 +201,16 @@ export default function DashboardLogsPage() {
             const q = searchTerm.trim().toLowerCase();
             const matchesSearch =
               !q ||
-              [newRecord.title, newRecord.description, newRecord.operator, newRecord.logCode]
-                .some((f) => String(f || "").toLowerCase().includes(q));
+              [
+                newRecord.title,
+                newRecord.description,
+                newRecord.operator,
+                newRecord.logCode,
+              ].some((f) =>
+                String(f || "")
+                  .toLowerCase()
+                  .includes(q),
+              );
             if (matchesCategory && matchesSearch) {
               setLogs((prev) => {
                 if (prev.some((item) => item.id === newRecord.id)) return prev;
@@ -219,7 +222,7 @@ export default function DashboardLogsPage() {
           } else if (e.action === "update") {
             const updated = e.record as unknown as AuditLog;
             setLogs((prev) =>
-              prev.map((item) => (item.id === updated.id ? updated : item))
+              prev.map((item) => (item.id === updated.id ? updated : item)),
             );
           }
         });
@@ -246,7 +249,7 @@ export default function DashboardLogsPage() {
       if (unsubscribeFn) unsubscribeFn();
       clearInterval(interval);
     };
-  }, [loadLogs]);
+  }, [loadLogs, searchTerm.trim, categoryFilter]);
 
   const getCategoryBadge = (category: AuditLog["category"]) => {
     switch (category) {
@@ -370,7 +373,8 @@ export default function DashboardLogsPage() {
           </div>
 
           <p className="mt-2 text-xs font-medium text-[#6E3A44] dark:text-zinc-400">
-            کلیه تغییرات قیمت طلا، ثبت فاکتورها، وضعیت سفارش‌ها، تغییرات ویترین و لاگین‌ها به صورت خودکار ثبت و رصد می‌شوند.
+            کلیه تغییرات قیمت طلا، ثبت فاکتورها، وضعیت سفارش‌ها، تغییرات ویترین و
+            لاگین‌ها به صورت خودکار ثبت و رصد می‌شوند.
           </p>
         </div>
 
@@ -427,7 +431,8 @@ export default function DashboardLogsPage() {
           description="موارد نیازمند بررسی توسط مدیریت"
           secondaryInfo={{
             label: "وضعیت سیستم",
-            value: stats.errorsAndWarnings > 0 ? "نیازمند بررسی" : "کاملاً پایدار",
+            value:
+              stats.errorsAndWarnings > 0 ? "نیازمند بررسی" : "کاملاً پایدار",
             highlight: stats.errorsAndWarnings > 0,
           }}
           isLoading={loading}
@@ -528,7 +533,9 @@ export default function DashboardLogsPage() {
                       <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#8B142D]/10 text-[#8B142D] dark:bg-rose-950/30 dark:text-rose-300">
                         <RefreshCw className="h-5 w-5 animate-spin" />
                       </div>
-                      <span className="font-bold">در حال دریافت لاگ‌های سیستمی...</span>
+                      <span className="font-bold">
+                        در حال دریافت لاگ‌های سیستمی...
+                      </span>
                     </div>
                   </td>
                 </tr>

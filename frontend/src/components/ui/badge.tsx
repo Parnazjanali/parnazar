@@ -1,5 +1,5 @@
-import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
+import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
@@ -19,8 +19,7 @@ const badgeVariants = cva(
           "border-transparent bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/40",
         warning:
           "border-transparent bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/40",
-        gold:
-          "border-[#C5A059]/30 bg-[#C5A059]/10 text-[#9E782F] dark:border-[#DFB76C]/30 dark:bg-[#DFB76C]/10 dark:text-[#DFB76C]",
+        gold: "border-[#C5A059]/30 bg-[#C5A059]/10 text-[#9E782F] dark:border-[#DFB76C]/30 dark:bg-[#DFB76C]/10 dark:text-[#DFB76C]",
         crimson:
           "border-[#6E1226]/30 bg-[#6E1226]/10 text-[#6E1226] dark:border-[#6E1226]/40 dark:bg-[#6E1226]/20 dark:text-rose-300",
       },
@@ -28,7 +27,7 @@ const badgeVariants = cva(
     defaultVariants: {
       variant: "default",
     },
-  }
+  },
 );
 
 export interface BadgeProps

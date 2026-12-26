@@ -1,25 +1,25 @@
 "use client";
 
-import { useEffect, useState, Suspense, type FormEvent } from "react";
-import { pb } from "@/lib/pocketbase";
-import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
 import Cookies from "js-cookie";
 import {
-  Loader2,
-  Eye,
-  EyeOff,
   ArrowLeft,
   ArrowRight,
-  KeyRound,
-  MessageSquare,
-  Smartphone,
   CheckCircle2,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Loader2,
+  MessageSquare,
   RefreshCw,
   ShieldCheck,
+  Smartphone,
   Sparkles,
 } from "lucide-react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { type FormEvent, Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { pb } from "@/lib/pocketbase";
 
 type AuthMode = "password" | "sms_login" | "forgot_password";
 
@@ -68,7 +68,8 @@ function normalizeIranPhoneClient(val: string): string {
   const digits = normalizeDigitsClient(val).replace(/[\s\-()]/g, "");
   if (digits.startsWith("+98")) return `0${digits.slice(3)}`;
   if (digits.startsWith("0098")) return `0${digits.slice(4)}`;
-  if (digits.startsWith("98") && digits.length === 12) return `0${digits.slice(2)}`;
+  if (digits.startsWith("98") && digits.length === 12)
+    return `0${digits.slice(2)}`;
   if (digits.startsWith("9") && digits.length === 10) return `0${digits}`;
   return digits;
 }
@@ -115,7 +116,7 @@ function LoginFormContent() {
   const completeAuthSession = (
     token: string,
     record: Record<string, unknown>,
-    isAdmin: boolean
+    isAdmin: boolean,
   ) => {
     pb.authStore.save(token, record as any);
     const cookieString = pb.authStore.exportToCookie({ httpOnly: false });
@@ -123,13 +124,15 @@ function LoginFormContent() {
       expires: 7,
       path: "/",
       sameSite: "lax",
-      secure: typeof window !== "undefined" && window.location.protocol === "https:",
+      secure:
+        typeof window !== "undefined" && window.location.protocol === "https:",
     });
 
     toast.success("خوش آمدید! با موفقیت وارد حساب کاربری خود شدید.");
 
-    const redirectUrl = searchParams.get("redirect") || searchParams.get("next");
-    if (redirectUrl && redirectUrl.startsWith("/") && !redirectUrl.startsWith("//")) {
+    const redirectUrl =
+      searchParams.get("redirect") || searchParams.get("next");
+    if (redirectUrl?.startsWith("/") && !redirectUrl.startsWith("//")) {
       router.replace(redirectUrl);
     } else if (isAdmin) {
       router.replace("/dashboard");
@@ -143,10 +146,10 @@ function LoginFormContent() {
     setServerError("");
     setServerSuccess("");
 
-function isPhoneLike(val: string): boolean {
-  const cleaned = normalizeIranPhoneClient(val);
-  return /^09\d{9}$/.test(cleaned);
-}
+    function isPhoneLike(val: string): boolean {
+      const cleaned = normalizeIranPhoneClient(val);
+      return /^09\d{9}$/.test(cleaned);
+    }
     if (nextMode === "sms_login") {
       if (!smsPhone && isPhoneLike(identifier)) {
         setSmsPhone(normalizeIranPhoneClient(identifier));
@@ -212,7 +215,7 @@ function isPhoneLike(val: string): boolean {
   // ارسال کد پیامکی (مشترک برای ورود پیامکی و فراموشی رمز عبور)
   const requestSmsCode = async (
     targetPhone: string,
-    purpose: "login" | "reset_password"
+    purpose: "login" | "reset_password",
   ): Promise<boolean> => {
     setServerError("");
     setServerSuccess("");
@@ -243,7 +246,9 @@ function isPhoneLike(val: string): boolean {
       }
 
       setResendCooldown(Number(data.cooldownSeconds) || 60);
-      setServerSuccess(data.message || "کد تایید ۵ رقمی به شماره شما پیامک شد.");
+      setServerSuccess(
+        data.message || "کد تایید ۵ رقمی به شماره شما پیامک شد.",
+      );
       toast.success("کد تایید پیامکی ارسال شد.");
       return true;
     } catch {
@@ -317,7 +322,9 @@ function isPhoneLike(val: string): boolean {
     setServerSuccess("");
 
     const cleanPhone = normalizeDigitsClient(forgotPhone).trim();
-    const cleanCode = normalizeDigitsClient(forgotCode).replace(/\s/g, "").trim();
+    const cleanCode = normalizeDigitsClient(forgotCode)
+      .replace(/\s/g, "")
+      .trim();
 
     if (!/^\d{5}$/.test(cleanCode)) {
       setServerError("کد تایید پیامکی باید دقیقاً ۵ رقم باشد.");
@@ -359,7 +366,7 @@ function isPhoneLike(val: string): boolean {
       setMode("password");
       setForgotStep("phone");
       setServerSuccess(
-        "رمز عبور شما با موفقیت تغییر یافت. اکنون با رمز جدید وارد حساب خود شوید."
+        "رمز عبور شما با موفقیت تغییر یافت. اکنون با رمز جدید وارد حساب خود شوید.",
       );
     } catch {
       const msg = "خطا در بازیابی رمز عبور.";
@@ -396,8 +403,8 @@ function isPhoneLike(val: string): boolean {
             {mode === "password"
               ? "ورود به گالری طلا پرنا زر"
               : mode === "sms_login"
-              ? "ورود سریع با کد پیامکی"
-              : "بازیابی و تغییر رمز عبور"}
+                ? "ورود سریع با کد پیامکی"
+                : "بازیابی و تغییر رمز عبور"}
           </h1>
           <p className="text-xs mt-1.5 text-[#6E1226] dark:text-[#DFB76C] font-bold flex items-center gap-1">
             <Sparkles size={13} />
@@ -452,7 +459,10 @@ function isPhoneLike(val: string): boolean {
             حالت ۱: ورود با رمز عبور
         ===================================================== */}
         {mode === "password" && (
-          <form onSubmit={handlePasswordLogin} className="space-y-4 relative z-10">
+          <form
+            onSubmit={handlePasswordLogin}
+            className="space-y-4 relative z-10"
+          >
             <div>
               <label className="block text-xs font-bold mb-2 text-[#3B0B14] dark:text-zinc-200">
                 ایمیل یا شماره موبایل
@@ -508,7 +518,9 @@ function isPhoneLike(val: string): boolean {
               className="w-full text-white dark:text-[#140508] font-black py-4 flex justify-center items-center gap-2 rounded-2xl transition-all shadow-md bg-[#3B0B14] dark:bg-[#DFB76C] hover:bg-[#6E1226] dark:hover:bg-[#E6CA7A] disabled:opacity-70 text-sm cursor-pointer mt-2"
             >
               {isLoading && <Loader2 size={18} className="animate-spin" />}
-              <span>{isLoading ? "در حال ورود..." : "ورود به حساب کاربری"}</span>
+              <span>
+                {isLoading ? "در حال ورود..." : "ورود به حساب کاربری"}
+              </span>
             </button>
           </form>
         )}
@@ -531,7 +543,12 @@ function isPhoneLike(val: string): boolean {
                       maxLength={11}
                       value={smsPhone}
                       onChange={(e) =>
-                        setSmsPhone(normalizeDigitsClient(e.target.value).replace(/[^\d]/g, ""))
+                        setSmsPhone(
+                          normalizeDigitsClient(e.target.value).replace(
+                            /[^\d]/g,
+                            "",
+                          ),
+                        )
                       }
                       className="w-full p-3.5 pl-11 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FAF5EE] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#6E1226] dark:focus:border-[#DFB76C] outline-none transition text-left text-sm font-mono font-bold tracking-wider"
                       placeholder="09123456789"
@@ -544,7 +561,8 @@ function isPhoneLike(val: string): boolean {
                     />
                   </div>
                   <p className="text-[11px] text-[#6E3A44] dark:text-zinc-400 mt-2">
-                    کد تایید ۵ رقمی بدون نیاز به رمز عبور به شماره موبایل شما پیامک می‌شود.
+                    کد تایید ۵ رقمی بدون نیاز به رمز عبور به شماره موبایل شما
+                    پیامک می‌شود.
                   </p>
                 </div>
 
@@ -565,7 +583,10 @@ function isPhoneLike(val: string): boolean {
                     <span className="text-[11px] text-[#6E3A44] dark:text-zinc-400 block">
                       کد تایید پیامک شده به:
                     </span>
-                    <span className="text-sm font-mono font-black text-[#3B0B14] dark:text-white" dir="ltr">
+                    <span
+                      className="text-sm font-mono font-black text-[#3B0B14] dark:text-white"
+                      dir="ltr"
+                    >
                       {smsPhone}
                     </span>
                   </div>
@@ -593,12 +614,16 @@ function isPhoneLike(val: string): boolean {
                     maxLength={5}
                     value={smsCode}
                     onChange={(e) =>
-                      setSmsCode(normalizeDigitsClient(e.target.value).replace(/[^\d]/g, ""))
+                      setSmsCode(
+                        normalizeDigitsClient(e.target.value).replace(
+                          /[^\d]/g,
+                          "",
+                        ),
+                      )
                     }
                     placeholder="-----"
                     className="w-full p-4 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FAF5EE] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#6E1226] dark:focus:border-[#DFB76C] outline-none transition text-center text-xl tracking-[0.75em] font-mono font-black"
                     dir="ltr"
-                    autoFocus
                     required
                   />
                 </div>
@@ -606,7 +631,8 @@ function isPhoneLike(val: string): boolean {
                 <div className="flex items-center justify-between text-[11px]">
                   {resendCooldown > 0 ? (
                     <span className="text-[#6E3A44] dark:text-zinc-400 font-medium">
-                      ارسال مجدد کد تا {resendCooldown.toLocaleString("fa-IR")} ثانیه دیگر
+                      ارسال مجدد کد تا {resendCooldown.toLocaleString("fa-IR")}{" "}
+                      ثانیه دیگر
                     </span>
                   ) : (
                     <button
@@ -627,7 +653,9 @@ function isPhoneLike(val: string): boolean {
                   className="w-full text-white dark:text-[#140508] font-black py-4 flex justify-center items-center gap-2 rounded-2xl transition-all shadow-md bg-[#3B0B14] dark:bg-[#DFB76C] hover:bg-[#6E1226] dark:hover:bg-[#E6CA7A] disabled:opacity-70 text-sm cursor-pointer"
                 >
                   {isLoading && <Loader2 size={18} className="animate-spin" />}
-                  <span>{isLoading ? "در حال بررسی..." : "تایید کد و ورود"}</span>
+                  <span>
+                    {isLoading ? "در حال بررسی..." : "تایید کد و ورود"}
+                  </span>
                 </button>
               </form>
             )}
@@ -660,7 +688,12 @@ function isPhoneLike(val: string): boolean {
                     maxLength={11}
                     value={forgotPhone}
                     onChange={(e) =>
-                      setForgotPhone(normalizeDigitsClient(e.target.value).replace(/[^\d]/g, ""))
+                      setForgotPhone(
+                        normalizeDigitsClient(e.target.value).replace(
+                          /[^\d]/g,
+                          "",
+                        ),
+                      )
                     }
                     className="w-full p-3.5 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FAF5EE] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#6E1226] dark:focus:border-[#DFB76C] outline-none transition text-left text-sm font-mono font-bold tracking-wider"
                     placeholder="09123456789"
@@ -668,7 +701,8 @@ function isPhoneLike(val: string): boolean {
                     required
                   />
                   <p className="text-[11px] text-[#6E3A44] dark:text-zinc-400 mt-2">
-                    کد بازیابی رمز عبور به شماره موبایل ثبت‌شده شما پیامک خواهد شد.
+                    کد بازیابی رمز عبور به شماره موبایل ثبت‌شده شما پیامک خواهد
+                    شد.
                   </p>
                 </div>
 
@@ -684,7 +718,10 @@ function isPhoneLike(val: string): boolean {
             ) : (
               <form onSubmit={handleResetPassword} className="space-y-4">
                 <div className="bg-[#FAF5EE] dark:bg-[#140508] p-3.5 rounded-2xl border border-[#3B0B14]/10 dark:border-white/10 flex items-center justify-between">
-                  <span className="text-xs font-mono font-bold text-[#3B0B14] dark:text-white" dir="ltr">
+                  <span
+                    className="text-xs font-mono font-bold text-[#3B0B14] dark:text-white"
+                    dir="ltr"
+                  >
                     {forgotPhone}
                   </span>
                   <button
@@ -710,7 +747,12 @@ function isPhoneLike(val: string): boolean {
                     maxLength={5}
                     value={forgotCode}
                     onChange={(e) =>
-                      setForgotCode(normalizeDigitsClient(e.target.value).replace(/[^\d]/g, ""))
+                      setForgotCode(
+                        normalizeDigitsClient(e.target.value).replace(
+                          /[^\d]/g,
+                          "",
+                        ),
+                      )
                     }
                     placeholder="-----"
                     className="w-full p-3.5 border border-[#3B0B14]/20 dark:border-white/15 bg-[#FAF5EE] dark:bg-[#140508] text-[#3B0B14] dark:text-white rounded-2xl focus:border-[#6E1226] dark:focus:border-[#DFB76C] outline-none transition text-center text-lg tracking-[0.75em] font-mono font-black"
@@ -739,7 +781,11 @@ function isPhoneLike(val: string): boolean {
                       className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6E3A44] dark:text-zinc-400 cursor-pointer"
                       tabIndex={-1}
                     >
-                      {showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                      {showNewPassword ? (
+                        <EyeOff size={18} />
+                      ) : (
+                        <Eye size={18} />
+                      )}
                     </button>
                   </div>
                 </div>
@@ -760,11 +806,17 @@ function isPhoneLike(val: string): boolean {
                     />
                     <button
                       type="button"
-                      onClick={() => setShowNewPasswordConfirm(!showNewPasswordConfirm)}
+                      onClick={() =>
+                        setShowNewPasswordConfirm(!showNewPasswordConfirm)
+                      }
                       className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6E3A44] dark:text-zinc-400 cursor-pointer"
                       tabIndex={-1}
                     >
-                      {showNewPasswordConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
+                      {showNewPasswordConfirm ? (
+                        <EyeOff size={18} />
+                      ) : (
+                        <Eye size={18} />
+                      )}
                     </button>
                   </div>
                 </div>
@@ -772,13 +824,16 @@ function isPhoneLike(val: string): boolean {
                 <div className="text-[11px]">
                   {resendCooldown > 0 ? (
                     <span className="text-[#6E3A44] dark:text-zinc-400">
-                      ارسال مجدد کد تا {resendCooldown.toLocaleString("fa-IR")} ثانیه دیگر
+                      ارسال مجدد کد تا {resendCooldown.toLocaleString("fa-IR")}{" "}
+                      ثانیه دیگر
                     </span>
                   ) : (
                     <button
                       type="button"
                       disabled={isLoading}
-                      onClick={() => void requestSmsCode(forgotPhone, "reset_password")}
+                      onClick={() =>
+                        void requestSmsCode(forgotPhone, "reset_password")
+                      }
                       className="inline-flex items-center gap-1 font-bold text-[#6E1226] dark:text-[#DFB76C] hover:underline cursor-pointer"
                     >
                       <RefreshCw size={12} />
@@ -816,7 +871,10 @@ function isPhoneLike(val: string): boolean {
         </p>
 
         <div className="mt-5 pt-4 border-t border-[#3B0B14]/10 dark:border-white/10 flex items-center justify-center gap-1.5 text-[11px] text-[#6E3A44]/80 dark:text-zinc-400 relative z-10">
-          <ShieldCheck size={14} className="text-emerald-600 dark:text-emerald-400" />
+          <ShieldCheck
+            size={14}
+            className="text-emerald-600 dark:text-emerald-400"
+          />
           <span>ورود امن با رمز عبور یا کد تایید یک‌بارمصرف پیامکی</span>
         </div>
       </div>
@@ -829,7 +887,10 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#120306] flex items-center justify-center">
-          <Loader2 className="animate-spin text-[#3B0B14] dark:text-[#DFB76C]" size={32} />
+          <Loader2
+            className="animate-spin text-[#3B0B14] dark:text-[#DFB76C]"
+            size={32}
+          />
         </div>
       }
     >

@@ -1,6 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
-import fs from "fs/promises";
-import path from "path";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { type NextRequest, NextResponse } from "next/server";
 import { getAdminPb } from "@/lib/pocketbase";
 import { verifyRequestAuth } from "@/lib/server-auth";
 
@@ -29,7 +29,8 @@ function hasValidFontMagicBytes(buffer: Buffer, ext: string): boolean {
   if (ext === ".ttf") {
     // TrueType (00 01 00 00) or Apple 'true'
     const isSfnt = b0 === 0x00 && b1 === 0x01 && b2 === 0x00 && b3 === 0x00;
-    const isAppleTrue = b0 === 0x74 && b1 === 0x72 && b2 === 0x75 && b3 === 0x65;
+    const isAppleTrue =
+      b0 === 0x74 && b1 === 0x72 && b2 === 0x75 && b3 === 0x65;
     return isSfnt || isAppleTrue;
   }
 
@@ -40,10 +41,10 @@ export async function POST(request: NextRequest) {
   try {
     const auth = await verifyRequestAuth(request);
 
-    if (!auth || !auth.isAdmin) {
+    if (!auth?.isAdmin) {
       return NextResponse.json(
         { error: "دسترسی غیرمجاز. فقط مدیران می‌توانند فونت آپلود کنند." },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -55,14 +56,14 @@ export async function POST(request: NextRequest) {
     if (!file || typeof file === "string") {
       return NextResponse.json(
         { error: "هیچ فایلی برای آپلود انتخاب نشده است." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (file.size <= 0 || file.size > MAX_FONT_BYTES) {
       return NextResponse.json(
         { error: "حجم فایل فونت باید بین ۱ بایت تا حداکثر ۵ مگابایت باشد." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -72,8 +73,10 @@ export async function POST(request: NextRequest) {
 
     if (!allowedExtensions.includes(ext)) {
       return NextResponse.json(
-        { error: `فرمت فایل غیرمجاز است. فرمت‌های مجاز: ${allowedExtensions.join(", ")}` },
-        { status: 400 }
+        {
+          error: `فرمت فایل غیرمجاز است. فرمت‌های مجاز: ${allowedExtensions.join(", ")}`,
+        },
+        { status: 400 },
       );
     }
 
@@ -81,22 +84,25 @@ export async function POST(request: NextRequest) {
     if (arrayBuffer.byteLength > MAX_FONT_BYTES) {
       return NextResponse.json(
         { error: "حجم فایل از سقف مجاز ۵ مگابایت بیشتر است." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     const buffer = Buffer.from(arrayBuffer);
     if (!hasValidFontMagicBytes(buffer, ext)) {
       return NextResponse.json(
-        { error: "ساختار باینری فایل فونت نامعتبر است یا با پسوند مطابقت ندارد." },
-        { status: 400 }
+        {
+          error:
+            "ساختار باینری فایل فونت نامعتبر است یا با پسوند مطابقت ندارد.",
+        },
+        { status: 400 },
       );
     }
 
     const baseName = path
       .basename(originalName, ext)
       .replace(/[^a-zA-Z0-9_\-\u0600-\u06FF]/g, "_");
-    const safeFamily = (fontFamily || baseName).replace(/[^a-zA-Z0-9_\-]/g, "");
+    const safeFamily = (fontFamily || baseName).replace(/[^a-zA-Z0-9_-]/g, "");
     const safeName = fontName || baseName;
 
     const timestamp = Date.now();
@@ -160,7 +166,10 @@ export async function POST(request: NextRequest) {
         });
       }
     } catch (pbError) {
-      console.warn("Could not save custom font to settings record automatically:", pbError);
+      console.warn(
+        "Could not save custom font to settings record automatically:",
+        pbError,
+      );
     }
 
     return NextResponse.json({
@@ -171,7 +180,7 @@ export async function POST(request: NextRequest) {
     console.error("POST /api/admin/fonts/upload error:", error);
     return NextResponse.json(
       { error: "خطا در آپلود و ذخیره‌سازی فایل فونت." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

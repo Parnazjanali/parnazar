@@ -1,6 +1,6 @@
 /**
  * ابزارها و محاسبات استاندارد طرح اقساط طلایی پرنا زر
- * 
+ *
  * قوانین تجاری:
  * ۱. گرد کردن وزن اقساط تا دقیقاً ۲ رقم اعشار (استاندارد صنف طلا).
  * ۲. جلوگیری از باگ تقسیم مکرر وزن قسطی شده بر ۳.
@@ -11,7 +11,9 @@
 /**
  * گرد کردن وزن طلا تا دو رقم اعشار
  */
-export function roundGoldWeight(weight: number | string | undefined | null): number {
+export function roundGoldWeight(
+  weight: number | string | undefined | null,
+): number {
   const num = Number(weight);
   if (!Number.isFinite(num) || num <= 0) return 0;
   return Math.round(num * 100) / 100;
@@ -20,7 +22,9 @@ export function roundGoldWeight(weight: number | string | undefined | null): num
 /**
  * فرمت‌بندی وزن طلا برای نمایش در UI (مثلاً "۲.۲۷ گرم")
  */
-export function formatGoldWeight(weight: number | string | undefined | null): string {
+export function formatGoldWeight(
+  weight: number | string | undefined | null,
+): string {
   const rounded = roundGoldWeight(weight);
   return `${rounded.toLocaleString("fa-IR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} گرم`;
 }
@@ -29,9 +33,12 @@ export function formatGoldWeight(weight: number | string | undefined | null): st
  * استخراج و تفکیک وزن کل و وزن سهمی هر قسط از آیتم سفارش
  * این تابع باگ تقسیم مکرر وزن قسطی شده بر ۳ را به طور کامل حل می‌کند
  */
-export function isSilverOrderItem(item: Record<string, unknown> | null | undefined): boolean {
+export function isSilverOrderItem(
+  item: Record<string, unknown> | null | undefined,
+): boolean {
   if (!item || typeof item !== "object") return false;
-  const rawMetal = typeof item.metal === "string" ? item.metal.trim().toLowerCase() : "";
+  const rawMetal =
+    typeof item.metal === "string" ? item.metal.trim().toLowerCase() : "";
   if (rawMetal === "silver" || rawMetal === "نقره") return true;
   const title = typeof item.productTitle === "string" ? item.productTitle : "";
   const sku = typeof item.sku === "string" ? item.sku.toUpperCase() : "";
@@ -48,7 +55,9 @@ export function resolveOrderInstallmentWeights(item: any): {
 } {
   const isInstallment = Boolean(item?.isInstallment);
   const isSilver = isSilverOrderItem(item);
-  const installmentCount = isSilver ? 3 : Number(item?.installmentTotalCount) || 3;
+  const installmentCount = isSilver
+    ? 3
+    : Number(item?.installmentTotalCount) || 3;
   const currentInstallmentNum = Number(item?.installmentNumber) || 1;
 
   if (!item) {
@@ -68,46 +77,85 @@ export function resolveOrderInstallmentWeights(item: any): {
     const shareWeight = item.installmentWeight
       ? roundGoldWeight(item.installmentWeight)
       : roundGoldWeight(totalWeight / installmentCount);
-    return { totalWeight, shareWeight, installmentCount, currentInstallmentNum, isInstallment, isSilver };
+    return {
+      totalWeight,
+      shareWeight,
+      installmentCount,
+      currentInstallmentNum,
+      isInstallment,
+      isSilver,
+    };
   }
 
   // ۲. اگر installmentWeight ثبت شده بود
   if (item.installmentWeight && Number(item.installmentWeight) > 0) {
     const shareWeight = roundGoldWeight(item.installmentWeight);
     const totalWeight = roundGoldWeight(shareWeight * installmentCount);
-    return { totalWeight, shareWeight, installmentCount, currentInstallmentNum, isInstallment, isSilver };
+    return {
+      totalWeight,
+      shareWeight,
+      installmentCount,
+      currentInstallmentNum,
+      isInstallment,
+      isSilver,
+    };
   }
 
   // ۳. در رکوردهای قبلی که فقط فیلد weight ذخیره شده بود
   const rawW = Number(item.weight) || 0;
   if (isInstallment) {
     // بررسی عنوان برای یافتن وزن سهمی ذخیره شده در متن (مثلاً "وزن سهمی: 2.267 گرم")
-    const titleMatch = typeof item.productTitle === "string"
-      ? item.productTitle.match(/وزن سهمی:\s*([\d.]+)/)
-      : null;
+    const titleMatch =
+      typeof item.productTitle === "string"
+        ? item.productTitle.match(/وزن سهمی:\s*([\d.]+)/)
+        : null;
 
     if (titleMatch && Number(titleMatch[1]) > 0) {
       const shareWeight = roundGoldWeight(titleMatch[1]);
       const totalWeight = roundGoldWeight(shareWeight * installmentCount);
-      return { totalWeight, shareWeight, installmentCount, currentInstallmentNum, isInstallment: true, isSilver };
+      return {
+        totalWeight,
+        shareWeight,
+        installmentCount,
+        currentInstallmentNum,
+        isInstallment: true,
+        isSilver,
+      };
     }
 
     // اگر عنوان عبارت نداشت، در سیستم سفارش قبلی weight همان سهم قسط اول ذخیره شده بود
     const shareWeight = roundGoldWeight(rawW);
     const totalWeight = roundGoldWeight(shareWeight * installmentCount);
-    return { totalWeight, shareWeight, installmentCount, currentInstallmentNum, isInstallment: true, isSilver };
+    return {
+      totalWeight,
+      shareWeight,
+      installmentCount,
+      currentInstallmentNum,
+      isInstallment: true,
+      isSilver,
+    };
   }
 
   // برای سفارشات نقدی
   const totalWeight = roundGoldWeight(rawW);
   const shareWeight = roundGoldWeight(totalWeight / installmentCount);
-  return { totalWeight, shareWeight, installmentCount, currentInstallmentNum, isInstallment: false, isSilver };
+  return {
+    totalWeight,
+    shareWeight,
+    installmentCount,
+    currentInstallmentNum,
+    isInstallment: false,
+    isSilver,
+  };
 }
 
 /**
  * محاسبه تاریخ سررسید قسط بر اساس تاریخ ثبت سفارش (۳۰ روزه / سر هر برج)
  */
-export function getInstallmentDueDate(orderCreatedAt: string | Date, installmentNumber: number): Date {
+export function getInstallmentDueDate(
+  orderCreatedAt: string | Date,
+  installmentNumber: number,
+): Date {
   const d = new Date(orderCreatedAt);
   if (Number.isNaN(d.getTime())) return new Date();
 
@@ -142,7 +190,7 @@ export function formatShamsiDate(date: Date | string): string {
  */
 export function isInstallmentDue(
   orderCreatedAt: string | Date,
-  currentPaidCount: number
+  currentPaidCount: number,
 ): {
   isDue: boolean;
   nextInstallmentNumber: number;

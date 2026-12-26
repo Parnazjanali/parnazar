@@ -1,31 +1,25 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
-import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  Calendar,
   CheckCircle2,
   Clock,
   CreditCard,
-  FileText,
-  Lock,
-  Package,
-  ShieldCheck,
   Loader2,
-  Bell,
+  Lock,
   Send,
-  Calendar,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { use, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { pb } from "@/lib/pocketbase";
 import {
-  resolveOrderInstallmentWeights,
-  getInstallmentDueDate,
   formatShamsiDate,
+  getInstallmentDueDate,
   isInstallmentDue,
-  formatGoldWeight,
-  roundGoldWeight,
+  resolveOrderInstallmentWeights,
 } from "@/lib/installment-utils";
+import { pb } from "@/lib/pocketbase";
 
 type OrderItem = {
   id?: string;
@@ -60,7 +54,7 @@ function formatPrice(value: number | string | undefined) {
   return `${new Intl.NumberFormat("fa-IR").format(number)} تومان`;
 }
 
-function formatDate(date: string) {
+function _formatDate(date: string) {
   if (!date) return "-";
   const parsedDate = new Date(date);
   if (Number.isNaN(parsedDate.getTime())) return date;
@@ -119,9 +113,13 @@ export default function OrderInstallmentsPage({
 
         // دریافت نرخ زنده طلا و نقره از دیتابیس PocketBase جهت محاسبه دقیق قسط به قیمت روز
         try {
-          const rates = await pb.collection("gold_rates").getFullList({ requestKey: null });
+          const rates = await pb
+            .collection("gold_rates")
+            .getFullList({ requestKey: null });
           const goldRecord = rates.find((r) => r.symbol === "IR_GOLD_18K");
-          const silverRecord = rates.find((r) => r.symbol === "IR_SILVER_925") || rates.find((r) => r.symbol === "IR_SILVER_999");
+          const silverRecord =
+            rates.find((r) => r.symbol === "IR_SILVER_925") ||
+            rates.find((r) => r.symbol === "IR_SILVER_999");
           if (goldRecord && Number(goldRecord.price) > 0) {
             setLiveGoldPrice(Number(goldRecord.price));
           }
@@ -144,10 +142,15 @@ export default function OrderInstallmentsPage({
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FAF5EE]" dir="rtl">
+      <div
+        className="min-h-screen flex items-center justify-center bg-[#FAF5EE]"
+        dir="rtl"
+      >
         <div className="flex flex-col items-center gap-3">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#3B0B14]/20 border-t-[#3B0B14]" />
-          <p className="text-sm font-bold text-[#3B0B14]">در حال بارگذاری جدول اقساط...</p>
+          <p className="text-sm font-bold text-[#3B0B14]">
+            در حال بارگذاری جدول اقساط...
+          </p>
         </div>
       </div>
     );
@@ -155,8 +158,13 @@ export default function OrderInstallmentsPage({
 
   if (!order) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF5EE] p-4" dir="rtl">
-        <h2 className="text-lg font-bold text-[#3B0B14] mb-2">سفارش یافت نشد</h2>
+      <div
+        className="min-h-screen flex flex-col items-center justify-center bg-[#FAF5EE] p-4"
+        dir="rtl"
+      >
+        <h2 className="text-lg font-bold text-[#3B0B14] mb-2">
+          سفارش یافت نشد
+        </h2>
         <button
           onClick={() => router.push("/account/orders")}
           className="px-5 py-2.5 rounded-xl bg-[#3B0B14] text-white text-xs font-bold cursor-pointer"
@@ -171,16 +179,26 @@ export default function OrderInstallmentsPage({
   const primaryItem = items.find((it) => it.isInstallment) || items[0];
 
   // محاسبه صحیح و دقیق وزن با ۲ رقم اعشار و تشخیص نقره یا طلا
-  const { totalWeight, shareWeight, currentInstallmentNum, isSilver } = resolveOrderInstallmentWeights(primaryItem);
-  const currentPaidCount = Number(primaryItem?.installmentNumber) || currentInstallmentNum || 1;
+  const { totalWeight, shareWeight, currentInstallmentNum, isSilver } =
+    resolveOrderInstallmentWeights(primaryItem);
+  const currentPaidCount =
+    Number(primaryItem?.installmentNumber) || currentInstallmentNum || 1;
   const activeMetalRate = isSilver ? liveSilverPrice : liveGoldPrice;
 
   // محاسبه مبلغ قسط بعدی بر پایه نرخ روز نقره (برای نقره) یا طلا (برای طلا)
   const nextPayAmount = isSilver
-    ? primaryItem?.unitFullPrice && Number(primaryItem.unitFullPrice) > 0 && Number(primaryItem.goldPricePerGram || 0) === 0
+    ? primaryItem?.unitFullPrice &&
+      Number(primaryItem.unitFullPrice) > 0 &&
+      Number(primaryItem.goldPricePerGram || 0) === 0
       ? Math.ceil(Number(primaryItem.unitFullPrice) / 3)
-      : primaryItem?.unitFullPrice && Number(primaryItem.unitFullPrice) > 0 && Number(primaryItem.goldPricePerGram || 0) > 0
-        ? Math.ceil((Number(primaryItem.unitFullPrice) * (liveSilverPrice / Number(primaryItem.goldPricePerGram))) / 3)
+      : primaryItem?.unitFullPrice &&
+          Number(primaryItem.unitFullPrice) > 0 &&
+          Number(primaryItem.goldPricePerGram || 0) > 0
+        ? Math.ceil(
+            (Number(primaryItem.unitFullPrice) *
+              (liveSilverPrice / Number(primaryItem.goldPricePerGram))) /
+              3,
+          )
         : Math.round(shareWeight * liveSilverPrice)
     : Math.round(shareWeight * liveGoldPrice);
 
@@ -194,7 +212,10 @@ export default function OrderInstallmentsPage({
 
   const paidLaterInstallmentAmount =
     currentPaidCount > 1 && Number(order.paidAmount || 0) > order.totalAmount
-      ? Math.round((Number(order.paidAmount) - order.totalAmount) / (currentPaidCount - 1))
+      ? Math.round(
+          (Number(order.paidAmount) - order.totalAmount) /
+            (currentPaidCount - 1),
+        )
       : nextPayAmount;
 
   const installmentsList = [
@@ -212,7 +233,8 @@ export default function OrderInstallmentsPage({
       title: "قسط دوم (ماه اول)",
       weight: shareWeight,
       status: currentPaidCount >= 2 ? "paid" : "pending",
-      amount: currentPaidCount >= 2 ? paidLaterInstallmentAmount : nextPayAmount,
+      amount:
+        currentPaidCount >= 2 ? paidLaterInstallmentAmount : nextPayAmount,
       date: dueDate2,
       isDueNow: currentPaidCount < 2 && dueStatus.isDue,
     },
@@ -221,7 +243,8 @@ export default function OrderInstallmentsPage({
       title: "قسط سوم (ماه دوم - تسویه نهایی)",
       weight: shareWeight,
       status: currentPaidCount >= 3 ? "paid" : "pending",
-      amount: currentPaidCount >= 3 ? paidLaterInstallmentAmount : nextPayAmount,
+      amount:
+        currentPaidCount >= 3 ? paidLaterInstallmentAmount : nextPayAmount,
       date: dueDate3,
       isDueNow: currentPaidCount === 2 && dueStatus.isDue,
     },
@@ -277,7 +300,9 @@ export default function OrderInstallmentsPage({
       });
       const data = await res.json();
       if (data.success) {
-        toast.success(data.message || "پیامک یادآوری موعد قسط به شماره شما ارسال شد.");
+        toast.success(
+          data.message || "پیامک یادآوری موعد قسط به شماره شما ارسال شد.",
+        );
       } else {
         throw new Error(data.message || "ارسال پیامک با خطا مواجه شد.");
       }
@@ -294,7 +319,6 @@ export default function OrderInstallmentsPage({
       className="min-h-screen pb-24 pt-36 lg:pt-42 px-4 sm:px-6 lg:px-8 font-sans bg-[#FAF5EE] text-[#3B0B14]"
     >
       <div className="w-full max-w-4xl mx-auto space-y-6">
-        
         {/* هدر صفحه */}
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
@@ -310,7 +334,9 @@ export default function OrderInstallmentsPage({
               جدول اقساط سفارش #{order.orderNumber || order.id}
             </h1>
             <p className="mt-1 text-xs text-[#6E3A44]">
-              محصول: {primaryItem?.productTitle || "کار ساخت طلا"} (وزن کل: {totalWeight.toFixed(2)} گرم | سهم هر قسط: {shareWeight.toFixed(2)} گرم)
+              محصول: {primaryItem?.productTitle || "کار ساخت طلا"} (وزن کل:{" "}
+              {totalWeight.toFixed(2)} گرم | سهم هر قسط:{" "}
+              {shareWeight.toFixed(2)} گرم)
             </p>
           </div>
 
@@ -323,7 +349,11 @@ export default function OrderInstallmentsPage({
                 className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#DFB76C]/20 border border-[#DFB76C]/40 text-[#9E782F] text-xs font-bold hover:bg-[#DFB76C]/30 transition cursor-pointer disabled:opacity-50"
                 title="ارسال پیامک یادآوری به شماره ثبت شده شما"
               >
-                {sendingSms ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+                {sendingSms ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Send size={14} />
+                )}
                 <span>ارسال پیامک یادآوری قسط</span>
               </button>
             )}
@@ -351,7 +381,8 @@ export default function OrderInstallmentsPage({
                   زمان پرداخت قسط {currentPaidCount + 1} فرا رسیده است!
                 </h4>
                 <p className="text-xs text-amber-800 mt-0.5">
-                  موعد سررسید: {dueStatus.dueDateShamsi} — مبلغ محاسبه‌شده به مظنه زنده روز: {formatPrice(nextPayAmount)}
+                  موعد سررسید: {dueStatus.dueDateShamsi} — مبلغ محاسبه‌شده به
+                  مظنه زنده روز: {formatPrice(nextPayAmount)}
                 </p>
               </div>
             </div>
@@ -362,7 +393,9 @@ export default function OrderInstallmentsPage({
               disabled={payingNumber !== null}
               className="px-5 py-2.5 rounded-xl bg-[#6E1226] text-white text-xs font-black shadow-md hover:bg-[#721f32] transition cursor-pointer whitespace-nowrap shrink-0"
             >
-              {payingNumber === currentPaidCount + 1 ? "در حال اتصال..." : `پرداخت آنلاین قسط ${currentPaidCount + 1}`}
+              {payingNumber === currentPaidCount + 1
+                ? "در حال اتصال..."
+                : `پرداخت آنلاین قسط ${currentPaidCount + 1}`}
             </button>
           </div>
         )}
@@ -370,15 +403,24 @@ export default function OrderInstallmentsPage({
         {/* کارت راهنمای نحوه تسویه */}
         <div className="p-4 rounded-2xl bg-white border border-[#3B0B14]/15 text-xs text-[#6E3A44] leading-6 space-y-1">
           <p className="font-bold text-[#3B0B14]">
-            {isSilver ? "قوانین تسویه طرح ۳ قسطه اختصاصی نقره پرنا زر:" : "قوانین تسویه طرح اقساط طلایی پرنا زر:"}
+            {isSilver
+              ? "قوانین تسویه طرح ۳ قسطه اختصاصی نقره پرنا زر:"
+              : "قوانین تسویه طرح اقساط طلایی پرنا زر:"}
           </p>
           <p>
-            • هر قسط معادل یک‌سوم سهم اثر ({shareWeight.toFixed(2)} گرم {isSilver ? "نقره ۹۲۵" : "طلا"}) است.
+            • هر قسط معادل یک‌سوم سهم اثر ({shareWeight.toFixed(2)} گرم{" "}
+            {isSilver ? "نقره ۹۲۵" : "طلا"}) است.
           </p>
           <p>
-            • مبالغ اقساط بعدی در لحظه پرداخت، با نرخ لحظه‌ای همان روز {isSilver ? "نقره ۹۲۵" : "طلا"} در بازار ({activeMetalRate.toLocaleString("fa-IR")} تومان) محاسبه و تسویه می‌شوند.
+            • مبالغ اقساط بعدی در لحظه پرداخت، با نرخ لحظه‌ای همان روز{" "}
+            {isSilver ? "نقره ۹۲۵" : "طلا"} در بازار (
+            {activeMetalRate.toLocaleString("fa-IR")} تومان) محاسبه و تسویه
+            می‌شوند.
           </p>
-          <p>• سررسید اقساط به صورت ماهانه (سر هر برج) بوده و پیامک و هشدار پیش از موعد برای شما ارسال می‌گردد.</p>
+          <p>
+            • سررسید اقساط به صورت ماهانه (سر هر برج) بوده و پیامک و هشدار پیش
+            از موعد برای شما ارسال می‌گردد.
+          </p>
         </div>
 
         {/* جدول اقساط ۳ مرحله‌ای */}
@@ -402,11 +444,16 @@ export default function OrderInstallmentsPage({
               <tbody className="divide-y divide-[#3B0B14]/10 text-[#6E3A44]">
                 {installmentsList.map((inst) => {
                   const isPaid = inst.status === "paid";
-                  const isReadyToPay = !isPaid && inst.number === currentPaidCount + 1;
-                  const isLocked = !isPaid && inst.number > currentPaidCount + 1;
+                  const isReadyToPay =
+                    !isPaid && inst.number === currentPaidCount + 1;
+                  const _isLocked =
+                    !isPaid && inst.number > currentPaidCount + 1;
 
                   return (
-                    <tr key={inst.number} className="hover:bg-[#FAF5EE]/50 transition">
+                    <tr
+                      key={inst.number}
+                      className="hover:bg-[#FAF5EE]/50 transition"
+                    >
                       <td className="p-3.5 font-bold text-[#3B0B14]">
                         <div>{inst.title}</div>
                         <span className="text-[11px] font-normal text-[#6E3A44] flex items-center gap-1 mt-0.5">
@@ -451,7 +498,9 @@ export default function OrderInstallmentsPage({
 
                       <td className="p-3.5 text-center">
                         {isPaid ? (
-                          <span className="text-[11px] text-emerald-600 font-bold">پرداخت موفق</span>
+                          <span className="text-[11px] text-emerald-600 font-bold">
+                            پرداخت موفق
+                          </span>
                         ) : isReadyToPay ? (
                           <button
                             type="button"

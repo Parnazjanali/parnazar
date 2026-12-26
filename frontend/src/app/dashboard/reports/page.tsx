@@ -1,44 +1,37 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import html2canvas from "html2canvas";
+import jsPDF from "jspdf";
 import {
+  AlertTriangle,
+  Award,
+  Banknote,
   BarChart3,
-  TrendingUp,
-  DollarSign,
-  Package,
   Calendar,
-  Scale,
-  ArrowUpRight,
-  Filter,
-  FileSpreadsheet,
-  FileText,
-  RefreshCw,
-  Coins,
-  ShieldCheck,
-  Receipt,
-  Gem,
-  Sparkles,
-  PieChart,
-  ArrowDownRight,
-  CheckCircle2,
-  Clock,
-  Layers,
-  Percent,
   CalendarDays,
   CalendarRange,
-  Flame,
-  Award,
-  AlertTriangle,
-  TrendingDown,
-  XCircle,
-  HelpCircle,
+  CheckCircle2,
+  Clock,
+  Coins,
   CreditCard,
+  DollarSign,
+  FileSpreadsheet,
+  FileText,
+  Filter,
+  Flame,
+  Gem,
+  Package,
+  PieChart,
+  Receipt,
+  RefreshCw,
+  Scale,
+  TrendingDown,
+  TrendingUp,
   Wallet,
-  Banknote,
+  XCircle,
 } from "lucide-react";
-import jsPDF from "jspdf";
-import html2canvas from "html2canvas";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import DashboardStatCard from "@/components/dashboard/DashboardStatCard";
 import { Card } from "@/components/ui/card";
 import { pb } from "@/lib/pocketbase";
@@ -123,14 +116,22 @@ const PERSIAN_MONTHS = [
 
 export default function DashboardReportsPage() {
   // تب نمای گزارش: کلی | روزانه | ماهیانه | سالیانه
-  const [reportView, setReportView] = useState<"overview" | "daily" | "monthly" | "yearly">("overview");
-  const [timeRange, setTimeRange] = useState<"today" | "week" | "month" | "year" | "all">("month");
+  const [reportView, setReportView] = useState<
+    "overview" | "daily" | "monthly" | "yearly"
+  >("overview");
+  const [timeRange, setTimeRange] = useState<
+    "today" | "week" | "month" | "year" | "all"
+  >("month");
 
   // فیلتر وضعیت سود و زیان معاملات: همه | دارای سود | دارای زیان (فروش زیر قیمت)
-  const [profitFilter, setProfitFilter] = useState<"all" | "profit" | "loss">("all");
+  const [profitFilter, setProfitFilter] = useState<"all" | "profit" | "loss">(
+    "all",
+  );
 
   // فیلتر روش فروش: همه روش‌ها | فروش نقدی | فروش اقساطی
-  const [saleTypeFilter, setSaleTypeFilter] = useState<"all" | "cash" | "installment">("all");
+  const [saleTypeFilter, setSaleTypeFilter] = useState<
+    "all" | "cash" | "installment"
+  >("all");
 
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [invoices, setInvoices] = useState<InvoiceRecord[]>([]);
@@ -220,7 +221,7 @@ export default function DashboardReportsPage() {
             const raw = w * rate;
             if (itemPrice > raw) {
               const markup = itemPrice - raw;
-              const wage = Math.max(((markup / 1.09) - 0.07 * raw) / 1.07, 0);
+              const wage = Math.max((markup / 1.09 - 0.07 * raw) / 1.07, 0);
               const profit = (raw + wage) * 0.07;
               const tax = (wage + profit) * 0.09;
               itemsRaw += raw;
@@ -285,7 +286,7 @@ export default function DashboardReportsPage() {
         lossAmount: isLoss ? Math.abs(Math.round(netProfit)) : 0,
       };
     },
-    [goldRate18K]
+    [goldRate18K],
   );
 
   /**
@@ -326,14 +327,16 @@ export default function DashboardReportsPage() {
         rawGold: Math.round(rawGold),
         wage: Math.round(wage),
         profit: Math.round(netProfit),
-        tax: Math.round(savedTax > 0 ? savedTax : (wage + Math.max(netProfit, 0)) * 0.09),
+        tax: Math.round(
+          savedTax > 0 ? savedTax : (wage + Math.max(netProfit, 0)) * 0.09,
+        ),
         weight,
         costBasis: Math.round(costBasis),
         isLoss,
         lossAmount: isLoss ? Math.abs(Math.round(netProfit)) : 0,
       };
     },
-    [goldRate18K]
+    [goldRate18K],
   );
 
   // فیلتر کردن زمانی برای حالت نمای کلی (Overview)
@@ -355,7 +358,7 @@ export default function DashboardReportsPage() {
       if (!cutoff) return true;
       if (!dateStr) return false;
       const d = new Date(dateStr);
-      return !isNaN(d.getTime()) && d >= cutoff;
+      return !Number.isNaN(d.getTime()) && d >= cutoff;
     };
 
     const validOrders = orders.filter((o) => isAfterCutoff(o.created));
@@ -419,7 +422,10 @@ export default function DashboardReportsPage() {
         rawGold: number;
         weight: number;
         count: number;
-        monthlyMap: Record<string, { sales: number; profit: number; weight: number; isLoss: boolean }>;
+        monthlyMap: Record<
+          string,
+          { sales: number; profit: number; weight: number; isLoss: boolean }
+        >;
       }
     > = {};
 
@@ -434,21 +440,29 @@ export default function DashboardReportsPage() {
         weight: number;
         isLoss: boolean;
         lossAmount: number;
-      }
+      },
     ) => {
       const d = new Date(dateStr);
-      if (isNaN(d.getTime())) return;
+      if (Number.isNaN(d.getTime())) return;
 
       const dayKey = d.toISOString().split("T")[0];
-      const dayFa = new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium" }).format(d);
-      const weekday = new Intl.DateTimeFormat("fa-IR", { weekday: "long" }).format(d);
-      const monthName = new Intl.DateTimeFormat("fa-IR", { month: "long" }).format(d);
-      const yearFa = new Intl.DateTimeFormat("fa-IR", { year: "numeric" }).format(d);
+      const dayFa = new Intl.DateTimeFormat("fa-IR", {
+        dateStyle: "medium",
+      }).format(d);
+      const weekday = new Intl.DateTimeFormat("fa-IR", {
+        weekday: "long",
+      }).format(d);
+      const monthName = new Intl.DateTimeFormat("fa-IR", {
+        month: "long",
+      }).format(d);
+      const yearFa = new Intl.DateTimeFormat("fa-IR", {
+        year: "numeric",
+      }).format(d);
 
       const monthKey = `${monthName} ${yearFa}`;
       const yearKey = `سال ${yearFa}`;
 
-      const posProfit = finances.profit > 0 ? finances.profit : 0;
+      const posProfit = Math.max(finances.profit, 0);
       const lossAmt = finances.isLoss ? finances.lossAmount : 0;
 
       // ۱. تجمیع روزانه
@@ -539,12 +553,18 @@ export default function DashboardReportsPage() {
       yearlyMap[yearKey].count += 1;
 
       if (!yearlyMap[yearKey].monthlyMap[monthName]) {
-        yearlyMap[yearKey].monthlyMap[monthName] = { sales: 0, profit: 0, weight: 0, isLoss: false };
+        yearlyMap[yearKey].monthlyMap[monthName] = {
+          sales: 0,
+          profit: 0,
+          weight: 0,
+          isLoss: false,
+        };
       }
       yearlyMap[yearKey].monthlyMap[monthName].sales += amount;
       yearlyMap[yearKey].monthlyMap[monthName].profit += finances.profit;
       yearlyMap[yearKey].monthlyMap[monthName].weight += finances.weight;
-      if (finances.isLoss) yearlyMap[yearKey].monthlyMap[monthName].isLoss = true;
+      if (finances.isLoss)
+        yearlyMap[yearKey].monthlyMap[monthName].isLoss = true;
     };
 
     // جلوگیری از دوبار شمردن سفارش‌هایی که فاکتور رسمی متصل دارند
@@ -554,14 +574,17 @@ export default function DashboardReportsPage() {
           (inv) =>
             inv.order &&
             (inv.paymentStatus === "paid" ||
-              (inv.paymentStatus === "partial" && Number(inv.paidAmount) > 0))
+              (inv.paymentStatus === "partial" && Number(inv.paidAmount) > 0)),
         )
-        .map((inv) => String(inv.order))
+        .map((inv) => String(inv.order)),
     );
 
     // پردازش فقط فاکتورهای پرداخت‌شده یا دارای پرداخت جزئی معتبر
     for (const inv of invoices) {
-      if (inv.paymentStatus === "paid" || (inv.paymentStatus === "partial" && Number(inv.paidAmount) > 0)) {
+      if (
+        inv.paymentStatus === "paid" ||
+        (inv.paymentStatus === "partial" && Number(inv.paidAmount) > 0)
+      ) {
         const amount = Number(inv.totalAmount) || Number(inv.paidAmount) || 0;
         const finances = computeInvoiceFinances(inv);
         addItemToMaps(inv.created, amount, finances);
@@ -578,7 +601,7 @@ export default function DashboardReportsPage() {
     }
 
     const dailyList = Object.values(dailyMap).sort(
-      (a, b) => new Date(b.dayKey).getTime() - new Date(a.dayKey).getTime()
+      (a, b) => new Date(b.dayKey).getTime() - new Date(a.dayKey).getTime(),
     );
 
     const monthlyList = Object.values(monthlyMap);
@@ -588,7 +611,9 @@ export default function DashboardReportsPage() {
     const todayStats = dailyMap[todayKey] || {
       dayKey: todayKey,
       dayFa: "امروز",
-      weekday: new Intl.DateTimeFormat("fa-IR", { weekday: "long" }).format(new Date()),
+      weekday: new Intl.DateTimeFormat("fa-IR", { weekday: "long" }).format(
+        new Date(),
+      ),
       sales: 0,
       profit: 0,
       grossProfits: 0,
@@ -602,10 +627,16 @@ export default function DashboardReportsPage() {
     };
 
     const peakDay =
-      dailyList.length > 0 ? [...dailyList].sort((a, b) => b.sales - a.sales)[0] : null;
+      dailyList.length > 0
+        ? [...dailyList].sort((a, b) => b.sales - a.sales)[0]
+        : null;
 
-    const currentMonthName = new Intl.DateTimeFormat("fa-IR", { month: "long" }).format(new Date());
-    const currentYearFa = new Intl.DateTimeFormat("fa-IR", { year: "numeric" }).format(new Date());
+    const currentMonthName = new Intl.DateTimeFormat("fa-IR", {
+      month: "long",
+    }).format(new Date());
+    const currentYearFa = new Intl.DateTimeFormat("fa-IR", {
+      year: "numeric",
+    }).format(new Date());
     const currentMonthKey = `${currentMonthName} ${currentYearFa}`;
     const currentMonthStats = monthlyMap[currentMonthKey] || {
       monthKey: currentMonthKey,
@@ -698,7 +729,10 @@ export default function DashboardReportsPage() {
 
     // فاکتورهای رسمی پرداخت‌شده یا دارای پرداخت جزئی معتبر در بازه فیلترشده
     for (const inv of filteredData.invoices) {
-      if (inv.paymentStatus === "paid" || (inv.paymentStatus === "partial" && Number(inv.paidAmount) > 0)) {
+      if (
+        inv.paymentStatus === "paid" ||
+        (inv.paymentStatus === "partial" && Number(inv.paidAmount) > 0)
+      ) {
         successfulTransactionsCount++;
         const amount = Number(inv.totalAmount) || Number(inv.paidAmount) || 0;
         const finances = computeInvoiceFinances(inv);
@@ -727,7 +761,10 @@ export default function DashboardReportsPage() {
           installmentWeight += finances.weight;
           installmentProfit += finances.profit;
           installmentCount++;
-          const remaining = Math.max((Number(inv.totalAmount) || 0) - (Number(inv.paidAmount) || amount), 0);
+          const remaining = Math.max(
+            (Number(inv.totalAmount) || 0) - (Number(inv.paidAmount) || amount),
+            0,
+          );
           installmentCommitment += remaining;
         } else {
           cashSales += amount;
@@ -741,15 +778,23 @@ export default function DashboardReportsPage() {
             const itemWeight = Number(item.weight) || 0;
             const title = item.title || "طلای سفارشی";
             if (!productSalesMap[title]) {
-              productSalesMap[title] = { title, count: 0, weight: 0, revenue: 0 };
+              productSalesMap[title] = {
+                title,
+                count: 0,
+                weight: 0,
+                revenue: 0,
+              };
             }
             productSalesMap[title].count += 1;
             productSalesMap[title].weight += itemWeight;
             productSalesMap[title].revenue += Number(item.totalPrice) || 0;
 
-            if (title.includes("زرد") || title.includes("Yellow")) colorsCount.yellow += itemWeight;
-            else if (title.includes("سفید") || title.includes("White")) colorsCount.white += itemWeight;
-            else if (title.includes("رز") || title.includes("Rose")) colorsCount.rose += itemWeight;
+            if (title.includes("زرد") || title.includes("Yellow"))
+              colorsCount.yellow += itemWeight;
+            else if (title.includes("سفید") || title.includes("White"))
+              colorsCount.white += itemWeight;
+            else if (title.includes("رز") || title.includes("Rose"))
+              colorsCount.rose += itemWeight;
             else colorsCount.twotone += itemWeight;
           }
         }
@@ -781,14 +826,17 @@ export default function DashboardReportsPage() {
           (inv) =>
             inv.order &&
             (inv.paymentStatus === "paid" ||
-              (inv.paymentStatus === "partial" && Number(inv.paidAmount) > 0))
+              (inv.paymentStatus === "partial" && Number(inv.paidAmount) > 0)),
         )
-        .map((inv) => String(inv.order))
+        .map((inv) => String(inv.order)),
     );
 
     // سفارشات آنلاین تایید و پرداخت‌شده (paid) که فاکتور متصل ندارند
     for (const ord of filteredData.orders) {
-      if (ord.paymentStatus === "paid" && !filteredInvoicedOrderIds.has(ord.id)) {
+      if (
+        ord.paymentStatus === "paid" &&
+        !filteredInvoicedOrderIds.has(ord.id)
+      ) {
         successfulTransactionsCount++;
         const amount = Number(ord.totalAmount) || 0;
         const finances = computeOrderFinances(ord);
@@ -815,18 +863,23 @@ export default function DashboardReportsPage() {
         else customMakingCount++;
 
         const isOrderInstallment = Boolean(
-          Array.isArray(ord.items) && ord.items.some((it) => it.isInstallment === true)
+          Array.isArray(ord.items) &&
+            ord.items.some((it) => it.isInstallment === true),
         );
         const installmentItem = ord.items?.find((it) => it.isInstallment);
         const installmentNumber = installmentItem?.installmentNumber || 1;
-        const installmentTotalCount = installmentItem?.installmentTotalCount || 3;
+        const installmentTotalCount =
+          installmentItem?.installmentTotalCount || 3;
 
         if (isOrderInstallment) {
           installmentSales += amount;
           installmentWeight += finances.weight;
           installmentProfit += finances.profit;
           installmentCount++;
-          const remainingParts = Math.max(installmentTotalCount - installmentNumber, 0);
+          const remainingParts = Math.max(
+            installmentTotalCount - installmentNumber,
+            0,
+          );
           installmentCommitment += amount * remainingParts;
         } else {
           cashSales += amount;
@@ -840,14 +893,23 @@ export default function DashboardReportsPage() {
             const w = Number(item.weight) || 0;
             const title = item.productTitle || "کارتیه و زیورآلات";
             if (!productSalesMap[title]) {
-              productSalesMap[title] = { title, count: 0, weight: 0, revenue: 0 };
+              productSalesMap[title] = {
+                title,
+                count: 0,
+                weight: 0,
+                revenue: 0,
+              };
             }
             productSalesMap[title].count += 1;
             productSalesMap[title].weight += w;
             productSalesMap[title].revenue += Number(item.totalPrice) || amount;
 
             const c = (item.colour || "").trim();
-            if (c.includes("زرد") || c.includes("طلایی") || c.includes("Yellow")) {
+            if (
+              c.includes("زرد") ||
+              c.includes("طلایی") ||
+              c.includes("Yellow")
+            ) {
               colorsCount.yellow += w;
             } else if (c.includes("سفید") || c.includes("White")) {
               colorsCount.white += w;
@@ -883,7 +945,10 @@ export default function DashboardReportsPage() {
     }
 
     const totalColorWeight =
-      colorsCount.yellow + colorsCount.white + colorsCount.rose + colorsCount.twotone || 1;
+      colorsCount.yellow +
+        colorsCount.white +
+        colorsCount.rose +
+        colorsCount.twotone || 1;
     const colorPercentages = {
       yellow: Math.round((colorsCount.yellow / totalColorWeight) * 100),
       white: Math.round((colorsCount.white / totalColorWeight) * 100),
@@ -892,8 +957,12 @@ export default function DashboardReportsPage() {
     };
 
     const totalFulfillment = deliveredCount + customMakingCount || 1;
-    const deliveredPercent = Math.round((deliveredCount / totalFulfillment) * 100);
-    const customPercent = Math.round((customMakingCount / totalFulfillment) * 100);
+    const deliveredPercent = Math.round(
+      (deliveredCount / totalFulfillment) * 100,
+    );
+    const customPercent = Math.round(
+      (customMakingCount / totalFulfillment) * 100,
+    );
 
     const averageOrderValue =
       successfulTransactionsCount > 0
@@ -901,10 +970,14 @@ export default function DashboardReportsPage() {
         : 0;
 
     const profitMarginPercent =
-      totalGrossSales > 0 ? ((totalGalleryNetProfit / totalGrossSales) * 100).toFixed(1) : "۰.۰";
+      totalGrossSales > 0
+        ? ((totalGalleryNetProfit / totalGrossSales) * 100).toFixed(1)
+        : "۰.۰";
 
     const profitPerGram =
-      totalGoldWeight > 0 ? Math.round(totalGalleryNetProfit / totalGoldWeight) : 0;
+      totalGoldWeight > 0
+        ? Math.round(totalGalleryNetProfit / totalGoldWeight)
+        : 0;
 
     const topProducts = Object.values(productSalesMap)
       .sort((a, b) => b.revenue - a.revenue)
@@ -956,13 +1029,23 @@ export default function DashboardReportsPage() {
       cashProfit,
       cashCount,
       installmentSharePercent:
-        totalGrossSales > 0 ? ((installmentSales / totalGrossSales) * 100).toFixed(1) : "۰.۰",
+        totalGrossSales > 0
+          ? ((installmentSales / totalGrossSales) * 100).toFixed(1)
+          : "۰.۰",
       cashSharePercent:
-        totalGrossSales > 0 ? ((cashSales / totalGrossSales) * 100).toFixed(1) : "۰.۰",
+        totalGrossSales > 0
+          ? ((cashSales / totalGrossSales) * 100).toFixed(1)
+          : "۰.۰",
       recentTransactions: filteredTransactions,
       allTransactionsList: transactionsList,
     };
-  }, [filteredData, profitFilter, saleTypeFilter, computeInvoiceFinances, computeOrderFinances]);
+  }, [
+    filteredData,
+    profitFilter,
+    saleTypeFilter,
+    computeInvoiceFinances,
+    computeOrderFinances,
+  ]);
 
   // لیست اختصاصی معاملات دارای زیان جهت نمایش آنی در پنل هشدار
   const lossTransactions = useMemo(() => {
@@ -979,7 +1062,7 @@ export default function DashboardReportsPage() {
 
       const appendSheetFromObjects = (
         sheetName: string,
-        rows: Array<Record<string, unknown>>
+        rows: Array<Record<string, unknown>>,
       ) => {
         if (rows.length === 0) return;
         const ws = wb.addWorksheet(sheetName, {
@@ -999,48 +1082,116 @@ export default function DashboardReportsPage() {
 
       // شیت ۱: شاخص‌های کلیدی
       const summaryData = [
-        { شاخص: "نمای گزارش", مقدار: reportView === "daily" ? "روزانه" : reportView === "monthly" ? "ماهیانه" : reportView === "yearly" ? "سالیانه" : "نمای کلی" },
-        { شاخص: "سود/زیان خالص نهایی گالری", مقدار: `${formatNumber(metrics.totalGalleryNetProfit)} تومان` },
-        { شاخص: "مجموع سود معاملات مثبت", مقدار: `+${formatNumber(metrics.totalGrossProfitsOnly)} تومان` },
-        { شاخص: "مجموع زیان معاملات منفی (ضرر)", مقدار: `−${formatNumber(metrics.totalLossesOnly)} تومان` },
-        { شاخص: "تعداد معاملات دارای زیان (فروش زیر قیمت/تخفیف مازاد)", مقدار: `${metrics.lossCount} معامله` },
-        { شاخص: "تعداد معاملات دارای سود", مقدار: `${metrics.profitableCount} معامله` },
-        { شاخص: "مجموع فروش کل ناخالص", مقدار: `${formatNumber(metrics.totalGrossSales)} تومان` },
-        { شاخص: "مجموع فروش نقدی طلا", مقدار: `${formatNumber(metrics.cashSales)} تومان (${metrics.cashSharePercent}٪)` },
-        { شاخص: "مجموع وصولی فروش اقساطی", مقدار: `${formatNumber(metrics.installmentSales)} تومان (${metrics.installmentSharePercent}٪)` },
-        { شاخص: "سود گالری از فروش اقساطی", مقدار: `+${formatNumber(metrics.installmentProfit)} تومان` },
-        { شاخص: "وزن طلای فروش اقساطی", مقدار: `${metrics.installmentWeight.toFixed(2)} گرم` },
-        { شاخص: "مانده تعهدات آتی و طلب اقساط", مقدار: `${formatNumber(metrics.installmentCommitment)} تومان` },
-        { شاخص: "تعداد تراکنش‌های اقساطی", مقدار: `${metrics.installmentCount} مورد` },
+        {
+          شاخص: "نمای گزارش",
+          مقدار:
+            reportView === "daily"
+              ? "روزانه"
+              : reportView === "monthly"
+                ? "ماهیانه"
+                : reportView === "yearly"
+                  ? "سالیانه"
+                  : "نمای کلی",
+        },
+        {
+          شاخص: "سود/زیان خالص نهایی گالری",
+          مقدار: `${formatNumber(metrics.totalGalleryNetProfit)} تومان`,
+        },
+        {
+          شاخص: "مجموع سود معاملات مثبت",
+          مقدار: `+${formatNumber(metrics.totalGrossProfitsOnly)} تومان`,
+        },
+        {
+          شاخص: "مجموع زیان معاملات منفی (ضرر)",
+          مقدار: `−${formatNumber(metrics.totalLossesOnly)} تومان`,
+        },
+        {
+          شاخص: "تعداد معاملات دارای زیان (فروش زیر قیمت/تخفیف مازاد)",
+          مقدار: `${metrics.lossCount} معامله`,
+        },
+        {
+          شاخص: "تعداد معاملات دارای سود",
+          مقدار: `${metrics.profitableCount} معامله`,
+        },
+        {
+          شاخص: "مجموع فروش کل ناخالص",
+          مقدار: `${formatNumber(metrics.totalGrossSales)} تومان`,
+        },
+        {
+          شاخص: "مجموع فروش نقدی طلا",
+          مقدار: `${formatNumber(metrics.cashSales)} تومان (${metrics.cashSharePercent}٪)`,
+        },
+        {
+          شاخص: "مجموع وصولی فروش اقساطی",
+          مقدار: `${formatNumber(metrics.installmentSales)} تومان (${metrics.installmentSharePercent}٪)`,
+        },
+        {
+          شاخص: "سود گالری از فروش اقساطی",
+          مقدار: `+${formatNumber(metrics.installmentProfit)} تومان`,
+        },
+        {
+          شاخص: "وزن طلای فروش اقساطی",
+          مقدار: `${metrics.installmentWeight.toFixed(2)} گرم`,
+        },
+        {
+          شاخص: "مانده تعهدات آتی و طلب اقساط",
+          مقدار: `${formatNumber(metrics.installmentCommitment)} تومان`,
+        },
+        {
+          شاخص: "تعداد تراکنش‌های اقساطی",
+          مقدار: `${metrics.installmentCount} مورد`,
+        },
         { شاخص: "تعداد تراکنش‌های نقدی", مقدار: `${metrics.cashCount} مورد` },
-        { شاخص: "ارزش اصل طلای خام (سرمایه)", مقدار: `${formatNumber(metrics.totalRawGold)} تومان` },
-        { شاخص: "مجموع اجرت ساخت کارگاه", مقدار: `${formatNumber(metrics.totalWorkshopWages)} تومان` },
-        { شاخص: "مالیات بر ارزش افزوده طلا (ماده ۲۶)", مقدار: `${formatNumber(metrics.totalVatTax)} تومان` },
-        { شاخص: "وزن کل طلای معامله‌شده", مقدار: `${metrics.totalGoldWeight.toFixed(2)} گرم` },
-        { شاخص: "سود به ازای هر گرم طلا", مقدار: `${formatNumber(metrics.profitPerGram)} تومان/گرم` },
+        {
+          شاخص: "ارزش اصل طلای خام (سرمایه)",
+          مقدار: `${formatNumber(metrics.totalRawGold)} تومان`,
+        },
+        {
+          شاخص: "مجموع اجرت ساخت کارگاه",
+          مقدار: `${formatNumber(metrics.totalWorkshopWages)} تومان`,
+        },
+        {
+          شاخص: "مالیات بر ارزش افزوده طلا (ماده ۲۶)",
+          مقدار: `${formatNumber(metrics.totalVatTax)} تومان`,
+        },
+        {
+          شاخص: "وزن کل طلای معامله‌شده",
+          مقدار: `${metrics.totalGoldWeight.toFixed(2)} گرم`,
+        },
+        {
+          شاخص: "سود به ازای هر گرم طلا",
+          مقدار: `${formatNumber(metrics.profitPerGram)} تومان/گرم`,
+        },
         { شاخص: "حاشیه سود خالص", مقدار: `${metrics.profitMarginPercent}٪` },
-        { شاخص: "نرخ روز طلای ۱۸ عیار", مقدار: `${formatNumber(goldRate18K)} تومان` },
+        {
+          شاخص: "نرخ روز طلای ۱۸ عیار",
+          مقدار: `${formatNumber(goldRate18K)} تومان`,
+        },
       ];
       appendSheetFromObjects("خلاصه سود و زیان (P&L)", summaryData);
 
       // شیت ۲: ریز معاملات همراه وضعیت سود/ضرر و شیوه تسویه
       const txSheetData = metrics.allTransactionsList.map((tx) => ({
         "کد معامله": tx.code,
-        "نوع": tx.type === "invoice" ? "فاکتور طلا" : "سفارش آنلاین",
+        نوع: tx.type === "invoice" ? "فاکتور طلا" : "سفارش آنلاین",
         "شیوه تسویه": tx.installmentLabel,
-        "خریدار": tx.customer,
+        خریدار: tx.customer,
         "مبلغ فروش": tx.amount,
         "بهای تمام‌شده (طلا+اجرت)": tx.costBasis,
         "سود / زیان (تومان)": tx.profit,
-        "وضعیت سود و زیان": tx.isLoss ? "زیان (ضرر)" : tx.profit > 0 ? "سود" : "سربه‌سر",
+        "وضعیت سود و زیان": tx.isLoss
+          ? "زیان (ضرر)"
+          : tx.profit > 0
+            ? "سود"
+            : "سربه‌سر",
         "وزن طلا (گرم)": tx.weight.toFixed(2),
-        "تاریخ": new Date(tx.date).toLocaleDateString("fa-IR"),
+        تاریخ: new Date(tx.date).toLocaleDateString("fa-IR"),
       }));
       appendSheetFromObjects("ریز معاملات و سود و زیان", txSheetData);
 
       // شیت ۳: گزارش روزشمار
       const dailySheetData = periodicAggregations.dailyList.map((d) => ({
-        "تاریخ": d.dayFa,
+        تاریخ: d.dayFa,
         "روز هفته": d.weekday,
         "فروش ناخالص (تومان)": d.sales,
         "سود/زیان خالص (تومان)": d.profit,
@@ -1145,12 +1296,14 @@ export default function DashboardReportsPage() {
             </div>
 
             <h1 className="text-xl font-black text-[#3B0B14] dark:text-zinc-100">
-              گزارش‌های فروش و تحلیل سود و زیان طلا <span dir="ltr">(P&amp;L)</span>
+              گزارش‌های فروش و تحلیل سود و زیان طلا{" "}
+              <span dir="ltr">(P&amp;L)</span>
             </h1>
           </div>
 
           <p className="mt-2 text-xs font-medium text-[#6E3A44] dark:text-zinc-400">
-            محاسبه دوطرفه سود و زیان (ضررهای ناشی از فروش زیر قیمت یا تخفیف مازاد)، گزارش‌های روزانه، ماهیانه و سالیانه پرنا زر.
+            محاسبه دوطرفه سود و زیان (ضررهای ناشی از فروش زیر قیمت یا تخفیف
+            مازاد)، گزارش‌های روزانه، ماهیانه و سالیانه پرنا زر.
           </p>
         </div>
 
@@ -1220,11 +1373,21 @@ export default function DashboardReportsPage() {
                 onChange={(e) => setTimeRange(e.target.value as any)}
                 className="bg-transparent text-xs font-bold text-[#3B0B14] outline-none cursor-pointer dark:text-zinc-100"
               >
-                <option value="today" className="dark:bg-[#140508]">امروز</option>
-                <option value="week" className="dark:bg-[#140508]">۷ روز اخیر</option>
-                <option value="month" className="dark:bg-[#140508]">۳۰ روز اخیر</option>
-                <option value="year" className="dark:bg-[#140508]">سال جاری</option>
-                <option value="all" className="dark:bg-[#140508]">همه دوره‌ها</option>
+                <option value="today" className="dark:bg-[#140508]">
+                  امروز
+                </option>
+                <option value="week" className="dark:bg-[#140508]">
+                  ۷ روز اخیر
+                </option>
+                <option value="month" className="dark:bg-[#140508]">
+                  ۳۰ روز اخیر
+                </option>
+                <option value="year" className="dark:bg-[#140508]">
+                  سال جاری
+                </option>
+                <option value="all" className="dark:bg-[#140508]">
+                  همه دوره‌ها
+                </option>
               </select>
             </div>
           )}
@@ -1237,7 +1400,9 @@ export default function DashboardReportsPage() {
             className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#3B0B14]/15 bg-white text-[#3B0B14] shadow-xs transition hover:border-[#8B142D] hover:text-[#8B142D] cursor-pointer dark:border-white/10 dark:bg-[#140508] dark:text-zinc-300 dark:hover:text-[#DFB76C]"
             title="بروزرسانی داده‌ها"
           >
-            <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin text-[#8B142D] dark:text-[#DFB76C]" : ""}`} />
+            <RefreshCw
+              className={`h-4 w-4 ${isRefreshing ? "animate-spin text-[#8B142D] dark:text-[#DFB76C]" : ""}`}
+            />
           </button>
 
           {/* دکمه‌های خروجی */}
@@ -1268,16 +1433,29 @@ export default function DashboardReportsPage() {
 
       {/* هشدار هوشمند ضرر و زیان در صورت وجود معاملات دارای زیان */}
       {metrics.lossCount > 0 && (
-        <div id="loss-alert-box" className="rounded-3xl border border-rose-300 bg-rose-50/90 p-5 text-xs font-bold text-rose-900 shadow-sm dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-200 transition-all">
+        <div
+          id="loss-alert-box"
+          className="rounded-3xl border border-rose-300 bg-rose-50/90 p-5 text-xs font-bold text-rose-900 shadow-sm dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-200 transition-all"
+        >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-rose-200 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300">
                 <AlertTriangle className="h-5 w-5" />
               </div>
               <div>
-                <span className="font-black text-sm">هشدار حسابداری زیان (فروش زیر قیمت پایه طلا یا تخفیف مازاد):</span>{" "}
+                <span className="font-black text-sm">
+                  هشدار حسابداری زیان (فروش زیر قیمت پایه طلا یا تخفیف مازاد):
+                </span>{" "}
                 <p className="mt-1 font-medium text-rose-800 dark:text-rose-300">
-                  در این دوره، تعداد <span className="font-black font-mono underline text-rose-950 dark:text-rose-100">{metrics.lossCount} معامله دارای زیان</span> شناسایی شد (مجموع زیان تحمیل‌شده: <span className="font-black font-mono text-rose-950 dark:text-rose-100">{formatNumber(metrics.totalLossesOnly)} تومان</span>).
+                  در این دوره، تعداد{" "}
+                  <span className="font-black font-mono underline text-rose-950 dark:text-rose-100">
+                    {metrics.lossCount} معامله دارای زیان
+                  </span>{" "}
+                  شناسایی شد (مجموع زیان تحمیل‌شده:{" "}
+                  <span className="font-black font-mono text-rose-950 dark:text-rose-100">
+                    {formatNumber(metrics.totalLossesOnly)} تومان
+                  </span>
+                  ).
                 </p>
               </div>
             </div>
@@ -1294,13 +1472,19 @@ export default function DashboardReportsPage() {
                   setTimeRange("all");
                   if (nextState) {
                     setTimeout(() => {
-                      document.getElementById("loss-items-panel")?.scrollIntoView({ behavior: "smooth" });
+                      document
+                        .getElementById("loss-items-panel")
+                        ?.scrollIntoView({ behavior: "smooth" });
                     }, 50);
                   }
                 }}
                 className="flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-black text-white hover:bg-rose-700 transition cursor-pointer dark:bg-rose-800 dark:hover:bg-rose-700 shadow-xs"
               >
-                <span>{showLossDetails ? "بستن لیست ریز اقلام زیان" : "مشاهده اقلام دارای زیان"}</span>
+                <span>
+                  {showLossDetails
+                    ? "بستن لیست ریز اقلام زیان"
+                    : "مشاهده اقلام دارای زیان"}
+                </span>
                 <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-white/20 text-[10px] font-mono">
                   {metrics.lossCount}
                 </span>
@@ -1310,19 +1494,25 @@ export default function DashboardReportsPage() {
 
           {/* پنل فوری و کامل نمایش تمام اقلام دارای زیان */}
           {showLossDetails && (
-            <div id="loss-items-panel" className="mt-4 rounded-2xl border border-rose-200 bg-white p-4 shadow-md dark:border-rose-900/50 dark:bg-[#121c15] space-y-3">
+            <div
+              id="loss-items-panel"
+              className="mt-4 rounded-2xl border border-rose-200 bg-white p-4 shadow-md dark:border-rose-900/50 dark:bg-[#121c15] space-y-3"
+            >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-rose-100 pb-3 dark:border-rose-900/40">
                 <div className="flex items-center gap-2">
                   <XCircle className="h-4 w-4 text-rose-600 dark:text-rose-400" />
                   <span className="font-black text-xs text-[#3B0B14] dark:text-zinc-100">
-                    ریز مشخصات معاملات دارای زیان ({lossTransactions.length} معامله ثبت‌شده):
+                    ریز مشخصات معاملات دارای زیان ({lossTransactions.length}{" "}
+                    معامله ثبت‌شده):
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => {
-                      document.getElementById("transactions-table")?.scrollIntoView({ behavior: "smooth" });
+                      document
+                        .getElementById("transactions-table")
+                        ?.scrollIntoView({ behavior: "smooth" });
                     }}
                     className="text-[11px] font-bold text-rose-700 hover:text-rose-900 dark:text-rose-300 dark:hover:text-rose-100 cursor-pointer underline"
                   >
@@ -1338,16 +1528,25 @@ export default function DashboardReportsPage() {
                       <th className="px-3 py-2.5">شماره سفارش / کد</th>
                       <th className="px-3 py-2.5">نام مشتری</th>
                       <th className="px-3 py-2.5 text-center">وزن طلا</th>
-                      <th className="px-3 py-2.5 text-left">مبلغ دریافتی (فروش)</th>
-                      <th className="px-3 py-2.5 text-left">بهای تمام‌شده (طلا+اجرت)</th>
-                      <th className="px-3 py-2.5 text-left">میزان ضرر تحمیل‌شده</th>
+                      <th className="px-3 py-2.5 text-left">
+                        مبلغ دریافتی (فروش)
+                      </th>
+                      <th className="px-3 py-2.5 text-left">
+                        بهای تمام‌شده (طلا+اجرت)
+                      </th>
+                      <th className="px-3 py-2.5 text-left">
+                        میزان ضرر تحمیل‌شده
+                      </th>
                       <th className="px-3 py-2.5 text-center">علت حسابداری</th>
                       <th className="px-3 py-2.5 text-center">عملیات</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-rose-100 dark:divide-rose-950/40 font-medium">
                     {lossTransactions.map((tx) => (
-                      <tr key={tx.code} className="hover:bg-rose-50/40 dark:hover:bg-rose-950/20">
+                      <tr
+                        key={tx.code}
+                        className="hover:bg-rose-50/40 dark:hover:bg-rose-950/20"
+                      >
                         <td className="px-3 py-3 font-mono font-bold text-[#3B0B14] dark:text-zinc-100">
                           {tx.code}
                         </td>
@@ -1416,13 +1615,35 @@ export default function DashboardReportsPage() {
             />
 
             <DashboardStatCard
-              title={periodicAggregations.todayStats.profit >= 0 ? "سود خالص امروز" : "زیان خالص امروز (ضرر)"}
-              value={formatNumber(Math.abs(periodicAggregations.todayStats.profit))}
+              title={
+                periodicAggregations.todayStats.profit >= 0
+                  ? "سود خالص امروز"
+                  : "زیان خالص امروز (ضرر)"
+              }
+              value={formatNumber(
+                Math.abs(periodicAggregations.todayStats.profit),
+              )}
               unit="تومان"
-              icon={periodicAggregations.todayStats.profit >= 0 ? DollarSign : TrendingDown}
-              accent={periodicAggregations.todayStats.profit >= 0 ? "emerald" : "crimson"}
-              trendType={periodicAggregations.todayStats.profit >= 0 ? "positive" : "negative"}
-              trend={periodicAggregations.todayStats.profit >= 0 ? "دارای سود" : "دارای زیان"}
+              icon={
+                periodicAggregations.todayStats.profit >= 0
+                  ? DollarSign
+                  : TrendingDown
+              }
+              accent={
+                periodicAggregations.todayStats.profit >= 0
+                  ? "emerald"
+                  : "crimson"
+              }
+              trendType={
+                periodicAggregations.todayStats.profit >= 0
+                  ? "positive"
+                  : "negative"
+              }
+              trend={
+                periodicAggregations.todayStats.profit >= 0
+                  ? "دارای سود"
+                  : "دارای زیان"
+              }
               description="سود/زیان نهایی معاملات امروز"
               isLoading={loading}
             />
@@ -1439,13 +1660,19 @@ export default function DashboardReportsPage() {
 
             <DashboardStatCard
               title="پرفروش‌ترین روز معاملاتی"
-              value={periodicAggregations.peakDay ? formatNumber(periodicAggregations.peakDay.sales) : "۰"}
+              value={
+                periodicAggregations.peakDay
+                  ? formatNumber(periodicAggregations.peakDay.sales)
+                  : "۰"
+              }
               unit="تومان"
               icon={Flame}
               accent="blue"
               secondaryInfo={{
                 label: "تاریخ رکورد",
-                value: periodicAggregations.peakDay ? periodicAggregations.peakDay.dayFa : "—",
+                value: periodicAggregations.peakDay
+                  ? periodicAggregations.peakDay.dayFa
+                  : "—",
               }}
               isLoading={loading}
             />
@@ -1462,12 +1689,14 @@ export default function DashboardReportsPage() {
                   </h2>
                 </div>
                 <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-                  تفکیک تمام روزهای فعال به همراه فروش کل، سود یا ضرر خالص سهم گالری، اجرت ساخت، مالیات و وزن طلا
+                  تفکیک تمام روزهای فعال به همراه فروش کل، سود یا ضرر خالص سهم
+                  گالری، اجرت ساخت، مالیات و وزن طلا
                 </p>
               </div>
 
               <div className="text-xs font-bold text-[#6E3A44] dark:text-zinc-400">
-                {periodicAggregations.dailyList.length.toLocaleString("fa-IR")} روز معاملاتی ثبت‌شده
+                {periodicAggregations.dailyList.length.toLocaleString("fa-IR")}{" "}
+                روز معاملاتی ثبت‌شده
               </div>
             </div>
 
@@ -1488,16 +1717,23 @@ export default function DashboardReportsPage() {
                 <tbody className="divide-y divide-[#3B0B14]/5 dark:divide-white/5 font-medium">
                   {periodicAggregations.dailyList.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="py-12 text-center text-xs text-[#6E3A44] dark:text-zinc-400">
+                      <td
+                        colSpan={8}
+                        className="py-12 text-center text-xs text-[#6E3A44] dark:text-zinc-400"
+                      >
                         هنوز معامله‌ای در دیتابیس ثبت نشده است.
                       </td>
                     </tr>
                   ) : (
                     periodicAggregations.dailyList.map((d) => {
                       const isDayLoss = d.profit < 0;
-                      const profitPerG = d.weight > 0 ? Math.round(d.profit / d.weight) : 0;
+                      const profitPerG =
+                        d.weight > 0 ? Math.round(d.profit / d.weight) : 0;
                       return (
-                        <tr key={d.dayKey} className="hover:bg-[#FDF8F9] dark:hover:bg-white/[0.02]">
+                        <tr
+                          key={d.dayKey}
+                          className="hover:bg-[#FDF8F9] dark:hover:bg-white/[0.02]"
+                        >
                           <td className="px-4 py-3.5 font-bold text-[#3B0B14] dark:text-zinc-100">
                             {d.dayFa}
                           </td>
@@ -1539,8 +1775,15 @@ export default function DashboardReportsPage() {
                           </td>
                           <td className="px-4 py-3.5 text-left font-mono text-[11px] font-bold">
                             {profitPerG !== 0 ? (
-                              <span className={profitPerG < 0 ? "text-rose-600 dark:text-rose-400" : "text-[#8B142D] dark:text-[#DFB76C]"}>
-                                {profitPerG < 0 ? "−" : ""}{formatNumber(Math.abs(profitPerG))} ت/گرم
+                              <span
+                                className={
+                                  profitPerG < 0
+                                    ? "text-rose-600 dark:text-rose-400"
+                                    : "text-[#8B142D] dark:text-[#DFB76C]"
+                                }
+                              >
+                                {profitPerG < 0 ? "−" : ""}
+                                {formatNumber(Math.abs(profitPerG))} ت/گرم
                               </span>
                             ) : (
                               "—"
@@ -1575,11 +1818,25 @@ export default function DashboardReportsPage() {
             />
 
             <DashboardStatCard
-              title={periodicAggregations.currentMonthStats.profit >= 0 ? "سود خالص ماه جاری" : "زیان خالص ماه جاری"}
-              value={formatNumber(Math.abs(periodicAggregations.currentMonthStats.profit))}
+              title={
+                periodicAggregations.currentMonthStats.profit >= 0
+                  ? "سود خالص ماه جاری"
+                  : "زیان خالص ماه جاری"
+              }
+              value={formatNumber(
+                Math.abs(periodicAggregations.currentMonthStats.profit),
+              )}
               unit="تومان"
-              icon={periodicAggregations.currentMonthStats.profit >= 0 ? DollarSign : TrendingDown}
-              accent={periodicAggregations.currentMonthStats.profit >= 0 ? "emerald" : "crimson"}
+              icon={
+                periodicAggregations.currentMonthStats.profit >= 0
+                  ? DollarSign
+                  : TrendingDown
+              }
+              accent={
+                periodicAggregations.currentMonthStats.profit >= 0
+                  ? "emerald"
+                  : "crimson"
+              }
               description="سود/زیان نهایی ماه جاری"
               isLoading={loading}
             />
@@ -1596,7 +1853,9 @@ export default function DashboardReportsPage() {
 
             <DashboardStatCard
               title="تعداد ماه‌های فعال"
-              value={periodicAggregations.monthlyList.length.toLocaleString("fa-IR")}
+              value={periodicAggregations.monthlyList.length.toLocaleString(
+                "fa-IR",
+              )}
               unit="ماه"
               icon={Calendar}
               accent="blue"
@@ -1619,7 +1878,8 @@ export default function DashboardReportsPage() {
                   </h2>
                 </div>
                 <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-                  روند تغییرات فروش ناخالص، سود یا زیان خالص گالری، و معاملات دارای زیان به تفکیک ماه‌های سال
+                  روند تغییرات فروش ناخالص، سود یا زیان خالص گالری، و معاملات
+                  دارای زیان به تفکیک ماه‌های سال
                 </p>
               </div>
             </div>
@@ -1633,19 +1893,29 @@ export default function DashboardReportsPage() {
                     <th className="px-4 py-3 text-center">وزن طلا (گرم)</th>
                     <th className="px-4 py-3 text-left">فروش کل ناخالص</th>
                     <th className="px-4 py-3 text-left">سود یا زیان خالص</th>
-                    <th className="px-4 py-3 text-center">معاملات دارای زیان</th>
+                    <th className="px-4 py-3 text-center">
+                      معاملات دارای زیان
+                    </th>
                     <th className="px-4 py-3 text-center">حاشیه سود/زیان</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#3B0B14]/5 dark:divide-white/5 font-medium">
                   {periodicAggregations.monthlyList.map((m) => {
                     const isMonthLoss = m.profit < 0;
-                    const margin = m.sales > 0 ? ((m.profit / m.sales) * 100).toFixed(1) : "۰.۰";
+                    const margin =
+                      m.sales > 0
+                        ? ((m.profit / m.sales) * 100).toFixed(1)
+                        : "۰.۰";
                     return (
-                      <tr key={m.monthKey} className="hover:bg-[#FDF8F9] dark:hover:bg-white/[0.02]">
+                      <tr
+                        key={m.monthKey}
+                        className="hover:bg-[#FDF8F9] dark:hover:bg-white/[0.02]"
+                      >
                         <td className="px-4 py-4 font-bold text-[#3B0B14] dark:text-zinc-100">
                           <span className="flex items-center gap-2">
-                            <span className={`h-2.5 w-2.5 rounded-full ${isMonthLoss ? "bg-rose-500" : "bg-[#DFB76C]"}`} />
+                            <span
+                              className={`h-2.5 w-2.5 rounded-full ${isMonthLoss ? "bg-rose-500" : "bg-[#DFB76C]"}`}
+                            />
                             {m.monthKey}
                           </span>
                         </td>
@@ -1681,7 +1951,13 @@ export default function DashboardReportsPage() {
                           )}
                         </td>
                         <td className="px-4 py-4 text-center font-mono font-bold">
-                          <span className={isMonthLoss ? "text-rose-600 dark:text-rose-400" : "text-emerald-700 dark:text-emerald-300"}>
+                          <span
+                            className={
+                              isMonthLoss
+                                ? "text-rose-600 dark:text-rose-400"
+                                : "text-emerald-700 dark:text-emerald-300"
+                            }
+                          >
                             {margin}٪
                           </span>
                         </td>
@@ -1713,11 +1989,19 @@ export default function DashboardReportsPage() {
             />
 
             <DashboardStatCard
-              title={metrics.totalGalleryNetProfit >= 0 ? "سود خالص سالانه گالری" : "زیان خالص سالانه گالری"}
+              title={
+                metrics.totalGalleryNetProfit >= 0
+                  ? "سود خالص سالانه گالری"
+                  : "زیان خالص سالانه گالری"
+              }
               value={formatNumber(Math.abs(metrics.totalGalleryNetProfit))}
               unit="تومان"
-              icon={metrics.totalGalleryNetProfit >= 0 ? DollarSign : TrendingDown}
-              accent={metrics.totalGalleryNetProfit >= 0 ? "emerald" : "crimson"}
+              icon={
+                metrics.totalGalleryNetProfit >= 0 ? DollarSign : TrendingDown
+              }
+              accent={
+                metrics.totalGalleryNetProfit >= 0 ? "emerald" : "crimson"
+              }
               description="سود/زیان قطعی نهایی سال جاری"
               isLoading={loading}
             />
@@ -1734,7 +2018,9 @@ export default function DashboardReportsPage() {
 
             <DashboardStatCard
               title="تراکنش‌های موفق سال"
-              value={metrics.successfulTransactionsCount.toLocaleString("fa-IR")}
+              value={metrics.successfulTransactionsCount.toLocaleString(
+                "fa-IR",
+              )}
               unit="معامله"
               icon={Award}
               accent="blue"
@@ -1758,12 +2044,16 @@ export default function DashboardReportsPage() {
                   </h2>
                 </div>
                 <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-                  تفکیک و پایش مبالغ فروش، سود خالص گالری، و سهم درصد هر ماه از درآمد سال
+                  تفکیک و پایش مبالغ فروش، سود خالص گالری، و سهم درصد هر ماه از
+                  درآمد سال
                 </p>
               </div>
 
               <div className="rounded-xl bg-[#FDF8F9] px-3 py-1.5 text-xs font-bold text-[#3B0B14] dark:bg-[#140508] dark:text-zinc-300">
-                سال مالی: {new Intl.DateTimeFormat("fa-IR", { year: "numeric" }).format(new Date())}
+                سال مالی:{" "}
+                {new Intl.DateTimeFormat("fa-IR", { year: "numeric" }).format(
+                  new Date(),
+                )}
               </div>
             </div>
 
@@ -1782,7 +2072,7 @@ export default function DashboardReportsPage() {
                 <tbody className="divide-y divide-[#3B0B14]/5 dark:divide-white/5 font-medium">
                   {PERSIAN_MONTHS.map((mName, idx) => {
                     const matched = periodicAggregations.monthlyList.find(
-                      (m) => m.monthName === mName
+                      (m) => m.monthName === mName,
                     );
                     const sales = matched ? matched.sales : 0;
                     const profit = matched ? matched.profit : 0;
@@ -1794,7 +2084,10 @@ export default function DashboardReportsPage() {
                         : 0;
 
                     return (
-                      <tr key={mName} className="hover:bg-[#FDF8F9] dark:hover:bg-white/[0.02]">
+                      <tr
+                        key={mName}
+                        className="hover:bg-[#FDF8F9] dark:hover:bg-white/[0.02]"
+                      >
                         <td className="px-4 py-3 font-bold text-[#3B0B14] dark:text-zinc-100">
                           <span className="ml-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#3B0B14]/10 text-[10px] font-black dark:bg-white/10">
                             {idx + 1}
@@ -1869,13 +2162,23 @@ export default function DashboardReportsPage() {
           {/* KPI Cards (تخصصی طلا و جواهر با DashboardStatCard) */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <DashboardStatCard
-              title={metrics.totalGalleryNetProfit >= 0 ? "سود خالص گالری" : "زیان خالص دوره (ضرر)"}
+              title={
+                metrics.totalGalleryNetProfit >= 0
+                  ? "سود خالص گالری"
+                  : "زیان خالص دوره (ضرر)"
+              }
               value={formatNumber(Math.abs(metrics.totalGalleryNetProfit))}
               unit="تومان"
-              icon={metrics.totalGalleryNetProfit >= 0 ? DollarSign : TrendingDown}
-              accent={metrics.totalGalleryNetProfit >= 0 ? "emerald" : "crimson"}
+              icon={
+                metrics.totalGalleryNetProfit >= 0 ? DollarSign : TrendingDown
+              }
+              accent={
+                metrics.totalGalleryNetProfit >= 0 ? "emerald" : "crimson"
+              }
               trend={`مارجین ${metrics.profitMarginPercent}٪`}
-              trendType={metrics.totalGalleryNetProfit >= 0 ? "positive" : "negative"}
+              trendType={
+                metrics.totalGalleryNetProfit >= 0 ? "positive" : "negative"
+              }
               description="سود خالص قطعی سهم گالری پرنا زر"
               secondaryInfo={{
                 label: "تفکیک سود/زیان",
@@ -1914,7 +2217,10 @@ export default function DashboardReportsPage() {
               accent={metrics.lossCount > 0 ? "crimson" : "blue"}
               secondaryInfo={{
                 label: "معاملات دارای زیان",
-                value: metrics.lossCount > 0 ? `${metrics.lossCount} مورد فروش زیر قیمت` : "صفر (۱۰۰٪ سود)",
+                value:
+                  metrics.lossCount > 0
+                    ? `${metrics.lossCount} مورد فروش زیر قیمت`
+                    : "صفر (۱۰۰٪ سود)",
                 highlight: metrics.lossCount > 0,
               }}
               isLoading={loading}
@@ -1932,7 +2238,8 @@ export default function DashboardReportsPage() {
                   </h2>
                 </div>
                 <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-                  رصد میزان طلای فروخته‌شده به صورت اقساطی، سود حاصله، اقساط وصول‌شده و مانده تعهدات مشتریان گالری پرنا زر
+                  رصد میزان طلای فروخته‌شده به صورت اقساطی، سود حاصله، اقساط
+                  وصول‌شده و مانده تعهدات مشتریان گالری پرنا زر
                 </p>
               </div>
 
@@ -1953,11 +2260,14 @@ export default function DashboardReportsPage() {
               {/* مجموع وصولی اقساط */}
               <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/40 p-4 dark:border-indigo-500/20 dark:bg-indigo-950/20">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-indigo-900 dark:text-indigo-300">مجموع وصولی اقساط</span>
+                  <span className="text-xs font-bold text-indigo-900 dark:text-indigo-300">
+                    مجموع وصولی اقساط
+                  </span>
                   <Wallet className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                 </div>
                 <div className="mt-2 text-lg font-black text-[#3B0B14] dark:text-zinc-100">
-                  {formatNumber(metrics.installmentSales)} <span className="text-xs font-normal">تومان</span>
+                  {formatNumber(metrics.installmentSales)}{" "}
+                  <span className="text-xs font-normal">تومان</span>
                 </div>
                 <span className="mt-1 block text-[11px] font-medium text-[#6E3A44] dark:text-zinc-400">
                   سهم {metrics.installmentSharePercent}٪ از کل فروش ناخالص
@@ -1967,11 +2277,14 @@ export default function DashboardReportsPage() {
               {/* تعهدات و طلب‌های وصول‌نشده اقساط */}
               <div className="rounded-2xl border border-amber-200/80 bg-amber-50/40 p-4 dark:border-amber-500/20 dark:bg-amber-950/20">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-amber-900 dark:text-amber-300">مانده تعهدات آتی اقساط</span>
+                  <span className="text-xs font-bold text-amber-900 dark:text-amber-300">
+                    مانده تعهدات آتی اقساط
+                  </span>
                   <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                 </div>
                 <div className="mt-2 text-lg font-black text-amber-800 dark:text-amber-300">
-                  {formatNumber(metrics.installmentCommitment)} <span className="text-xs font-normal">تومان</span>
+                  {formatNumber(metrics.installmentCommitment)}{" "}
+                  <span className="text-xs font-normal">تومان</span>
                 </div>
                 <span className="mt-1 block text-[11px] font-medium text-[#6E3A44] dark:text-zinc-400">
                   اقساط سررسید نشده در دست مشتریان
@@ -1981,11 +2294,14 @@ export default function DashboardReportsPage() {
               {/* سود خالص از اقساط */}
               <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-4 dark:border-emerald-500/20 dark:bg-emerald-950/20">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-emerald-900 dark:text-emerald-300">سود گالری از اقساط</span>
+                  <span className="text-xs font-bold text-emerald-900 dark:text-emerald-300">
+                    سود گالری از اقساط
+                  </span>
                   <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 </div>
                 <div className="mt-2 text-lg font-black text-emerald-800 dark:text-emerald-300">
-                  +{formatNumber(metrics.installmentProfit)} <span className="text-xs font-normal">تومان</span>
+                  +{formatNumber(metrics.installmentProfit)}{" "}
+                  <span className="text-xs font-normal">تومان</span>
                 </div>
                 <span className="mt-1 block text-[11px] font-medium text-[#6E3A44] dark:text-zinc-400">
                   سود قطعی محقق‌شده از اقساط وصولی
@@ -1995,14 +2311,23 @@ export default function DashboardReportsPage() {
               {/* وزن طلای واگذارشده اقساطی */}
               <div className="rounded-2xl border border-[#3B0B14]/12 bg-[#FDF8F9] p-4 dark:border-white/10 dark:bg-zinc-900/60">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#3B0B14] dark:text-zinc-300">وزن طلای فروش اقساطی</span>
+                  <span className="text-xs font-bold text-[#3B0B14] dark:text-zinc-300">
+                    وزن طلای فروش اقساطی
+                  </span>
                   <Scale className="h-4 w-4 text-[#DFB76C]" />
                 </div>
                 <div className="mt-2 text-lg font-black text-[#3B0B14] dark:text-zinc-100">
-                  {metrics.installmentWeight.toFixed(2)} <span className="text-xs font-normal">گرم</span>
+                  {metrics.installmentWeight.toFixed(2)}{" "}
+                  <span className="text-xs font-normal">گرم</span>
                 </div>
                 <span className="mt-1 block text-[11px] font-medium text-[#6E3A44] dark:text-zinc-400">
-                  {metrics.totalGoldWeight > 0 ? ((metrics.installmentWeight / metrics.totalGoldWeight) * 100).toFixed(1) : 0}٪ از کل طلای واگذارشده
+                  {metrics.totalGoldWeight > 0
+                    ? (
+                        (metrics.installmentWeight / metrics.totalGoldWeight) *
+                        100
+                      ).toFixed(1)
+                    : 0}
+                  ٪ از کل طلای واگذارشده
                 </span>
               </div>
             </div>
@@ -2011,26 +2336,42 @@ export default function DashboardReportsPage() {
             <div className="mt-6 rounded-2xl border border-[#3B0B14]/10 bg-[#FDF8F9] p-4 dark:border-white/10 dark:bg-[#140508] space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-bold">
                 <div className="flex items-center gap-2">
-                  <span className="text-[#3B0B14] dark:text-zinc-200">سهم شیوه‌های فروش:</span>
-                  <span className="text-emerald-700 dark:text-emerald-400">فروش نقدی ({metrics.cashSharePercent}٪)</span>
+                  <span className="text-[#3B0B14] dark:text-zinc-200">
+                    سهم شیوه‌های فروش:
+                  </span>
+                  <span className="text-emerald-700 dark:text-emerald-400">
+                    فروش نقدی ({metrics.cashSharePercent}٪)
+                  </span>
                   <span className="text-zinc-400">|</span>
-                  <span className="text-indigo-700 dark:text-indigo-400">فروش اقساطی ({metrics.installmentSharePercent}٪)</span>
+                  <span className="text-indigo-700 dark:text-indigo-400">
+                    فروش اقساطی ({metrics.installmentSharePercent}٪)
+                  </span>
                 </div>
 
                 <div className="flex items-center gap-4 text-[11px] text-[#6E3A44] dark:text-zinc-400 font-mono">
-                  <span>نقدی: {formatNumber(metrics.cashSales)} ت ({metrics.cashWeight.toFixed(2)} گرم)</span>
-                  <span>اقساطی: {formatNumber(metrics.installmentSales)} ت ({metrics.installmentWeight.toFixed(2)} گرم)</span>
+                  <span>
+                    نقدی: {formatNumber(metrics.cashSales)} ت (
+                    {metrics.cashWeight.toFixed(2)} گرم)
+                  </span>
+                  <span>
+                    اقساطی: {formatNumber(metrics.installmentSales)} ت (
+                    {metrics.installmentWeight.toFixed(2)} گرم)
+                  </span>
                 </div>
               </div>
 
               <div className="flex h-3 w-full overflow-hidden rounded-full border border-[#3B0B14]/10 bg-zinc-200 dark:border-white/10 dark:bg-zinc-800">
                 <div
-                  style={{ width: `${Number(metrics.cashSharePercent) || 50}%` }}
+                  style={{
+                    width: `${Number(metrics.cashSharePercent) || 50}%`,
+                  }}
                   className="bg-emerald-600 transition-all duration-500"
                   title={`نقدی: ${metrics.cashSharePercent}٪`}
                 />
                 <div
-                  style={{ width: `${Number(metrics.installmentSharePercent) || 50}%` }}
+                  style={{
+                    width: `${Number(metrics.installmentSharePercent) || 50}%`,
+                  }}
                   className="bg-indigo-600 transition-all duration-500"
                   title={`اقساطی: ${metrics.installmentSharePercent}٪`}
                 />
@@ -2045,11 +2386,13 @@ export default function DashboardReportsPage() {
                 <div className="flex items-center gap-2">
                   <Receipt className="h-5 w-5 text-[#8B142D] dark:text-[#DFB76C]" />
                   <h2 className="text-base font-black text-[#3B0B14] dark:text-zinc-100">
-                    تفکیک حسابداری فروش و مالیات طلا (ماده ۲۶ قانون پایانه‌های فروشگاهی)
+                    تفکیک حسابداری فروش و مالیات طلا (ماده ۲۶ قانون پایانه‌های
+                    فروشگاهی)
                   </h2>
                 </div>
                 <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-                  اصل طلای خام از مالیات معاف بوده و مالیات ارزش افزوده (۹٪) صرفاً بر مجموع «اجرت ساخت + سود گالری» اعمال می‌شود.
+                  اصل طلای خام از مالیات معاف بوده و مالیات ارزش افزوده (۹٪)
+                  صرفاً بر مجموع «اجرت ساخت + سود گالری» اعمال می‌شود.
                 </p>
               </div>
 
@@ -2063,9 +2406,12 @@ export default function DashboardReportsPage() {
             <div className="grid grid-cols-1 gap-4 pt-5 sm:grid-cols-2 lg:grid-cols-4">
               {/* ارزش طلای خام */}
               <div className="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-4 dark:border-amber-500/20 dark:bg-amber-950/20">
-                <span className="text-xs font-bold text-amber-900 dark:text-amber-300">ارزش طلای خام (سرمایه)</span>
+                <span className="text-xs font-bold text-amber-900 dark:text-amber-300">
+                  ارزش طلای خام (سرمایه)
+                </span>
                 <div className="mt-2 text-lg font-black text-[#3B0B14] dark:text-zinc-100">
-                  {formatNumber(metrics.totalRawGold)} <span className="text-xs font-normal">تومان</span>
+                  {formatNumber(metrics.totalRawGold)}{" "}
+                  <span className="text-xs font-normal">تومان</span>
                 </div>
                 <span className="mt-1 block text-[11px] text-[#6E3A44] dark:text-zinc-400">
                   بهای تمام‌شده و اصل شمش طلا
@@ -2074,9 +2420,12 @@ export default function DashboardReportsPage() {
 
               {/* اجرت ساخت */}
               <div className="rounded-2xl border border-blue-200/80 bg-blue-50/50 p-4 dark:border-blue-500/20 dark:bg-blue-950/20">
-                <span className="text-xs font-bold text-blue-900 dark:text-blue-300">مجموع اجرت ساخت کارگاه</span>
+                <span className="text-xs font-bold text-blue-900 dark:text-blue-300">
+                  مجموع اجرت ساخت کارگاه
+                </span>
                 <div className="mt-2 text-lg font-black text-[#3B0B14] dark:text-zinc-100">
-                  {formatNumber(metrics.totalWorkshopWages)} <span className="text-xs font-normal">تومان</span>
+                  {formatNumber(metrics.totalWorkshopWages)}{" "}
+                  <span className="text-xs font-normal">تومان</span>
                 </div>
                 <span className="mt-1 block text-[11px] text-[#6E3A44] dark:text-zinc-400">
                   سهم پرداخت‌شده به کارگاه‌های طلاسازی
@@ -2084,12 +2433,22 @@ export default function DashboardReportsPage() {
               </div>
 
               {/* سود خالص گالری */}
-              <div className={`rounded-2xl border p-4 ${metrics.totalGalleryNetProfit >= 0 ? "border-emerald-200/80 bg-emerald-50/50 dark:border-emerald-500/20 dark:bg-emerald-950/20" : "border-rose-200/80 bg-rose-50/50 dark:border-rose-500/20 dark:bg-rose-950/20"}`}>
-                <span className={`text-xs font-bold ${metrics.totalGalleryNetProfit >= 0 ? "text-emerald-900 dark:text-emerald-300" : "text-rose-900 dark:text-rose-300"}`}>
-                  {metrics.totalGalleryNetProfit >= 0 ? "سود خالص گالری" : "زیان خالص (ضرر)"}
+              <div
+                className={`rounded-2xl border p-4 ${metrics.totalGalleryNetProfit >= 0 ? "border-emerald-200/80 bg-emerald-50/50 dark:border-emerald-500/20 dark:bg-emerald-950/20" : "border-rose-200/80 bg-rose-50/50 dark:border-rose-500/20 dark:bg-rose-950/20"}`}
+              >
+                <span
+                  className={`text-xs font-bold ${metrics.totalGalleryNetProfit >= 0 ? "text-emerald-900 dark:text-emerald-300" : "text-rose-900 dark:text-rose-300"}`}
+                >
+                  {metrics.totalGalleryNetProfit >= 0
+                    ? "سود خالص گالری"
+                    : "زیان خالص (ضرر)"}
                 </span>
-                <div className={`mt-2 text-lg font-black ${metrics.totalGalleryNetProfit >= 0 ? "text-emerald-800 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}`}>
-                  {metrics.totalGalleryNetProfit < 0 ? "−" : ""}{formatNumber(Math.abs(metrics.totalGalleryNetProfit))} <span className="text-xs font-normal">تومان</span>
+                <div
+                  className={`mt-2 text-lg font-black ${metrics.totalGalleryNetProfit >= 0 ? "text-emerald-800 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}`}
+                >
+                  {metrics.totalGalleryNetProfit < 0 ? "−" : ""}
+                  {formatNumber(Math.abs(metrics.totalGalleryNetProfit))}{" "}
+                  <span className="text-xs font-normal">تومان</span>
                 </div>
                 <span className="mt-1 block text-[11px] text-[#6E3A44] dark:text-zinc-400">
                   درآمد نهایی پس از کسر تخفیف‌ها و زیان‌ها
@@ -2098,9 +2457,12 @@ export default function DashboardReportsPage() {
 
               {/* مالیات بر ارزش افزوده */}
               <div className="rounded-2xl border border-purple-200/80 bg-purple-50/50 p-4 dark:border-purple-500/20 dark:bg-purple-950/20">
-                <span className="text-xs font-bold text-purple-900 dark:text-purple-300">مالیات ارزش افزوده (۹٪)</span>
+                <span className="text-xs font-bold text-purple-900 dark:text-purple-300">
+                  مالیات ارزش افزوده (۹٪)
+                </span>
                 <div className="mt-2 text-lg font-black text-[#3B0B14] dark:text-zinc-100">
-                  {formatNumber(metrics.totalVatTax)} <span className="text-xs font-normal">تومان</span>
+                  {formatNumber(metrics.totalVatTax)}{" "}
+                  <span className="text-xs font-normal">تومان</span>
                 </div>
                 <span className="mt-1 block text-[11px] text-[#6E3A44] dark:text-zinc-400">
                   سهم امور مالیاتی از (اجرت + سود)
@@ -2133,8 +2495,16 @@ export default function DashboardReportsPage() {
                   style={{
                     width: `${metrics.totalGrossSales > 0 ? Math.max((metrics.totalGalleryNetProfit / metrics.totalGrossSales) * 100, 2) : 7}%`,
                   }}
-                  className={metrics.totalGalleryNetProfit >= 0 ? "bg-emerald-500" : "bg-rose-500"}
-                  title={metrics.totalGalleryNetProfit >= 0 ? "سود گالری" : "زیان گالری"}
+                  className={
+                    metrics.totalGalleryNetProfit >= 0
+                      ? "bg-emerald-500"
+                      : "bg-rose-500"
+                  }
+                  title={
+                    metrics.totalGalleryNetProfit >= 0
+                      ? "سود گالری"
+                      : "زیان گالری"
+                  }
                 />
                 <div
                   style={{
@@ -2147,19 +2517,45 @@ export default function DashboardReportsPage() {
               <div className="flex flex-wrap items-center gap-4 pt-1 text-[11px] font-bold">
                 <span className="flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
                   <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-                  طلای خام ({metrics.totalGrossSales > 0 ? Math.round((metrics.totalRawGold / metrics.totalGrossSales) * 100) : 80}٪)
+                  طلای خام (
+                  {metrics.totalGrossSales > 0
+                    ? Math.round(
+                        (metrics.totalRawGold / metrics.totalGrossSales) * 100,
+                      )
+                    : 80}
+                  ٪)
                 </span>
                 <span className="flex items-center gap-1.5 text-blue-700 dark:text-blue-400">
                   <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
-                  اجرت ساخت ({metrics.totalGrossSales > 0 ? Math.round((metrics.totalWorkshopWages / metrics.totalGrossSales) * 100) : 10}٪)
+                  اجرت ساخت (
+                  {metrics.totalGrossSales > 0
+                    ? Math.round(
+                        (metrics.totalWorkshopWages / metrics.totalGrossSales) *
+                          100,
+                      )
+                    : 10}
+                  ٪)
                 </span>
-                <span className={`flex items-center gap-1.5 ${metrics.totalGalleryNetProfit >= 0 ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"}`}>
-                  <span className={`h-2.5 w-2.5 rounded-full ${metrics.totalGalleryNetProfit >= 0 ? "bg-emerald-500" : "bg-rose-500"}`} />
-                  {metrics.totalGalleryNetProfit >= 0 ? "سود گالری" : "زیان گالری"} ({metrics.profitMarginPercent}٪)
+                <span
+                  className={`flex items-center gap-1.5 ${metrics.totalGalleryNetProfit >= 0 ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"}`}
+                >
+                  <span
+                    className={`h-2.5 w-2.5 rounded-full ${metrics.totalGalleryNetProfit >= 0 ? "bg-emerald-500" : "bg-rose-500"}`}
+                  />
+                  {metrics.totalGalleryNetProfit >= 0
+                    ? "سود گالری"
+                    : "زیان گالری"}{" "}
+                  ({metrics.profitMarginPercent}٪)
                 </span>
                 <span className="flex items-center gap-1.5 text-purple-700 dark:text-purple-400">
                   <span className="h-2.5 w-2.5 rounded-full bg-purple-500" />
-                  مالیات ارزش افزوده ({metrics.totalGrossSales > 0 ? Math.round((metrics.totalVatTax / metrics.totalGrossSales) * 100) : 3}٪)
+                  مالیات ارزش افزوده (
+                  {metrics.totalGrossSales > 0
+                    ? Math.round(
+                        (metrics.totalVatTax / metrics.totalGrossSales) * 100,
+                      )
+                    : 3}
+                  ٪)
                 </span>
               </div>
             </div>
@@ -2210,7 +2606,9 @@ export default function DashboardReportsPage() {
                 ].map((item) => (
                   <div key={item.label} className="space-y-1.5">
                     <div className="flex justify-between text-xs font-bold">
-                      <span className="text-[#3B0B14] dark:text-zinc-200">{item.label}</span>
+                      <span className="text-[#3B0B14] dark:text-zinc-200">
+                        {item.label}
+                      </span>
                       <div className="flex items-center gap-2">
                         <span className="text-[11px] text-[#6E3A44] dark:text-zinc-400">
                           {item.weight.toFixed(2)} گرم
@@ -2253,7 +2651,9 @@ export default function DashboardReportsPage() {
                   <div className="mt-2 text-2xl font-black text-[#3B0B14] dark:text-zinc-100">
                     {metrics.deliveredPercent}٪
                   </div>
-                  <span className="text-[11px] text-[#6E3A44] dark:text-zinc-400">تحویل با بسته بندی لوکس</span>
+                  <span className="text-[11px] text-[#6E3A44] dark:text-zinc-400">
+                    تحویل با بسته بندی لوکس
+                  </span>
                 </div>
 
                 <div className="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-4 text-center shadow-xs dark:border-amber-500/20 dark:bg-amber-950/20">
@@ -2263,7 +2663,9 @@ export default function DashboardReportsPage() {
                   <div className="mt-2 text-2xl font-black text-[#3B0B14] dark:text-zinc-100">
                     {metrics.customPercent}٪
                   </div>
-                  <span className="text-[11px] text-[#6E3A44] dark:text-zinc-400">تولید اختصاصی و ریخته‌گری</span>
+                  <span className="text-[11px] text-[#6E3A44] dark:text-zinc-400">
+                    تولید اختصاصی و ریخته‌گری
+                  </span>
                 </div>
               </div>
 
@@ -2272,13 +2674,18 @@ export default function DashboardReportsPage() {
                   <Clock className="h-4 w-4 text-[#8B142D] dark:text-[#DFB76C]" />
                   میانگین زمان تحویل سفارش‌های سفارشی:
                 </span>
-                <span className="font-black text-[#8B142D] dark:text-[#DFB76C]">۳ الی ۵ روز کاری</span>
+                <span className="font-black text-[#8B142D] dark:text-[#DFB76C]">
+                  ۳ الی ۵ روز کاری
+                </span>
               </div>
             </Card>
           </div>
 
           {/* جدول معاملات با تفکیک سود و ضرر، شیوه فروش و فیلترهای اختصاصی */}
-          <Card id="transactions-table" className="rounded-3xl border border-[#3B0B14]/12 bg-white/80 p-6 shadow-xs backdrop-blur-md space-y-4 dark:border-white/10 dark:bg-[#1C080E]/80">
+          <Card
+            id="transactions-table"
+            className="rounded-3xl border border-[#3B0B14]/12 bg-white/80 p-6 shadow-xs backdrop-blur-md space-y-4 dark:border-white/10 dark:bg-[#1C080E]/80"
+          >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#3B0B14]/10 pb-4 dark:border-white/10">
               <div>
                 <div className="flex items-center gap-2">
@@ -2288,7 +2695,8 @@ export default function DashboardReportsPage() {
                   </h3>
                 </div>
                 <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
-                  امکان فیلتر و رصد معاملات بر مبنای شیوه تسویه (نقدی یا اقساطی) و سود و زیان (دارای سود یا زیان)
+                  امکان فیلتر و رصد معاملات بر مبنای شیوه تسویه (نقدی یا اقساطی)
+                  و سود و زیان (دارای سود یا زیان)
                 </p>
               </div>
 
@@ -2394,23 +2802,31 @@ export default function DashboardReportsPage() {
                 <tbody className="divide-y divide-[#3B0B14]/5 dark:divide-white/5 font-medium">
                   {metrics.recentTransactions.length === 0 ? (
                     <tr>
-                      <td colSpan={9} className="py-8 text-center text-xs text-[#6E3A44] dark:text-zinc-400">
+                      <td
+                        colSpan={9}
+                        className="py-8 text-center text-xs text-[#6E3A44] dark:text-zinc-400"
+                      >
                         {profitFilter === "loss"
                           ? "هیچ معامله دارای زیانی در این دوره وجود ندارد."
                           : saleTypeFilter === "installment"
-                          ? "هیچ تراکنش اقساطی در این فیلتر یافت نشد."
-                          : "معامله‌ای یافت نشد."}
+                            ? "هیچ تراکنش اقساطی در این فیلتر یافت نشد."
+                            : "معامله‌ای یافت نشد."}
                       </td>
                     </tr>
                   ) : (
                     metrics.recentTransactions.map((tx) => (
-                      <tr key={tx.code} className="hover:bg-[#FDF8F9] dark:hover:bg-white/[0.02]">
+                      <tr
+                        key={tx.code}
+                        className="hover:bg-[#FDF8F9] dark:hover:bg-white/[0.02]"
+                      >
                         <td className="px-4 py-3 font-mono font-bold text-[#3B0B14] dark:text-zinc-200">
                           {tx.code}
                         </td>
                         <td className="px-4 py-3">
                           <span className="inline-flex rounded-lg bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-[#3B0B14] dark:bg-zinc-800 dark:text-zinc-300">
-                            {tx.type === "invoice" ? "فاکتور رسمی" : "سفارش آنلاین"}
+                            {tx.type === "invoice"
+                              ? "فاکتور رسمی"
+                              : "سفارش آنلاین"}
                           </span>
                         </td>
                         <td className="px-4 py-3 text-center">
@@ -2485,30 +2901,89 @@ export default function DashboardReportsPage() {
           color: "#3B0B14",
           padding: "36px 40px",
           direction: "rtl",
-          fontFamily: "var(--font-print, var(--font-body)), Tahoma, Arial, sans-serif",
+          fontFamily:
+            "var(--font-print, var(--font-body)), Tahoma, Arial, sans-serif",
           boxSizing: "border-box",
         }}
       >
         {/* سربرگ رسمی با مهر و نشان گالری */}
-        <div style={{ borderBottom: "3px double #3B0B14", paddingBottom: "16px", marginBottom: "20px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div
+          style={{
+            borderBottom: "3px double #3B0B14",
+            paddingBottom: "16px",
+            marginBottom: "20px",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
             <div>
-              <div style={{ fontSize: "20px", fontWeight: 900, color: "#3B0B14", letterSpacing: "-0.5px" }}>
+              <div
+                style={{
+                  fontSize: "20px",
+                  fontWeight: 900,
+                  color: "#3B0B14",
+                  letterSpacing: "-0.5px",
+                }}
+              >
                 گالری طلا و جواهرات پرنا زر — مثل زر بدرخش
               </div>
-              <div style={{ fontSize: "11px", fontWeight: 700, color: "#8B142D", marginTop: "4px" }}>
+              <div
+                style={{
+                  fontSize: "11px",
+                  fontWeight: 700,
+                  color: "#8B142D",
+                  marginTop: "4px",
+                }}
+              >
                 PARNA ZAR GOLD &amp; JEWELRY GALLERY — OFFICIAL AUDIT STATEMENT
               </div>
-              <div style={{ fontSize: "10px", color: "#6E3A44", marginTop: "2px" }}>
-                سامانه پایانه‌های فروشگاهی و گزارشات رسمی حسابرسی صنف طلا و جواهر (ماده ۲۶ قانون م.ا.ا)
+              <div
+                style={{ fontSize: "10px", color: "#6E3A44", marginTop: "2px" }}
+              >
+                سامانه پایانه‌های فروشگاهی و گزارشات رسمی حسابرسی صنف طلا و جواهر
+                (ماده ۲۶ قانون م.ا.ا)
               </div>
             </div>
 
-            <div style={{ textAlign: "left", fontSize: "10px", lineHeight: "1.6", color: "#3B0B14" }}>
-              <div><strong>شماره سند:</strong> <span style={{ fontFamily: "monospace" }}>SRV-PNL-{new Date().getFullYear()}</span></div>
-              <div><strong>تاریخ گزارش:</strong> {new Intl.DateTimeFormat("fa-IR", { dateStyle: "full" }).format(new Date())}</div>
-              <div><strong>دوره مالی:</strong> {reportView === "daily" ? "کارنامه روزانه" : reportView === "monthly" ? "کارنامه ماهانه" : reportView === "yearly" ? "گزارش سالیانه" : "نمای جامع"}</div>
-              <div><strong>مظنه هر گرم طلای ۱۸:</strong> {formatNumber(goldRate18K)} تومان</div>
+            <div
+              style={{
+                textAlign: "left",
+                fontSize: "10px",
+                lineHeight: "1.6",
+                color: "#3B0B14",
+              }}
+            >
+              <div>
+                <strong>شماره سند:</strong>{" "}
+                <span style={{ fontFamily: "monospace" }}>
+                  SRV-PNL-{new Date().getFullYear()}
+                </span>
+              </div>
+              <div>
+                <strong>تاریخ گزارش:</strong>{" "}
+                {new Intl.DateTimeFormat("fa-IR", { dateStyle: "full" }).format(
+                  new Date(),
+                )}
+              </div>
+              <div>
+                <strong>دوره مالی:</strong>{" "}
+                {reportView === "daily"
+                  ? "کارنامه روزانه"
+                  : reportView === "monthly"
+                    ? "کارنامه ماهانه"
+                    : reportView === "yearly"
+                      ? "گزارش سالیانه"
+                      : "نمای جامع"}
+              </div>
+              <div>
+                <strong>مظنه هر گرم طلای ۱۸:</strong>{" "}
+                {formatNumber(goldRate18K)} تومان
+              </div>
             </div>
           </div>
         </div>
@@ -2519,129 +2994,459 @@ export default function DashboardReportsPage() {
             صورت جامع حسابرسی مالی، سود و زیان (P&amp;L) و فروش اقساطی طلا
           </div>
           <div style={{ fontSize: "10px", color: "#666", marginTop: "4px" }}>
-            تاییدیه وضعیت درآمدها، ضررهای ناشی از فروش زیر بهای تمام‌شده و تعهدات اقساطی
+            تاییدیه وضعیت درآمدها، ضررهای ناشی از فروش زیر بهای تمام‌شده و تعهدات
+            اقساطی
           </div>
         </div>
 
         {/* جدول ۴ ستونه شاخص‌های کلیدی حسابداری طلا */}
-        <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: "16px", fontSize: "11px" }}>
+        <table
+          style={{
+            width: "100%",
+            borderCollapse: "collapse",
+            marginBottom: "16px",
+            fontSize: "11px",
+          }}
+        >
           <tbody>
             <tr>
-              <td style={{ border: "1px solid #ddd", padding: "10px", backgroundColor: "#fbfaf8", width: "25%" }}>
-                <div style={{ color: "#666", fontSize: "9px" }}>مجموع فروش کل ناخالص</div>
-                <div style={{ fontSize: "13px", fontWeight: 900, color: "#3B0B14", marginTop: "4px" }}>
-                  {formatNumber(metrics.totalGrossSales)} <span style={{ fontSize: "9px" }}>تومان</span>
+              <td
+                style={{
+                  border: "1px solid #ddd",
+                  padding: "10px",
+                  backgroundColor: "#fbfaf8",
+                  width: "25%",
+                }}
+              >
+                <div style={{ color: "#666", fontSize: "9px" }}>
+                  مجموع فروش کل ناخالص
                 </div>
-                <div style={{ fontSize: "9px", color: "#888", marginTop: "2px" }}>{metrics.successfulTransactionsCount} معامله تسویه‌شده</div>
+                <div
+                  style={{
+                    fontSize: "13px",
+                    fontWeight: 900,
+                    color: "#3B0B14",
+                    marginTop: "4px",
+                  }}
+                >
+                  {formatNumber(metrics.totalGrossSales)}{" "}
+                  <span style={{ fontSize: "9px" }}>تومان</span>
+                </div>
+                <div
+                  style={{ fontSize: "9px", color: "#888", marginTop: "2px" }}
+                >
+                  {metrics.successfulTransactionsCount} معامله تسویه‌شده
+                </div>
               </td>
-              <td style={{ border: "1px solid #ddd", padding: "10px", backgroundColor: metrics.totalGalleryNetProfit >= 0 ? "#f0fdf4" : "#fef2f2", width: "25%" }}>
-                <div style={{ color: metrics.totalGalleryNetProfit >= 0 ? "#166534" : "#991b1b", fontSize: "9px" }}>
-                  {metrics.totalGalleryNetProfit >= 0 ? "سود خالص نهایی گالری" : "زیان خالص قطعی (ضرر)"}
+              <td
+                style={{
+                  border: "1px solid #ddd",
+                  padding: "10px",
+                  backgroundColor:
+                    metrics.totalGalleryNetProfit >= 0 ? "#f0fdf4" : "#fef2f2",
+                  width: "25%",
+                }}
+              >
+                <div
+                  style={{
+                    color:
+                      metrics.totalGalleryNetProfit >= 0
+                        ? "#166534"
+                        : "#991b1b",
+                    fontSize: "9px",
+                  }}
+                >
+                  {metrics.totalGalleryNetProfit >= 0
+                    ? "سود خالص نهایی گالری"
+                    : "زیان خالص قطعی (ضرر)"}
                 </div>
-                <div style={{ fontSize: "13px", fontWeight: 900, color: metrics.totalGalleryNetProfit >= 0 ? "#15803d" : "#b91c1c", marginTop: "4px" }}>
-                  {metrics.totalGalleryNetProfit < 0 ? "−" : "+"}{formatNumber(Math.abs(metrics.totalGalleryNetProfit))} <span style={{ fontSize: "9px" }}>تومان</span>
+                <div
+                  style={{
+                    fontSize: "13px",
+                    fontWeight: 900,
+                    color:
+                      metrics.totalGalleryNetProfit >= 0
+                        ? "#15803d"
+                        : "#b91c1c",
+                    marginTop: "4px",
+                  }}
+                >
+                  {metrics.totalGalleryNetProfit < 0 ? "−" : "+"}
+                  {formatNumber(Math.abs(metrics.totalGalleryNetProfit))}{" "}
+                  <span style={{ fontSize: "9px" }}>تومان</span>
                 </div>
-                <div style={{ fontSize: "9px", color: "#666", marginTop: "2px" }}>مارجین سود خالص: {metrics.profitMarginPercent}٪</div>
+                <div
+                  style={{ fontSize: "9px", color: "#666", marginTop: "2px" }}
+                >
+                  مارجین سود خالص: {metrics.profitMarginPercent}٪
+                </div>
               </td>
-              <td style={{ border: "1px solid #ddd", padding: "10px", backgroundColor: "#fbfaf8", width: "25%" }}>
-                <div style={{ color: "#666", fontSize: "9px" }}>وزن کل طلای واگذارشده</div>
-                <div style={{ fontSize: "13px", fontWeight: 900, color: "#3B0B14", marginTop: "4px" }}>
-                  {metrics.totalGoldWeight.toFixed(2)} <span style={{ fontSize: "9px" }}>گرم</span>
+              <td
+                style={{
+                  border: "1px solid #ddd",
+                  padding: "10px",
+                  backgroundColor: "#fbfaf8",
+                  width: "25%",
+                }}
+              >
+                <div style={{ color: "#666", fontSize: "9px" }}>
+                  وزن کل طلای واگذارشده
                 </div>
-                <div style={{ fontSize: "9px", color: "#888", marginTop: "2px" }}>طلای استاندارد ۱۸ عیار</div>
+                <div
+                  style={{
+                    fontSize: "13px",
+                    fontWeight: 900,
+                    color: "#3B0B14",
+                    marginTop: "4px",
+                  }}
+                >
+                  {metrics.totalGoldWeight.toFixed(2)}{" "}
+                  <span style={{ fontSize: "9px" }}>گرم</span>
+                </div>
+                <div
+                  style={{ fontSize: "9px", color: "#888", marginTop: "2px" }}
+                >
+                  طلای استاندارد ۱۸ عیار
+                </div>
               </td>
-              <td style={{ border: "1px solid #ddd", padding: "10px", backgroundColor: "#fbfaf8", width: "25%" }}>
-                <div style={{ color: "#666", fontSize: "9px" }}>سود به ازای هر گرم طلا</div>
-                <div style={{ fontSize: "13px", fontWeight: 900, color: "#8B142D", marginTop: "4px" }}>
-                  {metrics.profitPerGram < 0 ? "−" : ""}{formatNumber(Math.abs(metrics.profitPerGram))} <span style={{ fontSize: "9px" }}>ت/گرم</span>
+              <td
+                style={{
+                  border: "1px solid #ddd",
+                  padding: "10px",
+                  backgroundColor: "#fbfaf8",
+                  width: "25%",
+                }}
+              >
+                <div style={{ color: "#666", fontSize: "9px" }}>
+                  سود به ازای هر گرم طلا
                 </div>
-                <div style={{ fontSize: "9px", color: "#888", marginTop: "2px" }}>میانگین عایدی هر گرم</div>
+                <div
+                  style={{
+                    fontSize: "13px",
+                    fontWeight: 900,
+                    color: "#8B142D",
+                    marginTop: "4px",
+                  }}
+                >
+                  {metrics.profitPerGram < 0 ? "−" : ""}
+                  {formatNumber(Math.abs(metrics.profitPerGram))}{" "}
+                  <span style={{ fontSize: "9px" }}>ت/گرم</span>
+                </div>
+                <div
+                  style={{ fontSize: "9px", color: "#888", marginTop: "2px" }}
+                >
+                  میانگین عایدی هر گرم
+                </div>
               </td>
             </tr>
           </tbody>
         </table>
 
         {/* تفکیک ارزش طلا طبق ماده ۲۶ قانون پایانه‌های فروشگاهی */}
-        <div style={{ marginBottom: "16px", padding: "12px", border: "1px solid #ddd", borderRadius: "8px", backgroundColor: "#faf9f6" }}>
-          <div style={{ fontSize: "11px", fontWeight: 900, color: "#3B0B14", marginBottom: "8px" }}>
+        <div
+          style={{
+            marginBottom: "16px",
+            padding: "12px",
+            border: "1px solid #ddd",
+            borderRadius: "8px",
+            backgroundColor: "#faf9f6",
+          }}
+        >
+          <div
+            style={{
+              fontSize: "11px",
+              fontWeight: 900,
+              color: "#3B0B14",
+              marginBottom: "8px",
+            }}
+          >
             تفکیک حسابداری طلا و مالیات ارزش افزوده (ماده ۲۶):
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: "10px", lineHeight: "1.8" }}>
-            <div>• ارزش اصل طلای خام (سرمایه معاف از مالیات): <strong>{formatNumber(metrics.totalRawGold)} تومان</strong></div>
-            <div>• اجرت ساخت پرداختی به کارگاه‌ها: <strong>{formatNumber(metrics.totalWorkshopWages)} تومان</strong></div>
-            <div>• مالیات ارزش افزوده (۹٪ از سود و اجرت): <strong>{formatNumber(metrics.totalVatTax)} تومان</strong></div>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              fontSize: "10px",
+              lineHeight: "1.8",
+            }}
+          >
+            <div>
+              • ارزش اصل طلای خام (سرمایه معاف از مالیات):{" "}
+              <strong>{formatNumber(metrics.totalRawGold)} تومان</strong>
+            </div>
+            <div>
+              • اجرت ساخت پرداختی به کارگاه‌ها:{" "}
+              <strong>{formatNumber(metrics.totalWorkshopWages)} تومان</strong>
+            </div>
+            <div>
+              • مالیات ارزش افزوده (۹٪ از سود و اجرت):{" "}
+              <strong>{formatNumber(metrics.totalVatTax)} تومان</strong>
+            </div>
           </div>
         </div>
 
         {/* بخش گزارش فروش اقساطی طلا و تعهدات */}
-        <div style={{ marginBottom: "16px", padding: "12px", border: "1px solid #c7d2fe", borderRadius: "8px", backgroundColor: "#eef2ff" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-            <span style={{ fontSize: "11px", fontWeight: 900, color: "#312e81" }}>
+        <div
+          style={{
+            marginBottom: "16px",
+            padding: "12px",
+            border: "1px solid #c7d2fe",
+            borderRadius: "8px",
+            backgroundColor: "#eef2ff",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: "8px",
+            }}
+          >
+            <span
+              style={{ fontSize: "11px", fontWeight: 900, color: "#312e81" }}
+            >
               کارنامه فروش اقساطی طلا و وضعیت تعهدات مشتریان:
             </span>
-            <span style={{ fontSize: "10px", fontWeight: 700, color: "#4338ca" }}>
+            <span
+              style={{ fontSize: "10px", fontWeight: 700, color: "#4338ca" }}
+            >
               {metrics.installmentCount} قرارداد اقساطی ثبت‌شده
             </span>
           </div>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "10px" }}>
+          <table
+            style={{
+              width: "100%",
+              borderCollapse: "collapse",
+              fontSize: "10px",
+            }}
+          >
             <tbody>
               <tr>
-                <td style={{ padding: "4px 8px" }}>مجموع وصولی اقساط: <strong>{formatNumber(metrics.installmentSales)} تومان</strong> ({metrics.installmentSharePercent}٪ کل فروش)</td>
-                <td style={{ padding: "4px 8px" }}>مانده تعهدات آتی اقساط: <strong>{formatNumber(metrics.installmentCommitment)} تومان</strong></td>
+                <td style={{ padding: "4px 8px" }}>
+                  مجموع وصولی اقساط:{" "}
+                  <strong>
+                    {formatNumber(metrics.installmentSales)} تومان
+                  </strong>{" "}
+                  ({metrics.installmentSharePercent}٪ کل فروش)
+                </td>
+                <td style={{ padding: "4px 8px" }}>
+                  مانده تعهدات آتی اقساط:{" "}
+                  <strong>
+                    {formatNumber(metrics.installmentCommitment)} تومان
+                  </strong>
+                </td>
               </tr>
               <tr>
-                <td style={{ padding: "4px 8px" }}>سود محقق‌شده از اقساط: <strong style={{ color: "#15803d" }}>+{formatNumber(metrics.installmentProfit)} تومان</strong></td>
-                <td style={{ padding: "4px 8px" }}>وزن طلای فروش اقساطی: <strong>{metrics.installmentWeight.toFixed(2)} گرم</strong></td>
+                <td style={{ padding: "4px 8px" }}>
+                  سود محقق‌شده از اقساط:{" "}
+                  <strong style={{ color: "#15803d" }}>
+                    +{formatNumber(metrics.installmentProfit)} تومان
+                  </strong>
+                </td>
+                <td style={{ padding: "4px 8px" }}>
+                  وزن طلای فروش اقساطی:{" "}
+                  <strong>{metrics.installmentWeight.toFixed(2)} گرم</strong>
+                </td>
               </tr>
               <tr>
-                <td style={{ padding: "4px 8px" }}>فروش نقدی طلا: <strong>{formatNumber(metrics.cashSales)} تومان</strong> ({metrics.cashSharePercent}٪)</td>
-                <td style={{ padding: "4px 8px" }}>وزن طلای نقدی: <strong>{metrics.cashWeight.toFixed(2)} گرم</strong> ({metrics.cashCount} معامله)</td>
+                <td style={{ padding: "4px 8px" }}>
+                  فروش نقدی طلا:{" "}
+                  <strong>{formatNumber(metrics.cashSales)} تومان</strong> (
+                  {metrics.cashSharePercent}٪)
+                </td>
+                <td style={{ padding: "4px 8px" }}>
+                  وزن طلای نقدی:{" "}
+                  <strong>{metrics.cashWeight.toFixed(2)} گرم</strong> (
+                  {metrics.cashCount} معامله)
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
 
         {/* خلاصه تفکیک سود و زیان معاملات */}
-        <div style={{ marginBottom: "16px", padding: "12px", border: "1px solid #ddd", borderRadius: "8px" }}>
-          <div style={{ fontSize: "11px", fontWeight: 900, color: "#3B0B14", marginBottom: "8px" }}>
+        <div
+          style={{
+            marginBottom: "16px",
+            padding: "12px",
+            border: "1px solid #ddd",
+            borderRadius: "8px",
+          }}
+        >
+          <div
+            style={{
+              fontSize: "11px",
+              fontWeight: 900,
+              color: "#3B0B14",
+              marginBottom: "8px",
+            }}
+          >
             وضعیت تفکیک سود و زیان معاملات گالری:
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", fontSize: "10px", lineHeight: "1.8" }}>
-            <div style={{ color: "#15803d" }}>• معاملات دارای سود: <strong>{metrics.profitableCount} معامله</strong> (مجموع سود: +{formatNumber(metrics.totalGrossProfitsOnly)} تومان)</div>
-            <div style={{ color: metrics.lossCount > 0 ? "#b91c1c" : "#666" }}>• معاملات دارای زیان (فروش زیر قیمت): <strong>{metrics.lossCount} معامله</strong> (مجموع ضرر: −{formatNumber(metrics.totalLossesOnly)} تومان)</div>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              fontSize: "10px",
+              lineHeight: "1.8",
+            }}
+          >
+            <div style={{ color: "#15803d" }}>
+              • معاملات دارای سود:{" "}
+              <strong>{metrics.profitableCount} معامله</strong> (مجموع سود: +
+              {formatNumber(metrics.totalGrossProfitsOnly)} تومان)
+            </div>
+            <div style={{ color: metrics.lossCount > 0 ? "#b91c1c" : "#666" }}>
+              • معاملات دارای زیان (فروش زیر قیمت):{" "}
+              <strong>{metrics.lossCount} معامله</strong> (مجموع ضرر: −
+              {formatNumber(metrics.totalLossesOnly)} تومان)
+            </div>
           </div>
         </div>
 
         {/* جدول معاملات دارای زیان (در صورت وجود) */}
         {metrics.lossCount > 0 && (
           <div style={{ marginBottom: "16px" }}>
-            <div style={{ fontSize: "11px", fontWeight: 900, color: "#991b1b", marginBottom: "6px" }}>
+            <div
+              style={{
+                fontSize: "11px",
+                fontWeight: 900,
+                color: "#991b1b",
+                marginBottom: "6px",
+              }}
+            >
               فهرست معاملات دارای زیان (فروش زیر بهای تمام‌شده طلا و اجرت):
             </div>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "9px", textAlign: "right" }}>
+            <table
+              style={{
+                width: "100%",
+                borderCollapse: "collapse",
+                fontSize: "9px",
+                textAlign: "right",
+              }}
+            >
               <thead>
-                <tr style={{ backgroundColor: "#fee2e2", color: "#991b1b", fontWeight: 900 }}>
-                  <th style={{ border: "1px solid #fca5a5", padding: "6px" }}>کد معامله</th>
-                  <th style={{ border: "1px solid #fca5a5", padding: "6px" }}>خریدار</th>
-                  <th style={{ border: "1px solid #fca5a5", padding: "6px", textAlign: "center" }}>وزن طلا</th>
-                  <th style={{ border: "1px solid #fca5a5", padding: "6px", textAlign: "left" }}>مبلغ دریافتی</th>
-                  <th style={{ border: "1px solid #fca5a5", padding: "6px", textAlign: "left" }}>بهای تمام‌شده</th>
-                  <th style={{ border: "1px solid #fca5a5", padding: "6px", textAlign: "left" }}>میزان ضرر (زیان)</th>
-                  <th style={{ border: "1px solid #fca5a5", padding: "6px", textAlign: "center" }}>تاریخ</th>
+                <tr
+                  style={{
+                    backgroundColor: "#fee2e2",
+                    color: "#991b1b",
+                    fontWeight: 900,
+                  }}
+                >
+                  <th style={{ border: "1px solid #fca5a5", padding: "6px" }}>
+                    کد معامله
+                  </th>
+                  <th style={{ border: "1px solid #fca5a5", padding: "6px" }}>
+                    خریدار
+                  </th>
+                  <th
+                    style={{
+                      border: "1px solid #fca5a5",
+                      padding: "6px",
+                      textAlign: "center",
+                    }}
+                  >
+                    وزن طلا
+                  </th>
+                  <th
+                    style={{
+                      border: "1px solid #fca5a5",
+                      padding: "6px",
+                      textAlign: "left",
+                    }}
+                  >
+                    مبلغ دریافتی
+                  </th>
+                  <th
+                    style={{
+                      border: "1px solid #fca5a5",
+                      padding: "6px",
+                      textAlign: "left",
+                    }}
+                  >
+                    بهای تمام‌شده
+                  </th>
+                  <th
+                    style={{
+                      border: "1px solid #fca5a5",
+                      padding: "6px",
+                      textAlign: "left",
+                    }}
+                  >
+                    میزان ضرر (زیان)
+                  </th>
+                  <th
+                    style={{
+                      border: "1px solid #fca5a5",
+                      padding: "6px",
+                      textAlign: "center",
+                    }}
+                  >
+                    تاریخ
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {lossTransactions.map((tx) => (
                   <tr key={tx.code}>
-                    <td style={{ border: "1px solid #fecaca", padding: "6px", fontFamily: "monospace" }}>{tx.code}</td>
-                    <td style={{ border: "1px solid #fecaca", padding: "6px" }}>{tx.customer}</td>
-                    <td style={{ border: "1px solid #fecaca", padding: "6px", textAlign: "center" }}>{tx.weight.toFixed(2)} گرم</td>
-                    <td style={{ border: "1px solid #fecaca", padding: "6px", textAlign: "left" }}>{formatNumber(tx.amount)} تومان</td>
-                    <td style={{ border: "1px solid #fecaca", padding: "6px", textAlign: "left" }}>{formatNumber(tx.costBasis)} تومان</td>
-                    <td style={{ border: "1px solid #fecaca", padding: "6px", textAlign: "left", color: "#b91c1c", fontWeight: 900 }}>
+                    <td
+                      style={{
+                        border: "1px solid #fecaca",
+                        padding: "6px",
+                        fontFamily: "monospace",
+                      }}
+                    >
+                      {tx.code}
+                    </td>
+                    <td style={{ border: "1px solid #fecaca", padding: "6px" }}>
+                      {tx.customer}
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #fecaca",
+                        padding: "6px",
+                        textAlign: "center",
+                      }}
+                    >
+                      {tx.weight.toFixed(2)} گرم
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #fecaca",
+                        padding: "6px",
+                        textAlign: "left",
+                      }}
+                    >
+                      {formatNumber(tx.amount)} تومان
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #fecaca",
+                        padding: "6px",
+                        textAlign: "left",
+                      }}
+                    >
+                      {formatNumber(tx.costBasis)} تومان
+                    </td>
+                    <td
+                      style={{
+                        border: "1px solid #fecaca",
+                        padding: "6px",
+                        textAlign: "left",
+                        color: "#b91c1c",
+                        fontWeight: 900,
+                      }}
+                    >
                       −{formatNumber(tx.lossAmount)} تومان
                     </td>
-                    <td style={{ border: "1px solid #fecaca", padding: "6px", textAlign: "center" }}>
+                    <td
+                      style={{
+                        border: "1px solid #fecaca",
+                        padding: "6px",
+                        textAlign: "center",
+                      }}
+                    >
                       {new Date(tx.date).toLocaleDateString("fa-IR")}
                     </td>
                   </tr>
@@ -2653,32 +3458,137 @@ export default function DashboardReportsPage() {
 
         {/* جدول ریز آخرین معاملات */}
         <div style={{ marginBottom: "20px" }}>
-          <div style={{ fontSize: "11px", fontWeight: 900, color: "#3B0B14", marginBottom: "6px" }}>
+          <div
+            style={{
+              fontSize: "11px",
+              fontWeight: 900,
+              color: "#3B0B14",
+              marginBottom: "6px",
+            }}
+          >
             ریز معاملات اخیر دوره:
           </div>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "9px", textAlign: "right" }}>
+          <table
+            style={{
+              width: "100%",
+              borderCollapse: "collapse",
+              fontSize: "9px",
+              textAlign: "right",
+            }}
+          >
             <thead>
-              <tr style={{ backgroundColor: "#f3f4f6", color: "#3B0B14", fontWeight: 900 }}>
-                <th style={{ border: "1px solid #e5e7eb", padding: "6px" }}>کد معامله</th>
-                <th style={{ border: "1px solid #e5e7eb", padding: "6px" }}>نوع</th>
-                <th style={{ border: "1px solid #e5e7eb", padding: "6px", textAlign: "center" }}>شیوه تسویه</th>
-                <th style={{ border: "1px solid #e5e7eb", padding: "6px" }}>خریدار</th>
-                <th style={{ border: "1px solid #e5e7eb", padding: "6px", textAlign: "center" }}>وزن</th>
-                <th style={{ border: "1px solid #e5e7eb", padding: "6px", textAlign: "left" }}>مبلغ فروش</th>
-                <th style={{ border: "1px solid #e5e7eb", padding: "6px", textAlign: "left" }}>سود یا زیان</th>
+              <tr
+                style={{
+                  backgroundColor: "#f3f4f6",
+                  color: "#3B0B14",
+                  fontWeight: 900,
+                }}
+              >
+                <th style={{ border: "1px solid #e5e7eb", padding: "6px" }}>
+                  کد معامله
+                </th>
+                <th style={{ border: "1px solid #e5e7eb", padding: "6px" }}>
+                  نوع
+                </th>
+                <th
+                  style={{
+                    border: "1px solid #e5e7eb",
+                    padding: "6px",
+                    textAlign: "center",
+                  }}
+                >
+                  شیوه تسویه
+                </th>
+                <th style={{ border: "1px solid #e5e7eb", padding: "6px" }}>
+                  خریدار
+                </th>
+                <th
+                  style={{
+                    border: "1px solid #e5e7eb",
+                    padding: "6px",
+                    textAlign: "center",
+                  }}
+                >
+                  وزن
+                </th>
+                <th
+                  style={{
+                    border: "1px solid #e5e7eb",
+                    padding: "6px",
+                    textAlign: "left",
+                  }}
+                >
+                  مبلغ فروش
+                </th>
+                <th
+                  style={{
+                    border: "1px solid #e5e7eb",
+                    padding: "6px",
+                    textAlign: "left",
+                  }}
+                >
+                  سود یا زیان
+                </th>
               </tr>
             </thead>
             <tbody>
               {metrics.recentTransactions.slice(0, 10).map((tx) => (
                 <tr key={tx.code}>
-                  <td style={{ border: "1px solid #f3f4f6", padding: "5px", fontFamily: "monospace" }}>{tx.code}</td>
-                  <td style={{ border: "1px solid #f3f4f6", padding: "5px" }}>{tx.type === "invoice" ? "فاکتور" : "سفارش"}</td>
-                  <td style={{ border: "1px solid #f3f4f6", padding: "5px", textAlign: "center" }}>{tx.installmentLabel}</td>
-                  <td style={{ border: "1px solid #f3f4f6", padding: "5px" }}>{tx.customer}</td>
-                  <td style={{ border: "1px solid #f3f4f6", padding: "5px", textAlign: "center" }}>{tx.weight > 0 ? `${tx.weight.toFixed(2)} گرم` : "—"}</td>
-                  <td style={{ border: "1px solid #f3f4f6", padding: "5px", textAlign: "left" }}>{formatNumber(tx.amount)} ت</td>
-                  <td style={{ border: "1px solid #f3f4f6", padding: "5px", textAlign: "left", color: tx.isLoss ? "#b91c1c" : "#15803d", fontWeight: 700 }}>
-                    {tx.isLoss ? `−${formatNumber(tx.lossAmount)}` : `+${formatNumber(tx.profit)}`} ت
+                  <td
+                    style={{
+                      border: "1px solid #f3f4f6",
+                      padding: "5px",
+                      fontFamily: "monospace",
+                    }}
+                  >
+                    {tx.code}
+                  </td>
+                  <td style={{ border: "1px solid #f3f4f6", padding: "5px" }}>
+                    {tx.type === "invoice" ? "فاکتور" : "سفارش"}
+                  </td>
+                  <td
+                    style={{
+                      border: "1px solid #f3f4f6",
+                      padding: "5px",
+                      textAlign: "center",
+                    }}
+                  >
+                    {tx.installmentLabel}
+                  </td>
+                  <td style={{ border: "1px solid #f3f4f6", padding: "5px" }}>
+                    {tx.customer}
+                  </td>
+                  <td
+                    style={{
+                      border: "1px solid #f3f4f6",
+                      padding: "5px",
+                      textAlign: "center",
+                    }}
+                  >
+                    {tx.weight > 0 ? `${tx.weight.toFixed(2)} گرم` : "—"}
+                  </td>
+                  <td
+                    style={{
+                      border: "1px solid #f3f4f6",
+                      padding: "5px",
+                      textAlign: "left",
+                    }}
+                  >
+                    {formatNumber(tx.amount)} ت
+                  </td>
+                  <td
+                    style={{
+                      border: "1px solid #f3f4f6",
+                      padding: "5px",
+                      textAlign: "left",
+                      color: tx.isLoss ? "#b91c1c" : "#15803d",
+                      fontWeight: 700,
+                    }}
+                  >
+                    {tx.isLoss
+                      ? `−${formatNumber(tx.lossAmount)}`
+                      : `+${formatNumber(tx.profit)}`}{" "}
+                    ت
                   </td>
                 </tr>
               ))}
@@ -2687,13 +3597,37 @@ export default function DashboardReportsPage() {
         </div>
 
         {/* فوتر سند رسمی و امضاها */}
-        <div style={{ marginTop: "30px", borderTop: "1px dashed #bbb", paddingTop: "16px", display: "flex", justifyContent: "space-between", alignItems: "flex-end", fontSize: "10px" }}>
+        <div
+          style={{
+            marginTop: "30px",
+            borderTop: "1px dashed #bbb",
+            paddingTop: "16px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-end",
+            fontSize: "10px",
+          }}
+        >
           <div>
-            <div>این صورت حسابرسی مالی توسط موتور خودکار حسابداری پرنا زر استخراج و تصدیق شده است.</div>
-            <div style={{ color: "#888", marginTop: "2px" }}>گالری طلا و جواهرات پرنا زر — مثل زر بدرخش | نسخه سامانه ابری معتبر</div>
+            <div>
+              این صورت حسابرسی مالی توسط موتور خودکار حسابداری پرنا زر استخراج و
+              تصدیق شده است.
+            </div>
+            <div style={{ color: "#888", marginTop: "2px" }}>
+              گالری طلا و جواهرات پرنا زر — مثل زر بدرخش | نسخه سامانه ابری
+              معتبر
+            </div>
           </div>
           <div style={{ textAlign: "center", minWidth: "160px" }}>
-            <div style={{ fontWeight: 700, color: "#3B0B14", marginBottom: "30px" }}>امضا و مهر رسمی مدیریت مالی</div>
+            <div
+              style={{
+                fontWeight: 700,
+                color: "#3B0B14",
+                marginBottom: "30px",
+              }}
+            >
+              امضا و مهر رسمی مدیریت مالی
+            </div>
             <div style={{ borderBottom: "1px dotted #888" }} />
           </div>
         </div>

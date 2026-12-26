@@ -1,16 +1,7 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-} from "react";
-
-import {
-  Check,
-  ShoppingCart,
-} from "lucide-react";
+import { Check, ShoppingCart } from "lucide-react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 
 import { toast } from "sonner";
 
@@ -87,9 +78,18 @@ function getProductName(product: CartProductInput): string {
   return name || title || "محصول بدون نام";
 }
 
-function createCartItemId(productId: string, selectedVariantId: string | null): string {
+function createCartItemId(
+  productId: string,
+  selectedVariantId: string | null,
+  selectedSize?: string | null,
+  color?: string | null,
+): string {
   const normalizedProductId = String(productId).trim();
-  return selectedVariantId ? `${normalizedProductId}::variant::${selectedVariantId}` : `${normalizedProductId}::base`;
+  const sizeTag = selectedSize ? `::size::${selectedSize}` : "";
+  const colorTag = color ? `::color::${color}` : "";
+  return selectedVariantId
+    ? `${normalizedProductId}::variant::${selectedVariantId}${sizeTag}${colorTag}`
+    : `${normalizedProductId}::base${sizeTag}${colorTag}`;
 }
 
 export default function AddToCartButton({
@@ -100,7 +100,9 @@ export default function AddToCartButton({
 }: AddToCartButtonProps) {
   const { addItem } = useCart();
   const [isAdded, setIsAdded] = useState(false);
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
 
   const productName = getProductName(product);
 
@@ -138,8 +140,14 @@ export default function AddToCartButton({
         ? String(selectedVariant.id).trim()
         : null;
 
-    if (selectedPrice === null || !Number.isFinite(selectedPrice) || selectedPrice <= 0) {
-      toast.error("قیمت محصول معتبر نیست و امکان افزودن به سبد خرید وجود ندارد.");
+    if (
+      selectedPrice === null ||
+      !Number.isFinite(selectedPrice) ||
+      selectedPrice <= 0
+    ) {
+      toast.error(
+        "قیمت محصول معتبر نیست و امکان افزودن به سبد خرید وجود ندارد.",
+      );
       return;
     }
 
@@ -160,7 +168,24 @@ export default function AddToCartButton({
       return;
     }
 
-    const cartItemId = createCartItemId(product.id, selectedVariantId);
+    const selectedSize =
+      typeof product.selectedSize === "string" && product.selectedSize.trim()
+        ? product.selectedSize.trim()
+        : null;
+    const selectedColor =
+      typeof selectedVariant?.color === "string" &&
+      selectedVariant.color.trim() !== ""
+        ? selectedVariant.color.trim()
+        : typeof product.color === "string" && product.color.trim() !== ""
+          ? product.color.trim()
+          : null;
+
+    const cartItemId = createCartItemId(
+      product.id,
+      selectedVariantId,
+      selectedSize,
+      selectedColor,
+    );
 
     const normalizedProduct = {
       ...product,
@@ -170,22 +195,28 @@ export default function AddToCartButton({
       price: selectedPrice,
       weight: selectedWeight,
       selectedWeight,
+      ...(selectedSize ? { selectedSize } : {}),
       karat: selectedKarat,
       ayar: selectedKarat,
       selectedVariantId,
       selectedWeightType: selectedVariantId ? "variant" : "base",
       color:
-        typeof selectedVariant?.color === "string" && selectedVariant.color.trim() !== ""
+        typeof selectedVariant?.color === "string" &&
+        selectedVariant.color.trim() !== ""
           ? selectedVariant.color.trim()
           : typeof product.color === "string" && product.color.trim() !== ""
             ? product.color.trim()
             : null,
       collectionId: product.collectionId ?? null,
       collectionName: product.collectionName ?? null,
-      image: typeof product.image === "string" && product.image.trim() !== "" ? product.image : null,
+      image:
+        typeof product.image === "string" && product.image.trim() !== ""
+          ? product.image
+          : null,
       images: product.images ?? null,
       sku:
-        (typeof selectedVariant?.sku === "string" && selectedVariant.sku.trim()) ||
+        (typeof selectedVariant?.sku === "string" &&
+          selectedVariant.sku.trim()) ||
         (typeof product.sku === "string" && product.sku.trim()) ||
         "",
       stock: null,

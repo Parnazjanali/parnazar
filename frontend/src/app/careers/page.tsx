@@ -1,28 +1,29 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Link from "next/link";
 import {
+  Award,
   Briefcase,
-  MapPin,
-  Clock,
-  Coins,
-  Send,
-  UploadCloud,
   CheckCircle2,
-  Sparkles,
   ChevronDown,
   ChevronUp,
-  Award,
-  HeartHandshake,
+  Clock,
+  Coins,
   FileCheck,
-  X,
+  HeartHandshake,
   Loader2,
+  MapPin,
+  Send,
+  Sparkles,
+  UploadCloud,
+  X,
 } from "lucide-react";
+import Link from "next/link";
+import type React from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { pb } from "@/lib/pocketbase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { pb } from "@/lib/pocketbase";
 
 interface JobPosition {
   id: string;
@@ -64,12 +65,14 @@ export default function CareersPage() {
       try {
         setLoading(true);
         // فراخوانی امن بدون ایجاد خطای 400 فیلتر سروری
-        const records = await pb.collection("job_positions").getFullList<JobPosition>({
-          requestKey: null,
-        });
+        const records = await pb
+          .collection("job_positions")
+          .getFullList<JobPosition>({
+            requestKey: null,
+          });
 
         const activeOnly = records.filter(
-          (item) => item.is_active === undefined || item.is_active === true
+          (item) => item.is_active === undefined || item.is_active === true,
         );
         setPositions(activeOnly);
       } catch (err: any) {
@@ -97,7 +100,9 @@ export default function CareersPage() {
 
   const departments = [
     "همه",
-    ...(Array.from(new Set(positions.map((p) => p.department).filter(Boolean))) as string[]),
+    ...(Array.from(
+      new Set(positions.map((p) => p.department).filter(Boolean)),
+    ) as string[]),
   ];
 
   const filteredPositions =
@@ -128,7 +133,10 @@ export default function CareersPage() {
       return;
     }
 
-    const cleanPhone = form.phone.trim().replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[\s\-]/g, "");
+    const cleanPhone = form.phone
+      .trim()
+      .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+      .replace(/[\s-]/g, "");
     if (!/^(\+98|0)?9\d{9}$/.test(cleanPhone)) {
       toast.error("شماره همراه معتبر ۱۱ رقمی وارد فرمایید.");
       return;
@@ -176,11 +184,14 @@ export default function CareersPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FCF8F9] text-[#2B0810] dark:bg-[#0F0407] dark:text-zinc-100 font-sans pb-24" dir="rtl">
+    <div
+      className="min-h-screen bg-[#FCF8F9] text-[#2B0810] dark:bg-[#0F0407] dark:text-zinc-100 font-sans pb-24"
+      dir="rtl"
+    >
       {/* هدر بنر - پدینگ بالا و پایین به اندازه کافی تنظیم شده است */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#2E070F] via-[#480B18] to-[#1F0409] pt-36 pb-32 sm:pb-36 text-white">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#E2B872_1px,transparent_1px)] [background-size:28px_28px]" />
-        
+
         <div className="container relative mx-auto max-w-4xl px-4 text-center space-y-4">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#E2B872]/20 text-[#F5D59A] border border-[#E2B872]/30">
             <Sparkles size={13} />
@@ -192,7 +203,8 @@ export default function CareersPage() {
           </h1>
 
           <p className="mx-auto max-w-xl text-xs sm:text-sm text-zinc-300 leading-relaxed">
-            به جمع تیمی مشتاق و نوآور در زمینه طراحی، تولید، فروش و توسعه فناوری بپیوندید و با تکیه‌بر هنر و تخصص همراه ما رشد کنید.
+            به جمع تیمی مشتاق و نوآور در زمینه طراحی، تولید، فروش و توسعه فناوری
+            بپیوندید و با تکیه‌بر هنر و تخصص همراه ما رشد کنید.
           </p>
 
           <div className="pt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto">
@@ -261,7 +273,10 @@ export default function CareersPage() {
             </div>
           ) : filteredPositions.length === 0 ? (
             <div className="py-20 text-center space-y-2">
-              <Briefcase size={36} className="mx-auto text-zinc-300 dark:text-zinc-600" />
+              <Briefcase
+                size={36}
+                className="mx-auto text-zinc-300 dark:text-zinc-600"
+              />
               <p className="text-xs font-semibold text-zinc-500">
                 در حال حاضر موقعیت شغلی متناسبی در این بخش ثبت نشده است.
               </p>
@@ -308,16 +323,24 @@ export default function CareersPage() {
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
-                        {(pos.description || pos.requirements || pos.benefits) && (
+                        {(pos.description ||
+                          pos.requirements ||
+                          pos.benefits) && (
                           <Button
                             type="button"
                             variant="outline"
                             size="sm"
-                            onClick={() => setExpandedId(isExpanded ? null : pos.id)}
+                            onClick={() =>
+                              setExpandedId(isExpanded ? null : pos.id)
+                            }
                             className="text-xs h-9 gap-1 text-[#7B4652] dark:text-zinc-300"
                           >
                             <span>جزئیات</span>
-                            {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                            {isExpanded ? (
+                              <ChevronUp size={14} />
+                            ) : (
+                              <ChevronDown size={14} />
+                            )}
                           </Button>
                         )}
                         <Button
@@ -399,7 +422,8 @@ export default function CareersPage() {
                   رزومه شما با موفقیت دریافت شد
                 </h4>
                 <p className="text-xs text-[#7B4652] dark:text-zinc-300 leading-relaxed max-w-xs mx-auto">
-                  تیم منابع انسانی رزومه شما را بررسی کرده و در صورت هماهنگی اولیه، با شما تماس خواهد گرفت.
+                  تیم منابع انسانی رزومه شما را بررسی کرده و در صورت هماهنگی
+                  اولیه، با شما تماس خواهد گرفت.
                 </p>
                 <Button
                   onClick={() => setSelectedJob(null)}
@@ -409,7 +433,10 @@ export default function CareersPage() {
                 </Button>
               </div>
             ) : (
-              <form onSubmit={handleSubmitApplication} className="space-y-3 text-xs">
+              <form
+                onSubmit={handleSubmitApplication}
+                className="space-y-3 text-xs"
+              >
                 <div>
                   <label className="font-semibold text-[#5F353E] dark:text-zinc-300 block mb-1">
                     نام و نام خانوادگی <span className="text-red-500">*</span>
@@ -418,7 +445,9 @@ export default function CareersPage() {
                     required
                     placeholder="مثال: سارا محمدی"
                     value={form.full_name}
-                    onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, full_name: e.target.value })
+                    }
                   />
                 </div>
 
@@ -433,7 +462,9 @@ export default function CareersPage() {
                       dir="ltr"
                       placeholder="۰۹۱۲۳۴۵۶۷۸۹"
                       value={form.phone}
-                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, phone: e.target.value })
+                      }
                     />
                   </div>
 
@@ -446,7 +477,9 @@ export default function CareersPage() {
                       dir="ltr"
                       placeholder="name@domain.com"
                       value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, email: e.target.value })
+                      }
                     />
                   </div>
                 </div>
@@ -459,7 +492,9 @@ export default function CareersPage() {
                     <Input
                       placeholder="مثال: ۳ سال"
                       value={form.experience_years}
-                      onChange={(e) => setForm({ ...form, experience_years: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, experience_years: e.target.value })
+                      }
                     />
                   </div>
 
@@ -471,7 +506,9 @@ export default function CareersPage() {
                       dir="ltr"
                       placeholder="https://..."
                       value={form.portfolio_link}
-                      onChange={(e) => setForm({ ...form, portfolio_link: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, portfolio_link: e.target.value })
+                      }
                     />
                   </div>
                 </div>
@@ -484,7 +521,9 @@ export default function CareersPage() {
                     <input
                       type="file"
                       accept=".pdf,.doc,.docx"
-                      onChange={(e) => setResumeFile(e.target.files?.[0] || null)}
+                      onChange={(e) =>
+                        setResumeFile(e.target.files?.[0] || null)
+                      }
                       className="hidden"
                     />
                     {resumeFile ? (
@@ -495,7 +534,9 @@ export default function CareersPage() {
                     ) : (
                       <div className="flex flex-col items-center gap-1.5 text-zinc-500">
                         <UploadCloud size={20} className="text-[#8C142B]" />
-                        <span className="text-[11px]">برای انتخاب فایل کلیک کنید یا فایل را اینجا رها نمایید</span>
+                        <span className="text-[11px]">
+                          برای انتخاب فایل کلیک کنید یا فایل را اینجا رها نمایید
+                        </span>
                       </div>
                     )}
                   </label>
@@ -509,7 +550,9 @@ export default function CareersPage() {
                     rows={3}
                     placeholder="مختصری درباره مهارت‌ها و علاقه‌مندی‌های خود بنویسید..."
                     value={form.message}
-                    onChange={(e) => setForm({ ...form, message: e.target.value })}
+                    onChange={(e) =>
+                      setForm({ ...form, message: e.target.value })
+                    }
                     className="w-full rounded-xl border border-zinc-200 bg-white p-2.5 text-xs outline-none focus:border-[#8C142B] dark:border-white/10 dark:bg-[#100306] dark:text-zinc-100"
                   />
                 </div>

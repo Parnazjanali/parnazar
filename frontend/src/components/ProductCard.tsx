@@ -1,18 +1,18 @@
 "use client";
 
+import { ArrowLeft, ImageIcon } from "lucide-react";
 import Link from "next/link";
-import { ImageIcon, BadgePercent, ArrowLeft } from "lucide-react";
 import { formatPrice } from "@/lib/format";
 import {
-  ProductItem,
-  getProductName,
+  getColorName,
+  getProductColor,
   getProductDescription,
   getProductImageUrl,
-  getProductWeight,
   getProductKarat,
-  getProductColor,
-  getColorName,
+  getProductName,
+  getProductWeight,
   isSilverProduct,
+  type ProductItem,
   parseProductVariants,
   toFiniteNumber,
 } from "@/lib/products";
@@ -32,35 +32,35 @@ export default function ProductCard({
 }: ProductCardProps) {
   const productName = getProductName(product);
   const productDescription = getProductDescription(product);
-  
+
   const rawImageUrl = getProductImageUrl(product);
-  const productImage = typeof rawImageUrl === "string" && rawImageUrl.trim() !== "" ? rawImageUrl.trim() : null;
-  
+  const productImage =
+    typeof rawImageUrl === "string" && rawImageUrl.trim() !== ""
+      ? rawImageUrl.trim()
+      : null;
+
   const productColor = getProductColor(product);
   const isSilver = isSilverProduct(product);
   const primaryWeight = getProductWeight(product);
   const primaryAyar = getProductKarat(product);
-  
+
   const variants = parseProductVariants(product);
-  const validVariants = variants.filter((v) => toFiniteNumber(v.weight) !== null);
+  const validVariants = variants.filter(
+    (v) => toFiniteNumber(v.weight) !== null,
+  );
 
   const weightLabel =
     validVariants.length > 1
       ? `${validVariants.length.toLocaleString("fa-IR")} وزن`
       : primaryWeight > 0
-      ? `${primaryWeight.toLocaleString("fa-IR", { maximumFractionDigits: 2 })} گرم`
-      : null;
-
-  // محاسبه مبلغ هر قسط از ۳ قسط
-  const installmentAmount = productPrice && productPrice > 0 ? Math.ceil(productPrice / 3) : null;
+        ? `${primaryWeight.toLocaleString("fa-IR", { maximumFractionDigits: 2 })} گرم`
+        : null;
 
   return (
     <article className="group relative bg-white dark:bg-[#1C080E] rounded-2xl sm:rounded-[1.75rem] border border-[#DFB76C]/25 dark:border-white/10 hover:border-[#DFB76C] transition-all duration-400 p-2.5 sm:p-5 flex flex-col justify-between shadow-[0_4px_20px_rgba(59,11,20,0.03)] hover:shadow-xl">
       <Link href={`/products/${product.id}`} className="block">
-        
         {/* قاب تصویر ۱:۱ لوکس در هر دو حالت موبایل و دسکتاپ */}
         <div className="relative aspect-square w-full rounded-xl sm:rounded-2xl bg-[#FAF6F0] dark:bg-[#140508] border border-[#DFB76C]/20 dark:border-white/5 overflow-hidden flex items-center justify-center mb-2.5 sm:mb-4">
-          
           {/* برچسب اختصاصی تگ یا عیار (طلا / نقره) */}
           {typeof product.tag === "string" && product.tag.trim() !== "" ? (
             <span className="absolute top-2 right-2 sm:top-3 sm:right-3 z-10 text-[9px] sm:text-[10px] font-black px-2 sm:px-2.5 py-0.5 bg-[#6E1226] text-white rounded-full shadow-xs">
@@ -68,11 +68,15 @@ export default function ProductCard({
             </span>
           ) : isSilver ? (
             <span className="absolute top-2 right-2 sm:top-3 sm:right-3 z-10 text-[9px] sm:text-[10px] font-black px-1.5 sm:px-2.5 py-0.5 bg-slate-800/95 dark:bg-slate-200 backdrop-blur text-white dark:text-slate-900 rounded-full border border-slate-300/60 shadow-xs">
-              {primaryAyar >= 900 ? `نقره ${primaryAyar.toLocaleString("fa-IR")}` : "نقره ۹۲۵"}
+              {primaryAyar >= 900
+                ? `نقره ${primaryAyar.toLocaleString("fa-IR")}`
+                : "نقره ۹۲۵"}
             </span>
           ) : (
             <span className="absolute top-2 right-2 sm:top-3 sm:right-3 z-10 text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 bg-white/95 dark:bg-[#1C080E]/90 backdrop-blur text-[#6E1226] dark:text-[#DFB76C] rounded-full border border-[#DFB76C]/30 shadow-xs">
-              {primaryAyar > 0 ? `${primaryAyar.toLocaleString("fa-IR")} عیار` : "۱۸ عیار"}
+              {primaryAyar > 0
+                ? `${primaryAyar.toLocaleString("fa-IR")} عیار`
+                : "۱۸ عیار"}
             </span>
           )}
 
@@ -105,28 +109,30 @@ export default function ProductCard({
           {productName}
         </h3>
         <p className="text-[10.5px] sm:text-xs text-[#6E3A44] dark:text-zinc-400 line-clamp-1 mb-2 sm:mb-3.5 leading-relaxed">
-          {productDescription || (isSilver ? "نقره ۹۲۵ استرلینگ دست‌ساز با آبکاری رودیوم" : "طلای ۱۸ عیار دست‌ساز با شناسنامه اصالت")}
+          {productDescription ||
+            (isSilver
+              ? "نقره ۹۲۵ استرلینگ دست‌ساز با آبکاری رودیوم"
+              : "طلای ۱۸ عیار دست‌ساز با شناسنامه اصالت")}
         </p>
       </Link>
 
-      {/* بخش قیمت نقد، آفر ۳ قسط و دکمه مشاهده */}
+      {/* بخش قیمت و دکمه مشاهده */}
       <div className="pt-2 sm:pt-3 border-t border-[#3B0B14]/5 dark:border-white/5 space-y-2 sm:space-y-2.5">
-        
         {/* قیمت نقدی */}
         <div className="flex items-center justify-between gap-1">
-          <span className="text-[10px] sm:text-[11px] text-[#6E3A44] dark:text-zinc-400 font-medium shrink-0">قیمت:</span>
+          <span className="text-[10px] sm:text-[11px] text-[#6E3A44] dark:text-zinc-400 font-medium shrink-0">
+            قیمت:
+          </span>
           <span className="text-xs sm:text-[15px] font-black text-[#3B0B14] dark:text-white font-mono truncate">
             {productPrice !== null
               ? `${formatPrice(productPrice)} ت`
-              : isLoadingPrices 
-              ? "در حال محاسبه..." 
-              : goldPriceError 
-              ? "نرخ در دسترس نیست" 
-              : "قیمت نامشخص"}
+              : isLoadingPrices
+                ? "در حال محاسبه..."
+                : goldPriceError
+                  ? "نرخ در دسترس نیست"
+                  : "قیمت نامشخص"}
           </span>
         </div>
-
-
 
         {/* دکمه مشاهده و خرید */}
         <Link
@@ -137,7 +143,6 @@ export default function ProductCard({
           <ArrowLeft size={12} className="shrink-0" />
         </Link>
       </div>
-
     </article>
   );
 }

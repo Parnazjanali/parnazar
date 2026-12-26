@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdminPb } from "@/lib/pocketbase";
-import { verifyRequestAuth } from "@/lib/server-auth";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limiter";
+import { verifyRequestAuth } from "@/lib/server-auth";
 import { escapePbFilterValue } from "@/lib/sms-auth-store";
 
 export const runtime = "nodejs";
@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     if (!productId || !/^[a-zA-Z0-9_-]{5,30}$/.test(productId)) {
       return NextResponse.json(
         { success: false, message: "شناسه محصول معتبر نیست." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -38,10 +38,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ success: true, reviews });
   } catch (error) {
     console.error("GET /api/reviews error:", error);
-    return NextResponse.json(
-      { success: true, reviews: [] },
-      { status: 200 }
-    );
+    return NextResponse.json({ success: true, reviews: [] }, { status: 200 });
   }
 }
 
@@ -54,7 +51,7 @@ export async function POST(request: Request) {
           success: false,
           message: "برای ثبت دیدگاه ابتدا باید وارد حساب کاربری خود شوید.",
         },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -67,7 +64,7 @@ export async function POST(request: Request) {
           success: false,
           message: `تعداد دیدگاه‌های ارسالی بیش از حد مجاز است. لطفاً ${limit.retryAfterSec} ثانیه دیگر تلاش کنید.`,
         },
-        { status: 429 }
+        { status: 429 },
       );
     }
 
@@ -79,14 +76,17 @@ export async function POST(request: Request) {
     if (!productId || !/^[a-zA-Z0-9_-]{5,30}$/.test(productId)) {
       return NextResponse.json(
         { success: false, message: "شناسه محصول معتبر نیست." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       return NextResponse.json(
-        { success: false, message: "امتیاز دیدگاه باید بین ۱ تا ۵ ستاره باشد." },
-        { status: 400 }
+        {
+          success: false,
+          message: "امتیاز دیدگاه باید بین ۱ تا ۵ ستاره باشد.",
+        },
+        { status: 400 },
       );
     }
 
@@ -96,7 +96,7 @@ export async function POST(request: Request) {
           success: false,
           message: "متن دیدگاه باید بین ۳ تا ۱۰۰۰ کاراکتر باشد.",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -109,12 +109,12 @@ export async function POST(request: Request) {
     if (!product) {
       return NextResponse.json(
         { success: false, message: "محصول مورد نظر یافت نشد." },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
     const authorName = String(
-      auth.record.name || auth.record.username || "کاربر پرنا زر"
+      auth.record.name || auth.record.username || "کاربر پرنا زر",
     ).trim();
 
     const created = await adminPb.collection("product_reviews").create(
@@ -125,7 +125,7 @@ export async function POST(request: Request) {
         rating,
         comment,
       },
-      { requestKey: null }
+      { requestKey: null },
     );
 
     return NextResponse.json({
@@ -144,7 +144,7 @@ export async function POST(request: Request) {
     console.error("POST /api/reviews error:", error);
     return NextResponse.json(
       { success: false, message: "خطا در ثبت دیدگاه. لطفاً دوباره تلاش کنید." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
