@@ -314,7 +314,7 @@ export default function DashboardSettingsPage() {
 
   useEffect(() => {
     loadSettings();
-  }, [loadSettings]);
+  }, []);
 
   function update<K extends keyof Settings>(key: K, value: Settings[K]) {
     setSettings((prev) => ({
