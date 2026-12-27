@@ -44,6 +44,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import DashboardBreadcrumb from "@/components/dashboard/DashboardBreadcrumb";
 import { performClientLogout } from "@/lib/client-session";
 import { pb } from "@/lib/pocketbase";
 import { cn } from "@/lib/utils";
@@ -466,24 +467,7 @@ export default function DashboardTopbar({
               <Menu size={20} />
             </button>
 
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-black text-[#3B0B14] sm:text-base dark:text-zinc-100">
-                  پیشخوان مدیریت
-                </span>
-                <span className="hidden sm:inline-block">
-                  <Badge
-                    variant="outline"
-                    className="text-[10px] py-0 font-bold"
-                  >
-                    نسخه ۲.۰
-                  </Badge>
-                </span>
-              </div>
-              <p className="hidden text-[11px] text-[#6E3A44] sm:block dark:text-zinc-400">
-                گالری طلا و جواهر پرنا زر — مثل زر بدرخش
-              </p>
-            </div>
+            <DashboardBreadcrumb />
           </div>
 
           {/* Center: Live 18K Gold Ticker Pill & Quick Search */}
@@ -491,13 +475,13 @@ export default function DashboardTopbar({
             {live18kPrice !== null && (
               <Link
                 href="/dashboard/gold-rate"
-                className="hidden md:flex items-center gap-2 rounded-2xl border border-[#C5A059]/30 bg-[#C5A059]/10 px-3 py-1.5 text-xs transition-colors hover:bg-[#C5A059]/15 dark:border-[#DFB76C]/30 dark:bg-[#DFB76C]/10"
+                className="hidden md:flex shrink-0 whitespace-nowrap items-center gap-2 rounded-full border border-[#C5A059]/30 bg-[#C5A059]/10 px-3 py-1.5 text-xs transition-colors hover:bg-[#C5A059]/15 dark:border-[#DFB76C]/30 dark:bg-[#DFB76C]/10"
                 title="مشاهده و تغییر نرخ طلا"
               >
-                <div className="flex h-6 w-6 items-center justify-center rounded-xl bg-[#C5A059] text-white shadow-2xs dark:bg-[#DFB76C] dark:text-[#140508]">
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#C5A059] text-white shadow-2xs dark:bg-[#DFB76C] dark:text-[#140508]">
                   <Coins size={13} />
                 </div>
-                <div className="flex items-center gap-1.5 font-bold">
+                <div className="flex items-center gap-1.5 font-bold whitespace-nowrap">
                   <span className="text-[#6E3A44] text-[11px] dark:text-zinc-300">
                     طلای ۱۸:
                   </span>

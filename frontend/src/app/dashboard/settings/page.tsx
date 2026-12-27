@@ -31,6 +31,9 @@ type Settings = {
   profitMargin: number;
   vatPercent: number;
   defaultWagePercent: number;
+  silverProfitMargin: number;
+  silverVatPercent: number;
+  silverDefaultWagePercent: number;
   defaultRawGoldFeePercent: number;
   defaultStoneFeePercent: number;
   installmentFeePercent: number;
@@ -80,6 +83,9 @@ const defaultSettings: Settings = {
   profitMargin: 7,
   vatPercent: 9,
   defaultWagePercent: 0,
+  silverProfitMargin: 7,
+  silverVatPercent: 9,
+  silverDefaultWagePercent: 25,
   defaultRawGoldFeePercent: 5,
   defaultStoneFeePercent: 0,
   installmentFeePercent: 0,
@@ -404,6 +410,9 @@ export default function DashboardSettingsPage() {
           profitMargin: Number(settings.profitMargin),
           vatPercent: Number(settings.vatPercent),
           defaultWagePercent: Number(settings.defaultWagePercent),
+          silverProfitMargin: Number(settings.silverProfitMargin),
+          silverVatPercent: Number(settings.silverVatPercent),
+          silverDefaultWagePercent: Number(settings.silverDefaultWagePercent),
           defaultRawGoldFeePercent: Number(settings.defaultRawGoldFeePercent),
           defaultStoneFeePercent: Number(settings.defaultStoneFeePercent),
           installmentFeePercent: Number(settings.installmentFeePercent),
@@ -729,6 +738,41 @@ export default function DashboardSettingsPage() {
                     value={settings.roundingUnit}
                     type="number"
                     onChange={(value) => update("roundingUnit", Number(value))}
+                  />
+                </div>
+              </Card>
+
+              <Card
+                title="تنظیمات پیش‌فرض قیمت‌گذاری نقره ۹۲۵"
+                description="درصدهای پیش‌فرض سود، مالیات و اجرت ساخت برای محصولات نقره استرلینگ"
+              >
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                  <Input
+                    label="اجرت پیش‌فرض نقره"
+                    value={settings.silverDefaultWagePercent}
+                    type="number"
+                    suffix="%"
+                    onChange={(value) =>
+                      update("silverDefaultWagePercent", Number(value))
+                    }
+                  />
+                  <Input
+                    label="سود گالری نقره"
+                    value={settings.silverProfitMargin}
+                    type="number"
+                    suffix="%"
+                    onChange={(value) =>
+                      update("silverProfitMargin", Number(value))
+                    }
+                  />
+                  <Input
+                    label="مالیات ارزش افزوده نقره"
+                    value={settings.silverVatPercent}
+                    type="number"
+                    suffix="%"
+                    onChange={(value) =>
+                      update("silverVatPercent", Number(value))
+                    }
                   />
                 </div>
               </Card>

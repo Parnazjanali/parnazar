@@ -481,16 +481,18 @@ export default function OrderDetailsPage() {
                   >
                     {statusLabelsMap[order.status || "pending"]}
                   </Badge>
-                  <Badge
-                    variant={
-                      order.paymentStatus === "paid" ? "success" : "outline"
-                    }
-                    className="font-bold text-xs"
-                  >
-                    {order.paymentStatus === "paid"
-                      ? "تسویه کامل"
-                      : "در انتظار تسویه"}
-                  </Badge>
+                  {order.status !== "cancelled" && (
+                    <Badge
+                      variant={
+                        order.paymentStatus === "paid" ? "success" : "outline"
+                      }
+                      className="font-bold text-xs"
+                    >
+                      {order.paymentStatus === "paid"
+                        ? "تسویه کامل"
+                        : "در انتظار تسویه"}
+                    </Badge>
+                  )}
                 </div>
                 <p className="mt-1 text-xs text-[#6E3A44] dark:text-zinc-400">
                   ثبت شده در {formatDate(order.created)} · خریدار:{" "}
@@ -836,8 +838,18 @@ export default function OrderDetailsPage() {
                     {formatMoney(shippingCost)} تومان
                   </span>
                 </div>
-                <div className="flex justify-between pt-2 border-t border-black/5 dark:border-white/5 text-sm font-black text-[#8B142D] dark:text-[#DFB76C]">
-                  <span>مبلغ کل قابل پرداخت:</span>
+                <div
+                  className={`flex justify-between pt-2 border-t border-black/5 dark:border-white/5 text-sm font-black ${
+                    order.status === "cancelled"
+                      ? "text-zinc-400 dark:text-zinc-500 line-through"
+                      : "text-[#8B142D] dark:text-[#DFB76C]"
+                  }`}
+                >
+                  <span>
+                    {order.status === "cancelled"
+                      ? "مبلغ کل سفارش (لغو شده):"
+                      : "مبلغ کل قابل پرداخت:"}
+                  </span>
                   <span className="font-mono">
                     {formatMoney(totalAmount)} تومان
                   </span>
@@ -903,7 +915,8 @@ export default function OrderDetailsPage() {
 
           {/* Right Column: Workflow Steps & Action Buttons (4 Cols) */}
           <div className="space-y-6 lg:col-span-4">
-            {/* Workflow Progression Stepper */}
+            {/* Workflow Progression Stepper (مخفی در سفارش‌های لغوشده) */}
+            {order.status !== "cancelled" && (
             <Card className="border-[#3B0B14]/12 bg-white/80 p-5 backdrop-blur-md dark:border-white/10 dark:bg-[#1C080E]/80 space-y-4">
               <h3 className="text-xs font-black text-[#3B0B14] dark:text-zinc-100">
                 مراحل پردازش و چرخه سفارش
@@ -1019,6 +1032,7 @@ export default function OrderDetailsPage() {
                 </div>
               </div>
             </Card>
+            )}
 
             {/* Quick Actions Card */}
             <Card className="border-[#3B0B14]/12 bg-white/80 p-5 backdrop-blur-md dark:border-white/10 dark:bg-[#1C080E]/80 space-y-3">

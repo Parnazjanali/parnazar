@@ -190,23 +190,26 @@ export default function NewProductPage() {
     }
   };
 
-  const generateSku = async () => {
+  const generateSku = async (metalOverride?: "gold" | "silver") => {
+    const activeMetal = metalOverride ?? form.metal;
+    const prefix = activeMetal === "silver" ? "SLV" : "GLD";
     try {
       const existing = await pb
         .collection("products")
         .getFullList({ fields: "sku" });
       let maxNum = 1000;
+      const pattern = new RegExp(`^${prefix}-(\\d+)$`, "i");
       for (const item of existing) {
-        const match = String(item.sku || "").match(/^Pr-(\d+)$/i);
+        const match = String(item.sku || "").match(pattern);
         if (match) {
           const n = parseInt(match[1], 10);
           if (n > maxNum) maxNum = n;
         }
       }
-      setForm((current) => ({ ...current, sku: `Pr-${maxNum + 1}` }));
+      setForm((current) => ({ ...current, sku: `${prefix}-${maxNum + 1}` }));
     } catch {
       const fallback = Math.floor(1001 + Math.random() * 8999);
-      setForm((current) => ({ ...current, sku: `Pr-${fallback}` }));
+      setForm((current) => ({ ...current, sku: `${prefix}-${fallback}` }));
     }
   };
 
@@ -244,9 +247,13 @@ export default function NewProductPage() {
       karat: nextMetal === "silver" ? "925" : "18",
       wage_percent: nextMetal === "silver" ? "25" : "12",
       colors: nextMetal === "silver" ? ["white"] : ["yellow"],
-      sku:
-        current.sku && /^Pr-\d+$/i.test(current.sku) ? current.sku : "Pr-1001",
+      sku: current.sku
+        ? current.sku.replace(/^(GLD|SLV|Pr)-/i, nextMetal === "silver" ? "SLV-" : "GLD-")
+        : nextMetal === "silver"
+          ? "SLV-1001"
+          : "GLD-1001",
     }));
+    void generateSku(nextMetal);
   };
 
   const handleAddCategory = async () => {

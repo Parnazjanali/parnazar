@@ -205,6 +205,8 @@ export default function InvoicesPage() {
   const [editingInvoice, setEditingInvoice] = useState<InvoiceRecord | null>(
     null,
   );
+  const [deleteTarget, setDeleteTarget] = useState<InvoiceRecord | null>(null);
+  const [deletingInvoice, setDeletingInvoice] = useState(false);
   const [savingEdit, setSavingEdit] = useState(false);
   const [editFormData, setEditFormData] = useState({
     customerName: "",
@@ -243,22 +245,22 @@ export default function InvoicesPage() {
     fetchInvoices();
   }, []);
 
-  const handleDeleteInvoice = async (invoice: InvoiceRecord) => {
-    const label = invoice.invoiceNumber || invoice.id;
-    if (
-      typeof window !== "undefined" &&
-      !window.confirm(`آیا از حذف فاکتور «${label}» اطمینان دارید؟`)
-    ) {
-      return;
-    }
-
+  const handleConfirmDeleteInvoice = async () => {
+    if (!deleteTarget) return;
+    const label = deleteTarget.invoiceNumber || deleteTarget.id;
+    setDeletingInvoice(true);
     try {
-      await pb.collection("invoices").delete(invoice.id);
-      setInvoices((prev) => prev.filter((item) => item.id !== invoice.id));
+      await pb.collection("invoices").delete(deleteTarget.id);
+      setInvoices((prev) =>
+        prev.filter((item) => item.id !== deleteTarget.id),
+      );
       toast.success(`فاکتور «${label}» با موفقیت حذف شد.`);
+      setDeleteTarget(null);
     } catch (err) {
       console.error("Delete invoice failed:", err);
       toast.error("خطا در حذف فاکتور رخ داد.");
+    } finally {
+      setDeletingInvoice(false);
     }
   };
 
@@ -669,7 +671,7 @@ export default function InvoicesPage() {
                             type="button"
                             title="حذف فاکتور"
                             aria-label={`حذف فاکتور ${invoice.invoiceNumber || invoice.id}`}
-                            onClick={() => void handleDeleteInvoice(invoice)}
+                            onClick={() => setDeleteTarget(invoice)}
                             className="flex h-9 w-9 items-center justify-center rounded-xl border border-rose-200 text-rose-600 transition hover:bg-rose-50 hover:text-rose-700 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30 cursor-pointer"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -914,6 +916,50 @@ export default function InvoicesPage() {
                 </div>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* مودال تایید حذف فاکتور هماهنگ با تم برند */}
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          dir="rtl"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-[#3B0B14]/15 bg-white p-6 text-center shadow-2xl dark:border-white/10 dark:bg-[#1C080E]">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400">
+              <Trash2 size={22} />
+            </div>
+            <h3 className="font-heading text-base font-black text-[#3B0B14] dark:text-zinc-100">
+              حذف فاکتور
+            </h3>
+            <p className="mt-2 text-xs leading-6 text-[#6E3A44] dark:text-zinc-400">
+              آیا از حذف فاکتور{" "}
+              <strong className="font-mono font-bold text-[#3B0B14] dark:text-white">
+                {deleteTarget.invoiceNumber || deleteTarget.id}
+              </strong>{" "}
+              اطمینان دارید؟ این عملیات قابل بازگشت نیست.
+            </p>
+            <div className="mt-5 flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="flex-1"
+                disabled={deletingInvoice}
+                onClick={() => setDeleteTarget(null)}
+              >
+                انصراف
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                className="flex-1"
+                disabled={deletingInvoice}
+                onClick={() => void handleConfirmDeleteInvoice()}
+              >
+                {deletingInvoice ? "در حال حذف..." : "بله، حذف شود"}
+              </Button>
+            </div>
           </div>
         </div>
       )}

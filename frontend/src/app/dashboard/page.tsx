@@ -247,6 +247,8 @@ const GOLD_SYMBOLS = [
   "IR_GOLD_18K",
   "IR_GOLD_24K",
   "IR_GOLD_MELTED",
+  "IR_SILVER_925",
+  "IR_SILVER_999",
   "XAUUSD",
   "IR_COIN_EMAMI",
   "IR_COIN_BAHAR",
@@ -1338,6 +1340,108 @@ export default function DashboardPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* ===================================================
+          Dual Vault Cards: Gold 18k & Silver 925
+      =================================================== */}
+      {(() => {
+        const gRate =
+          Number(
+            goldRates.find((r) => r.symbol === "IR_GOLD_18K")?.rawPrice ||
+              goldRates.find((r) => r.symbol === "geram18")?.rawPrice ||
+              0,
+          ) || 0;
+        const sRate =
+          Number(
+            goldRates.find((r) => r.symbol === "IR_SILVER_925")?.rawPrice ||
+              goldRates.find((r) => r.symbol === "IR_SILVER_999")?.rawPrice ||
+              0,
+          ) || 0;
+        const goldItems = products.filter((p) => {
+          const k = Number((p as any).karat || 0);
+          const sku = String((p as any).sku || "").toUpperCase();
+          const title = String((p as any).title || "");
+          return !(
+            (p as any).metal === "silver" ||
+            k >= 900 ||
+            sku.startsWith("SLV") ||
+            title.includes("نقره")
+          );
+        });
+        const silverItems = products.filter((p) => !goldItems.includes(p));
+        const gWeight = goldItems.reduce(
+          (sum, p) =>
+            sum +
+            Number((p as any).weight || 0) *
+              Math.max(Number((p as any).stock || 0), 0),
+          0,
+        );
+        const sWeight = silverItems.reduce(
+          (sum, p) =>
+            sum +
+            Number((p as any).weight || 0) *
+              Math.max(Number((p as any).stock || 0), 0),
+          0,
+        );
+        const gValue = Math.round(gWeight * gRate);
+        const sValue = Math.round(sWeight * sRate);
+
+        return (
+          <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {/* صندوق طلای ۱۸ عیار */}
+            <div className="rounded-3xl border border-[#DFB76C]/45 bg-gradient-to-br from-[#3B0B14] to-[#210409] p-5 text-white shadow-sm">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <span className="text-[11px] font-bold text-[#DFB76C]">
+                    صندوق طلای ۱۸ عیار (۷۵۰)
+                  </span>
+                  <div className="mt-1.5 flex items-baseline gap-2">
+                    <span className="font-mono text-2xl font-black text-white">
+                      {formatNumber(gWeight)}
+                    </span>
+                    <span className="text-xs text-zinc-300">گرم موجود</span>
+                  </div>
+                </div>
+                <span className="rounded-2xl border border-[#DFB76C]/40 bg-[#DFB76C]/15 px-3 py-1.5 text-xs font-black text-[#DFB76C]">
+                  {goldItems.length.toLocaleString("fa-IR")} محصول
+                </span>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 text-xs">
+                <span className="text-zinc-300">ارزش خام موجودی:</span>
+                <span className="font-mono font-black text-[#DFB76C]">
+                  {formatNumber(gValue)} تومان
+                </span>
+              </div>
+            </div>
+
+            {/* صندوق نقره ۹۲۵ */}
+            <div className="rounded-3xl border border-slate-300/70 bg-gradient-to-br from-slate-900 to-slate-800 p-5 text-white shadow-sm dark:border-slate-700">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <span className="text-[11px] font-bold text-slate-300">
+                    صندوق نقره ۹۲۵ استرلینگ
+                  </span>
+                  <div className="mt-1.5 flex items-baseline gap-2">
+                    <span className="font-mono text-2xl font-black text-white">
+                      {formatNumber(sWeight)}
+                    </span>
+                    <span className="text-xs text-slate-300">گرم موجود</span>
+                  </div>
+                </div>
+                <span className="rounded-2xl border border-slate-400/40 bg-white/10 px-3 py-1.5 text-xs font-black text-slate-200">
+                  {silverItems.length.toLocaleString("fa-IR")} محصول
+                </span>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 text-xs">
+                <span className="text-slate-300">ارزش خام موجودی:</span>
+                <span className="font-mono font-black text-white">
+                  {formatNumber(sValue)} تومان
+                </span>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* ===================================================
           Main Dashboard Stat Cards (Upgraded Shadcn Cards)

@@ -25,7 +25,7 @@ export default function DashboardLayout({
   return (
     <div
       dir="rtl"
-      className="min-h-screen bg-[#FFFFFF] text-[#3B0B14] transition-colors duration-300 dark:bg-[#140508] dark:text-zinc-100 font-sans print:bg-white print:text-black print:min-h-0"
+      className="min-h-screen bg-[#FAF8F5] text-[#3B0B14] tabular-nums transition-colors duration-200 dark:bg-[#140508] dark:text-zinc-100 font-sans print:bg-white print:text-black print:min-h-0"
     >
       <div className="flex min-h-screen print:block">
         {/* سایدبار کشویی دسکتاپ */}
